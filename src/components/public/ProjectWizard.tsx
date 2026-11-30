@@ -451,7 +451,7 @@ export function ProjectWizard() {
                         ? "font-bold text-[#3488C4]"
                         : currentStep > 1
                         ? "text-[#47A3B8] font-medium"
-                        : "text-white/60"
+                        : "!text-slate-300"
                     }`}
                   >
                     {currentStep > 1 ? "الخطوة 01 (مكتملة)" : "الخطوة 01"}
@@ -459,7 +459,7 @@ export function ProjectWizard() {
                   <h2 className="text-sm font-bold !text-white">
                     نوع الجهة والشريك
                   </h2>
-                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
                     {ENTITY_OPTIONS.find((e) => e.id === entityType)?.title ||
                       "تصنيف الكيان النظامي"}
                   </p>
@@ -497,7 +497,7 @@ export function ProjectWizard() {
                         ? "font-bold text-[#3488C4]"
                         : currentStep > 2
                         ? "text-[#47A3B8] font-medium"
-                        : "text-white/60"
+                        : "!text-slate-300"
                     }`}
                   >
                     {currentStep > 2
@@ -509,7 +509,7 @@ export function ProjectWizard() {
                   <h2 className="text-sm font-bold !text-white">
                     الخدمات ومجالات العمل
                   </h2>
-                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
                     {selectedServices.length > 0
                       ? `${selectedServices.length} خدمات محددة`
                       : "تحديد خدمات المشروع المعتمدة"}
@@ -548,7 +548,7 @@ export function ProjectWizard() {
                         ? "font-bold text-[#3488C4]"
                         : currentStep > 3
                         ? "text-[#47A3B8] font-medium"
-                        : "text-white/60"
+                        : "!text-slate-300"
                     }`}
                   >
                     {currentStep > 3
@@ -560,7 +560,7 @@ export function ProjectWizard() {
                   <h2 className="text-sm font-bold !text-white">
                     نطاق المشروع والميزانية
                   </h2>
-                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
                     {city} • {timeline}
                   </p>
                 </div>
@@ -592,7 +592,7 @@ export function ProjectWizard() {
                         ? "font-bold text-[#3488C4]"
                         : isSubmitted
                         ? "text-[#47A3B8] font-medium"
-                        : "text-white/60"
+                        : "!text-slate-300"
                     }`}
                   >
                     {isSubmitted ? "تم التسليم" : "الخطوة النهائية"}
@@ -600,7 +600,7 @@ export function ProjectWizard() {
                   <h2 className="text-sm font-bold !text-white">
                     بيانات التواصل وموعد الجلسة
                   </h2>
-                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
                     {contactName || "الممثل المعتمد"}
                   </p>
                 </div>

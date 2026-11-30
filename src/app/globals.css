@@ -83,6 +83,10 @@ td {
 }
 
 /* Explicit high-contrast rules for dark containers (sidebar, footer, dark banners) */
+[data-purpose="sidebar-stepper"] {
+  color: #FFFFFF;
+}
+
 [data-purpose="sidebar-stepper"] h1,
 [data-purpose="sidebar-stepper"] h2,
 [data-purpose="sidebar-stepper"] h3,
@@ -92,7 +96,7 @@ td {
 
 [data-purpose="sidebar-stepper"] p,
 [data-purpose="sidebar-stepper"] span.stepper-desc {
-  color: #CBD5E1 !important;
+  color: #E2E8F0 !important;
 }
 
 footer h1,

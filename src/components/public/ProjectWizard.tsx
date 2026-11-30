@@ -410,10 +410,10 @@ export function ProjectWizard() {
             </div>
 
             {/* Main Title & Positioning */}
-            <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight tracking-tight mb-3">
+            <h1 className="text-2xl sm:text-3xl font-bold !text-white leading-tight tracking-tight mb-3">
               لنصنع معاً مشروعاً مستداماً
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mb-10 font-normal">
+            <p className="text-xs sm:text-sm !text-slate-200 leading-relaxed max-w-md mb-10 font-normal">
               منظومة تنفيذية وتطويرية واحدة تتولى فكرتك من دراسة المتطلبات
               وتأطير الحوكمة حتى استقرار التشغيل الميداني الفعلي.
             </p>
@@ -456,10 +456,10 @@ export function ProjectWizard() {
                   >
                     {currentStep > 1 ? "الخطوة 01 (مكتملة)" : "الخطوة 01"}
                   </span>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-bold !text-white">
                     نوع الجهة والشريك
                   </h2>
-                  <p className="text-xs text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
                     {ENTITY_OPTIONS.find((e) => e.id === entityType)?.title ||
                       "تصنيف الكيان النظامي"}
                   </p>
@@ -506,10 +506,10 @@ export function ProjectWizard() {
                       ? "قيد التحديد الآن"
                       : "الخطوة القادمة"}
                   </span>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-bold !text-white">
                     الخدمات ومجالات العمل
                   </h2>
-                  <p className="text-xs text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
                     {selectedServices.length > 0
                       ? `${selectedServices.length} خدمات محددة`
                       : "تحديد خدمات المشروع المعتمدة"}
@@ -557,10 +557,10 @@ export function ProjectWizard() {
                       ? "قيد التحديد الآن"
                       : "الخطوة القادمة"}
                   </span>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-bold !text-white">
                     نطاق المشروع والميزانية
                   </h2>
-                  <p className="text-xs text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
                     {city} • {timeline}
                   </p>
                 </div>
@@ -597,10 +597,10 @@ export function ProjectWizard() {
                   >
                     {isSubmitted ? "تم التسليم" : "الخطوة النهائية"}
                   </span>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-bold !text-white">
                     بيانات التواصل وموعد الجلسة
                   </h2>
-                  <p className="text-xs text-slate-300 mt-0.5 font-light">
+                  <p className="text-xs !text-slate-300 mt-0.5 font-light">
                     {contactName || "الممثل المعتمد"}
                   </p>
                 </div>

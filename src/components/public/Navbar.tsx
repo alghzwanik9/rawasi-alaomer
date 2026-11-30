@@ -14,7 +14,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: "الرئيسية", href: "/" },
   { label: "من نحن", href: "/about" },
-  { label: "قطاعاتنا", href: "/sectors" },
+  { label: "خدماتنا", href: "/sectors" },
   { label: "القطاع غير الربحي", href: "/non-profit" },
   { label: "مرجع الجمعيات", href: "/marjea" },
   { label: "الأثر", href: "/impact" },

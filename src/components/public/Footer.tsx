@@ -26,52 +26,61 @@ export function Footer() {
           {/* Sector Links */}
           <div className="lg:col-span-3 flex flex-col gap-3">
             <h4 className="text-base font-bold text-white tracking-wide border-b border-[#2360A5]/40 pb-2">
-              قطاعاتنا الخمسة
+              خدماتنا المعتمدة
             </h4>
             <ul className="space-y-2 text-sm text-[#D4E3FF]">
               <li>
                 <Link
-                  href="/sectors/contracting"
+                  href="/sectors/project-design"
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-[#3488C4]" />
-                  <span>المقاولات والتطوير الإنشائي</span>
+                  <span>إعداد وتصميم المشاريع</span>
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/sectors/supply"
+                  href="/sectors/studies-budgets"
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-[#3488C4]" />
-                  <span>التجهيز والتوريد المتكامل</span>
+                  <span>إعداد الدراسات والميزانيات</span>
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/sectors/tech"
+                  href="/sectors/documentation-opportunities"
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-[#3488C4]" />
-                  <span>التقنية والحلول الذكية</span>
+                  <span>إدارة فرص التوثيق</span>
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/sectors/operations"
+                  href="/sectors/monitoring-evaluation"
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-[#3488C4]" />
-                  <span>التشغيل والصيانة المستدامة</span>
+                  <span>المتابعة والتقييم (M&E)</span>
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/sectors/community"
+                  href="/sectors/project-closure"
                   className="hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-[#3488C4]" />
-                  <span>المشاريع المجتمعية والتنموية</span>
+                  <span>إغلاق المشاريع والتوثيق</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/sectors/association-services"
+                  className="hover:text-white transition-colors flex items-center gap-1.5"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#3488C4]" />
+                  <span>خدمات متخصصة للجمعيات</span>
                 </Link>
               </li>
             </ul>
@@ -133,10 +142,10 @@ export function Footer() {
             </h4>
             <div className="space-y-3 text-sm text-[#D4E3FF]">
               <a
-                href="tel:+966575999956"
+                href="tel:+966538881885"
                 className="flex items-center gap-2 hover:text-white transition-colors dir-ltr justify-end"
               >
-                <span>+966 57 599 9956</span>
+                <span>+966 53 888 1885</span>
                 <Phone className="w-4 h-4 text-[#47A3B8] shrink-0" />
               </a>
               <a

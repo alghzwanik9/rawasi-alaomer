@@ -11,11 +11,12 @@ import {
   Landmark,
 } from "lucide-react";
 import { NON_PROFIT_TRACKS } from "@/data/siteContent";
+import { StrategicPartnershipBanner } from "@/components/public/StrategicPartnershipBanner";
 
 export const metadata: Metadata = {
-  title: "بوابة القطاع غير الربحي والأوقاف | 6 مسارات تمكينية - رواسي العمر",
+  title: "بوابة القطاع غير الربحي والأوقاف | تمكين الجمعيات - رواسي العمر",
   description:
-    "حلول استشارية وتنفيذية متكاملة للجمعيات الأهلية والأوقاف والجهات المانحة في المملكة عبر 6 مسارات تخصصية ومرجع الجمعيات الإجرائي.",
+    "حلول استشارية وتنفيذية متكاملة للجمعيات الأهلية والأوقاف والجهات المانحة في المملكة بالشراكة مع حاضنة الجمعيات لتنمية المنظمات غير الربحية.",
 };
 
 export default function NonProfitPortalPage() {
@@ -37,12 +38,12 @@ export default function NonProfitPortalPage() {
           <p className="max-w-3xl mx-auto text-base sm:text-lg text-[#526071] leading-relaxed mb-8">
             شراكة مؤسسية شاملة تنقل الجمعيات والأوقاف من التحديات الإجرائية
             المتكررة إلى الحوكمة الرصينة، الاستدامة المالية، وتنفيذ المبادرات
-            والمقرات بأعلى المعايير المعتمدة في المملكة.
+            والمشاريع بأعلى المعايير المعتمدة في المملكة العربية السعودية.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              href="/start-project?track=governance&entity=charity"
+              href="/start-project?service=association-services&entity=charity"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#163063] hover:bg-[#2360A5] text-white font-bold text-sm shadow-md transition-all group"
             >
               <span>اطلب استشارة لجمعيتك أو وقفك</span>
@@ -58,6 +59,9 @@ export default function NonProfitPortalPage() {
           </div>
         </div>
       </section>
+
+      {/* Strategic Partnership Trust Banner */}
+      <StrategicPartnershipBanner variant="portal" />
 
       {/* Prominent Banner linking to /marjea */}
       <section className="py-10 bg-white border-b border-[#E2ECF5]">
@@ -108,7 +112,7 @@ export default function NonProfitPortalPage() {
             {NON_PROFIT_TRACKS.map((track) => (
               <div
                 key={track.num}
-                className="bg-white rounded-2xl border border-[#E2ECF5] p-7 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between relative overflow-hidden"
+                className="bg-white rounded-2xl border border-[#E2ECF5] p-6 md:p-8 hover:border-[#3488C4]/50 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden"
               >
                 <div
                   className="absolute top-0 right-0 left-0 h-1.5"
@@ -140,7 +144,7 @@ export default function NonProfitPortalPage() {
                     الإجراء في المرجع
                   </Link>
                   <Link
-                    href="/start-project?track=governance&entity=charity"
+                    href="/start-project?service=association-services&entity=charity"
                     className="inline-flex items-center gap-1 font-bold text-[#163063] hover:text-[#2360A5]"
                   >
                     <span>اطلب الخدمة</span>
@@ -163,18 +167,19 @@ export default function NonProfitPortalPage() {
                 <span>خدمات الأوقاف والجهات المانحة</span>
               </div>
               <h3 className="text-2xl sm:text-3xl font-semibold text-[#163063]">
-                من تأسيس الوقف وإدارة أصوله إلى توجيه ريعه للأثر
+                من تأسيس الوقف وإدارة دراساته إلى توجيه ريعه للأثر
               </h3>
               <p className="text-sm sm:text-base text-[#526071] leading-relaxed">
-                نربط بين قطاع المقاولات والتشغيل وبين الأطر الوقفية والشرعية
-                لضمان بناء أو ترميم الأعيان الوقفية وتشغيلها بعقود صيانة مستدامة
-                تُنمّي الريع وتضبط الصرف وفق شروط الواقفين.
+                نربط بين إعداد الدراسات والميزانيات المنضبطة وإدارة فرص التوثيق والمتابعة
+                والتقييم لضمان تشغيل الأعيان الوقفية وصرف ريعها وفق مؤشرات أثر معتمدة
+                تحقق شروط الواقفين والجهات المانحة.
               </p>
               <div className="flex flex-wrap gap-4 pt-1">
                 {[
                   "حوكمة مجالس النظارة",
-                  "تطوير وإدارة الأصول الوقفية",
+                  "دراسات الجدوى والميزانيات",
                   "تقارير شفافية للمانحين",
+                  "قياس العائد الاجتماعي SROI",
                 ].map((pt) => (
                   <span
                     key={pt}
@@ -188,7 +193,7 @@ export default function NonProfitPortalPage() {
             </div>
             <div className="lg:col-span-4 flex justify-start lg:justify-end">
               <Link
-                href="/start-project?track=governance&entity=waqf"
+                href="/start-project?service=association-services&entity=waqf"
                 className="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white font-bold text-sm shadow-sm transition-all"
               >
                 <span>تأهيل مشروع وقفي أو مانح</span>

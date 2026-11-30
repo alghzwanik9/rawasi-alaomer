@@ -112,16 +112,22 @@ function buildExecutiveWhatsappUrl(params: {
 ${params.entityName ? `*الجهة:* ${params.entityName}\n` : ""}${params.sectorName ? `*القطاع المطلوب:* ${params.sectorName}\n` : ""}${params.cityName ? `*المدينة:* ${params.cityName}\n` : ""}${params.projectSummary ? `*ملخص الاحتياج:* ${params.projectSummary}\n` : ""}
 نأمل التنسيق لبدء الدراسة الهندسية وتحديد موعد للنقاش. شكراً لكم.`;
 
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966538881885";
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
 const SECTOR_NAME_MAP: Record<string, string> = {
-  contracting: "المقاولات والتطوير الإنشائي",
-  supply: "التجهيز والتوريد المتكامل",
-  tech: "التقنية والحلول الذكية",
-  operations: "التشغيل والصيانة وإدارة المرافق",
-  community: "تمكين القطاع غير الربحي وحوكمة الأوقاف",
+  "project-design": "إعداد وتصميم المشاريع",
+  "studies-budgets": "إعداد الدراسات والميزانيات",
+  "documentation-opportunities": "إدارة فرص التوثيق",
+  "monitoring-evaluation": "المتابعة والتقييم (M&E)",
+  "project-closure": "إغلاق المشاريع والتوثيق",
+  "association-services": "خدمات متخصصة للجمعيات",
+  contracting: "إعداد وتصميم المشاريع",
+  supply: "إعداد الدراسات والميزانيات",
+  tech: "إدارة فرص التوثيق",
+  operations: "المتابعة والتقييم (M&E)",
+  community: "خدمات متخصصة للجمعيات",
   general: "استشارة عامة وتسليم مفتاح",
 };
 
@@ -246,7 +252,7 @@ function getSmartFallbackResponse(userPrompt: string): {
     p.includes("رقم") ||
     p.includes("هاتف")
   ) {
-    const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
+    const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966538881885";
     const directUrl =
       `https://wa.me/${whatsappNumber}?text=` +
       encodeURIComponent(

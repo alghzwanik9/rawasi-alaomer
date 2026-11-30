@@ -65,7 +65,7 @@ export function HomeHero() {
                 className="inline-flex items-center justify-center bg-[#F2F8FC] hover:bg-[#E2ECF5] text-[#163063] font-semibold text-base px-7 py-3.5 rounded-xl border border-[#E2ECF5] transition-all duration-200 gap-2.5"
               >
                 <Layers className="w-5 h-5 text-[#2360A5]" />
-                <span>استكشف قطاعاتنا</span>
+                <span>استكشف خدماتنا المعتمدة</span>
               </a>
             </div>
 

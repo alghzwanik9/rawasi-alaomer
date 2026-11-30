@@ -17,7 +17,6 @@ import {
   MapPin,
   Calendar,
   Wallet,
-  Clock,
   User,
   Mail,
   MessageCircle,
@@ -39,52 +38,52 @@ interface ServiceOption {
 
 const SERVICES_LIST: ServiceOption[] = [
   {
-    id: "governance",
-    badge: "مسار قيادي",
-    title: "مسارات تأسيس وحوكمة القطاع غير الربحي",
+    id: "project-design",
+    badge: "إعداد وتصميم",
+    title: "إعداد وتصميم المشاريع (Project Preparation & Design)",
     description:
-      "استخراج التراخيص، إعداد اللوائح الأساسية، وامتثال معايير الحوكمة الشاملة وفق متطلبات المركز الوطني.",
-    tags: ["تأسيس وترخيص", "حوكمة 100%", "استشارات إدارية"],
+      "صياغة المبادرات والمشاريع التنموية والمؤسسية وبناء وثائق المشاريع وفق معايير الجهات المانحة والمشرفة.",
+    tags: ["صياغة المبادرات", "وثائق المشاريع", "معايير المانحين", "إطار منطقي"],
   },
   {
-    id: "contracting",
-    badge: "تنفيذ هندسي",
-    title: "المقاولات والتطوير الإنشائي",
+    id: "studies-budgets",
+    badge: "دراسات وميزانيات",
+    title: "إعداد الدراسات والميزانيات (Studies & Budgets Preparation)",
     description:
-      "تجهيز المقرات، التأهيل المعماري، وأعمال التشطيبات الفاخرة المعتمدة للمباني والمقرات الوقفية والمجتمعية.",
-    tags: ["مقاولات معتمدة", "تسليم مفتاح", "جودة تنفيذ"],
+      "إعداد دراسات الاحتياج، دراسات الجدوى الاقتصادية والاجتماعية، وبناء الميزانيات التقديرية والتشغيلية بدقة.",
+    tags: ["تقييم الاحتياج", "دراسات الجدوى", "ميزانيات تشغيلية", "ضبط التكاليف"],
   },
   {
-    id: "procurement",
-    badge: "إمداد وتجهيز",
-    title: "التجهيز والتوريد المتكامل",
+    id: "documentation-opportunities",
+    badge: "حوكمة وتوثيق",
+    title: "إدارة فرص التوثيق (Documentation Opportunities Management)",
     description:
-      "تأثيث وتجهيز المكاتب والمقرات والمراكز التعليمية والمجتمعية بأحدث المعايير الوظيفية.",
-    tags: ["توريد شامل", "سلاسل إمداد", "تجهيز مقرات"],
+      "تنظيم وحوكمة توثيق المخرجات والشواهد والفرص التنموية لضمان حفظ الحقوق والأثر.",
+    tags: ["توثيق المخرجات", "إدارة الشواهد", "حفظ الحقوق", "رصد الفرص"],
   },
   {
-    id: "tech-solutions",
-    badge: "تحول رقمي",
-    title: "التقنية والحلول الذكية",
+    id: "monitoring-evaluation",
+    badge: "متابعة وتقييم",
+    title: "المتابعة والتقييم (Monitoring & Evaluation - M&E)",
     description:
-      "بناء البنى الرقمية، منصات ERP المتخصصة، الأرشفة، والربط التقني مع المنصات الوطنية الرسمية.",
-    tags: ["تحول رقمي", "أنظمة سحابية ERP", "بوابات إلكترونية"],
+      "متابعة تنفيذ المشاريع ميدانياً ومؤسسياً، وقياس مؤشرات الأداء والأثر المتحقق (KPIs & SROI) لضمان الجودة.",
+    tags: ["متابعة ميدانية", "مؤشرات الأداء KPIs", "قياس الأثر SROI", "ضمان الجودة"],
   },
   {
-    id: "operations",
-    badge: "تشغيل واستدامة",
-    title: "التشغيل والصيانة المستدامة",
+    id: "project-closure",
+    badge: "إغلاق واعتماد",
+    title: "إغلاق المشاريع والتوثيق (Project Closure & Final Documentation)",
     description:
-      "إدارة المرافق، خطط الصيانة الوقائية والتشغيل المنهجي للحفاظ على القيمة السوقية والإنتاجية للأصول.",
-    tags: ["إدارة مرافق", "صيانة وقائية دورية", "استدامة الأصول"],
+      "إعداد التقارير الختامية، تسوية المخرجات، وإغلاق ملفات المشاريع بصيغة احترافية معتمدة لدى المانحين والجهات الإشرافية.",
+    tags: ["تقارير ختامية", "تسوية المخرجات", "إغلاق معتمد", "اعتماد المانحين"],
   },
   {
-    id: "social-initiatives",
-    badge: "أثر مجتمعي",
-    title: "المشاريع والمبادرات المجتمعية",
+    id: "association-services",
+    badge: "خدمات الجمعيات",
+    title: "خدمات متخصصة للجمعيات (Specialized Services for Associations)",
     description:
-      "صياغة المبادرات ذات الأثر المستدام، وإعداد مؤشرات قياس العائد الاجتماعي على الاستثمار (SROI).",
-    tags: ["استدامة الأثر", "قياس SROI المعتمد", "تصميم مبادرات"],
+      "حلول التأسيس، الحوكمة، الاستدامة المالية، وبناء القدرات المؤسسية للمنظمات غير الربحية.",
+    tags: ["تأسيس وترخيص", "معايير الحوكمة", "استدامة مالية", "بناء القدرات"],
   },
 ];
 
@@ -139,8 +138,8 @@ export function ProjectWizard() {
   const [entityType, setEntityType] = useState("charity");
   const [entityName, setEntityName] = useState("");
   const [selectedServices, setSelectedServices] = useState<string[]>([
-    "governance",
-    "contracting",
+    "project-design",
+    "association-services",
   ]);
   const [projectNotes, setProjectNotes] = useState("");
 
@@ -169,12 +168,14 @@ export function ProjectWizard() {
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [copiedRef, setCopiedRef] = useState(false);
 
-  // Handle URL query pre-selection (e.g., ?track=governance, ?sector=tech, ?procedure=agm-meeting)
+  // Handle URL query pre-selection (e.g., ?service=project-design, ?sector=studies-budgets, ?track=governance, ?procedure=agm-meeting)
   useEffect(() => {
     if (!searchParams) return;
 
-    const trackParam =
-      searchParams.get("track") || searchParams.get("sector");
+    const serviceParam =
+      searchParams.get("service") ||
+      searchParams.get("sector") ||
+      searchParams.get("track");
     const entityParam = searchParams.get("entity");
     const procParam = searchParams.get("procedure");
     const blueprintParam = searchParams.get("blueprint");
@@ -182,41 +183,60 @@ export function ProjectWizard() {
     if (blueprintParam) {
       if (blueprintParam === "BP-NPO-01") {
         setEntityType("charity");
-        setSelectedServices(["governance", "contracting", "procurement", "tech-solutions"]);
+        setSelectedServices([
+          "association-services",
+          "project-design",
+          "studies-budgets",
+        ]);
         setProjectNotes((prev) =>
           prev || "طلب تنفيذ نموذج إطلاق وتشغيل مقر جمعية أهلية متكامل (BP-NPO-01)."
         );
       } else if (blueprintParam === "BP-WQF-02") {
         setEntityType("waqf");
-        setSelectedServices(["contracting", "operations", "social-initiatives"]);
+        setSelectedServices([
+          "studies-budgets",
+          "monitoring-evaluation",
+          "documentation-opportunities",
+        ]);
         setProjectNotes((prev) =>
           prev || "طلب تنفيذ نموذج تأهيل وتشغيل الأصل الوقفي المستدام (BP-WQF-02)."
         );
       } else if (blueprintParam === "BP-CSR-03") {
         setEntityType("private");
-        setSelectedServices(["social-initiatives", "governance", "tech-solutions"]);
+        setSelectedServices([
+          "project-design",
+          "monitoring-evaluation",
+          "project-closure",
+        ]);
         setProjectNotes((prev) =>
           prev || "طلب تنفيذ نموذج مبادرة مسؤولية اجتماعية للشركات (BP-CSR-03)."
         );
       }
     }
 
-    if (trackParam) {
-      const trackMap: Record<string, string> = {
-        governance: "governance",
-        "non-profit": "governance",
-        contracting: "contracting",
-        supply: "procurement",
-        procurement: "procurement",
-        tech: "tech-solutions",
-        operations: "operations",
-        community: "social-initiatives",
+    if (serviceParam) {
+      const serviceMap: Record<string, string> = {
+        "project-design": "project-design",
+        "studies-budgets": "studies-budgets",
+        "documentation-opportunities": "documentation-opportunities",
+        "monitoring-evaluation": "monitoring-evaluation",
+        "project-closure": "project-closure",
+        "association-services": "association-services",
+        // Backward-compatible aliases
+        governance: "association-services",
+        "non-profit": "association-services",
+        contracting: "project-design",
+        supply: "studies-budgets",
+        procurement: "studies-budgets",
+        tech: "documentation-opportunities",
+        "tech-solutions": "documentation-opportunities",
+        operations: "monitoring-evaluation",
+        community: "association-services",
+        "social-initiatives": "project-closure",
       };
-      const mapped = trackMap[trackParam];
+      const mapped = serviceMap[serviceParam];
       if (mapped) {
-        setSelectedServices((prev) =>
-          prev.includes(mapped) ? prev : [...prev, mapped]
-        );
+        setSelectedServices([mapped]);
       }
     }
 
@@ -226,7 +246,7 @@ export function ProjectWizard() {
 
     if (procParam) {
       setSelectedServices((prev) =>
-        prev.includes("governance") ? prev : [...prev, "governance"]
+        prev.includes("association-services") ? prev : [...prev, "association-services"]
       );
       setProjectNotes((prev) =>
         prev
@@ -322,8 +342,9 @@ export function ProjectWizard() {
       setWhatsappUrl(data.whatsappUrl);
       setIsSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err: any) {
-      setErrorMsg(err.message || "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.";
+      setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -359,11 +380,11 @@ export function ProjectWizard() {
             </span>
             <span className="text-[#526071]">استشارات المشاريع والجهات:</span>
             <a
-              href="tel:+966575999956"
+              href="tel:+966538881885"
               dir="ltr"
               className="font-bold text-[#2360A5] hover:text-[#163063]"
             >
-              +966 57 599 9956
+              +966 53 888 1885
             </a>
           </div>
         </div>
@@ -486,12 +507,12 @@ export function ProjectWizard() {
                       : "الخطوة القادمة"}
                   </span>
                   <h2 className="text-sm font-bold text-white">
-                    القطاعات ومجالات الخدمة
+                    الخدمات ومجالات العمل
                   </h2>
                   <p className="text-xs text-slate-300 mt-0.5 font-light">
                     {selectedServices.length > 0
-                      ? `${selectedServices.length} مسارات محددة`
-                      : "تحديد مسارات الإسناد والتكامل"}
+                      ? `${selectedServices.length} خدمات محددة`
+                      : "تحديد خدمات المشروع المعتمدة"}
                   </p>
                 </div>
               </div>
@@ -745,10 +766,10 @@ export function ProjectWizard() {
                         <div
                           key={opt.id}
                           onClick={() => setEntityType(opt.id)}
-                          className={`p-4 sm:p-5 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between gap-4 ${
+                          className={`p-5 sm:p-6 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between gap-4 ${
                             isSelected
                               ? "border-[#2360A5] bg-[#F2F8FC] shadow-sm"
-                              : "border-[#E2ECF5] bg-white hover:border-[#2360A5]/40 hover:bg-[#F2F8FC]/50"
+                              : "border-[#E2ECF5] bg-white hover:border-[#3488C4]/50 hover:bg-[#F2F8FC]/50"
                           }`}
                         >
                           <div className="flex items-center gap-4">
@@ -815,11 +836,11 @@ export function ProjectWizard() {
                   </div>
 
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] mb-2 tracking-tight leading-tight">
-                    ما هي القطاعات أو الخدمات التي تحتاجها منظمتكم؟
+                    ما هي الخدمات المعتمدة التي تحتاجها منظمتكم؟
                   </h2>
                   <p className="text-sm sm:text-base text-[#526071] mb-8 font-normal leading-relaxed">
-                    يمكنكم تحديد أكثر من مسار لتنفيذ مشروع تكاملي متجانس تحت
-                    إشراف وإدارة تنفيذية موحدة من رواسي العمر.
+                    يمكنكم تحديد خدمة واحدة أو أكثر من خدماتنا الست المعتمدة لتنفيذ
+                    مشروع تكاملي متجانس تحت إشراف وإدارة تنفيذية موحدة من رواسي العمر.
                   </p>
 
                   {/* Multi-select Cards Grid */}
@@ -830,10 +851,10 @@ export function ProjectWizard() {
                         <div
                           key={srv.id}
                           onClick={() => toggleService(srv.id)}
-                          className={`relative flex flex-col p-5 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                          className={`relative flex flex-col p-6 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${
                             isSelected
-                              ? "border-[#2360A5] bg-[#F2F8FC] shadow-sm hover:shadow-md"
-                              : "border-[#E2ECF5] bg-white hover:border-[#2360A5]/60 hover:bg-slate-50/50"
+                              ? "border-[#2360A5] bg-[#F2F8FC] shadow-sm"
+                              : "border-[#E2ECF5] bg-white hover:border-[#3488C4]/60 hover:bg-[#F2F8FC]/40"
                           }`}
                         >
                           <div className="flex items-start justify-between mb-3">
@@ -1194,7 +1215,7 @@ export function ProjectWizard() {
                   {currentStep === 2 && (
                     <span className="text-xs font-medium text-[#526071] flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#47A3B8]" />
-                      تم اختيار {selectedServices.length} مسارات
+                      تم اختيار {selectedServices.length} خدمات
                     </span>
                   )}
 
@@ -1204,7 +1225,7 @@ export function ProjectWizard() {
                       onClick={proceedToStep2}
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-sm font-bold transition-all shadow-md hover:shadow-lg group"
                     >
-                      <span>المتابعة إلى اختيار القطاعات (الخطوة 2)</span>
+                      <span>المتابعة إلى اختيار الخدمات (الخطوة 2)</span>
                       <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
                     </button>
                   )}

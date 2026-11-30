@@ -369,7 +369,7 @@ export function AIAssistantWidget() {
             </form>
             <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
               <span>رواسي العمر — جهة واحدة، مسار واضح</span>
-              <span className="font-mono">WhatsApp: 0575999956</span>
+              <span className="font-mono">WhatsApp: 0538881885</span>
             </div>
           </div>
         </div>

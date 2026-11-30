@@ -94,12 +94,22 @@ function writeStoredInquiries(inquiries: InquiryRecord[]) {
 
 // Map service IDs to Arabic labels
 const SERVICE_LABELS: Record<string, string> = {
-  governance: "مسارات تأسيس وحوكمة القطاع غير الربحي",
-  contracting: "المقاولات والتطوير الإنشائي",
-  procurement: "التجهيز والتوريد المتكامل",
-  "tech-solutions": "التقنية والحلول الذكية",
-  operations: "التشغيل والصيانة المستدامة",
-  "social-initiatives": "المشاريع والمبادرات المجتمعية",
+  "project-design": "إعداد وتصميم المشاريع (Project Preparation & Design)",
+  "studies-budgets": "إعداد الدراسات والميزانيات (Studies & Budgets Preparation)",
+  "documentation-opportunities": "إدارة فرص التوثيق (Documentation Opportunities Management)",
+  "monitoring-evaluation": "المتابعة والتقييم (Monitoring & Evaluation - M&E)",
+  "project-closure": "إغلاق المشاريع والتوثيق (Project Closure & Final Documentation)",
+  "association-services": "خدمات متخصصة للجمعيات (Specialized Services for Associations)",
+  // Backward-compatible aliases
+  governance: "خدمات متخصصة للجمعيات",
+  contracting: "إعداد وتصميم المشاريع",
+  procurement: "إعداد الدراسات والميزانيات",
+  supply: "إعداد الدراسات والميزانيات",
+  "tech-solutions": "إدارة فرص التوثيق",
+  tech: "إدارة فرص التوثيق",
+  operations: "المتابعة والتقييم (M&E)",
+  "social-initiatives": "إغلاق المشاريع والتوثيق",
+  community: "خدمات متخصصة للجمعيات",
 };
 
 // Map entity IDs to Arabic labels
@@ -250,18 +260,18 @@ function buildWhatsappUrl(r: Omit<InquiryRecord, "whatsappUrl">): string {
     r.serviceNames.length > 0 ? r.serviceNames.join("، ") : "استشارة عامة";
 
   const message = `السلام عليكم ورحمة الله وبركاته،
-أرغب في متابعة طلب تأهيل المشروع لدى رواسي العمر.
+أرغب في متابعة طلب تأهيل المشروع لدى شركة رواسي العمر.
 
 *الرقم المرجعي:* ${r.refId}
 *نوع الجهة:* ${r.entityTypeName} ${r.entityName ? `(${r.entityName})` : ""}
-*المسارات المطلوبة:* ${formattedServices}
+*الخدمات المطلوبة:* ${formattedServices}
 *المدينة:* ${r.city}
 *الإطار الزمني:* ${r.timeline}
 *المسؤول:* ${r.contactName} - ${r.contactRole || "ممثل الجهة"}
 *رقم الجوال:* ${r.contactPhone}
 ${r.notes ? `*ملاحظات:* ${r.notes}` : ""}`;
 
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966538881885";
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 

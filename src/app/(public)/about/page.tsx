@@ -13,11 +13,12 @@ import {
   ArrowLeft,
   Sparkles,
 } from "lucide-react";
+import { StrategicPartnershipBanner } from "@/components/public/StrategicPartnershipBanner";
 
 export const metadata: Metadata = {
   title: "من نحن | فلسفة الرواسي والعمر وميثاق العمل - رواسي العمر",
   description:
-    "تعرّف على قصة وفلسفة رواسي العمر: الرواسي للثبات والمتانة، والعمر لامتداد القيمة والأثر بعد التسليم، وميثاقنا التنفيذي لخدمة القطاع غير الربحي والأعمال.",
+    "تعرّف على قصة وفلسفة رواسي العمر: الرواسي للثبات والمتانة، والعمر لامتداد القيمة والأثر بعد التسليم، وميثاقنا التنفيذي لخدمة القطاع غير الربحي وقطاع الأعمال بالشراكة مع حاضنة الجمعيات.",
 };
 
 export default function AboutPage() {
@@ -68,12 +69,12 @@ export default function AboutPage() {
               </h3>
               <p className="text-sm sm:text-base text-[#526071] leading-relaxed mb-6">
                 تمثل الرواسي الأساس المتين الذي يُبنى عليه كل مشروع دون ارتجال؛
-                حيث نبدأ بتأصيل الحوكمة، استيفاء التراخيص النظامية، ضبط العقود
-                والمواصفات الهندسية، وبناء القواعد التي تحفظ الكيان من التعثر أو
+                حيث نبدأ بتأصيل الحوكمة، استيفاء التراخيص النظامية، إعداد الدراسات
+                والميزانيات المنضبطة، وبناء القواعد التي تحفظ الكيان من التعثر أو
                 المخاطر التشغيلية.
               </p>
               <div className="flex flex-wrap gap-2">
-                {["حوكمة رصينة", "معايير هندسية دقيقة", "استقرار تنظيمي"].map(
+                {["حوكمة رصينة", "دراسات دقيقة", "استقرار تنظيمي"].map(
                   (tag) => (
                     <span
                       key={tag}
@@ -96,13 +97,13 @@ export default function AboutPage() {
                 «العمر» — امتداد القيمة والأثر بعد التسليم
               </h3>
               <p className="text-sm sm:text-base text-[#526071] leading-relaxed mb-6">
-                لا ينتهي دورنا عند قص شريط الافتتاح أو تسليم المفاتيح؛ بل يعني
+                لا ينتهي دورنا عند تسليم وثيقة المشروع أو اعتماد مخرجاته؛ بل يعني
                 «العمر» أن يبقى المشروع حياً، منتجاً، ومستداماً مالياً وتشغيلياً
-                ومجتمعياً لسنوات طويلة عبر أنظمة الصيانة الوقائية وقياس العائد
-                الاجتماعي.
+                ومجتمعياً لسنوات طويلة عبر منظومات التوثيق والمتابعة والتقييم وقياس
+                العائد الاجتماعي SROI.
               </p>
               <div className="flex flex-wrap gap-2">
-                {["استدامة تشغيلية", "أثر تنموي باقٍ", "حماية قيمة الأصول"].map(
+                {["استدامة تشغيلية", "أثر تنموي باقٍ", "حفظ وتوثيق الشواهد"].map(
                   (tag) => (
                     <span
                       key={tag}
@@ -117,6 +118,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Strategic Partnership Trust Section */}
+      <StrategicPartnershipBanner variant="about" />
 
       {/* Vision & Mission */}
       <section className="py-16 lg:py-20 bg-white border-b border-[#E2ECF5]">
@@ -144,9 +148,10 @@ export default function AboutPage() {
               <h3 className="text-xl font-semibold text-[#163063]">رسالتنا</h3>
             </div>
             <p className="text-sm sm:text-base text-[#526071] leading-relaxed">
-              توحيد رحلة المشروع من الفكرة والتأسيس النظامي إلى البناء والتجهيز
-              والتقنية والتشغيل المستدام تحت مظلة قيادية واحدة، وبوضوح تعاقدي
-              ومعياري يرفع كفاءة الإنفاق ويعظّم العائد المؤسسي والمجتمعي.
+              توحيد رحلة المشروع من صياغة الفكرة وإعداد الدراسات والميزانيات إلى
+              إدارة التوثيق والمتابعة والتقييم والإغلاق المعتمد تحت مظلة قيادية
+              واحدة، وبوضوح تعاقدي ومعياري يرفع كفاءة الإنفاق ويعظّم العائد
+              المؤسسي والمجتمعي.
             </p>
           </div>
         </div>
@@ -169,28 +174,28 @@ export default function AboutPage() {
               {
                 num: "01",
                 title: "مظلة واحدة",
-                desc: "نقطة اتصال ومسؤولية واحدة تدير جميع التخصصات (الاستشاري، الإنشائي، التوريد، التقني، والتشغيلي) بدلاً من تشتت الجهة بين عشرات المقاولين والمكاتب.",
+                desc: "نقطة اتصال ومسؤولية واحدة تدير كافة التخصصات والخدمات (التصميم، الدراسات، الميزانيات، التوثيق، والمتابعة) بدلاً من تشتت الجهة بين جهات متعددة.",
                 color: "#163063",
                 icon: <Layers className="w-6 h-6 text-[#163063]" />,
               },
               {
                 num: "02",
                 title: "وضوح قبل التنفيذ",
-                desc: "لا نبدأ العمل الميداني قبل اكتمال دراسة الاحتياج، اعتماد جدول الكميات والمواصفات، وتحديد المهل الزمنية والمعايير النظامية بشفافية كاملة.",
+                desc: "لا نبدأ العمل الميداني قبل اكتمال دراسة الاحتياج، اعتماد الميزانيات التفصيلية، وتحديد مؤشرات الأداء والاشتراطات النظامية بشفافية كاملة.",
                 color: "#2360A5",
                 icon: <Compass className="w-6 h-6 text-[#2360A5]" />,
               },
               {
                 num: "03",
                 title: "تمام في الختام",
-                desc: "تسليم موثق خالٍ من الملاحظات، مقروناً بتدريب الكوادر، خطط الصيانة الوقائية، وأدوات قياس الأثر لضمان استدامة التشغيل بعد الإنجاز.",
+                desc: "إغلاق موثق ومعتمد للمشاريع، مقروناً بتسوية المخرجات، تقارير الأثر SROI، والأرشفة الرقمية المحوكمة لضمان استدامة القيمة.",
                 color: "#47A3B8",
                 icon: <Award className="w-6 h-6 text-[#47A3B8]" />,
               },
             ].map((pillar) => (
               <div
                 key={pillar.num}
-                className="bg-white rounded-2xl p-8 border border-[#E2ECF5] shadow-sm flex flex-col justify-between"
+                className="bg-white rounded-2xl p-6 md:p-8 border border-[#E2ECF5] hover:border-[#3488C4]/50 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
@@ -232,10 +237,10 @@ export default function AboutPage() {
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   {[
-                    "الشفافية المطلقة في التسعير والمواصفات دون بنود مخفية",
-                    "الالتزام التام بلوائح المركز الوطني لتنمية القطاع غير الربحي",
-                    "حماية سرية بيانات الجهات والجمعيات والمستفيدين",
-                    "المصداقية الواقعية في المواعيد والقدرات التنفيذية",
+                    "الشفافية المطلقة في الميزانيات والدراسات دون بنود مخفية",
+                    "الالتزام التام بمعايير الجهات المانحة والمركز الوطني للقطاع غير الربحي",
+                    "حماية وسرية بيانات الجمعيات والمشاريع والمستفيدين",
+                    "المصداقية العالية في مؤشرات المتابعة وتقارير الإغلاق النهائي",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-2.5 text-sm">
                       <CheckCircle2 className="w-5 h-5 text-[#47A3B8] shrink-0 mt-0.5" />
@@ -257,7 +262,7 @@ export default function AboutPage() {
                   href="/sectors"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-semibold text-sm transition-all"
                 >
-                  <span>استكشف قطاعاتنا الخمسة</span>
+                  <span>استكشف خدماتنا الست المعتمدة</span>
                 </Link>
               </div>
             </div>

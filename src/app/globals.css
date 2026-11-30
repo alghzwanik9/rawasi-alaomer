@@ -42,26 +42,61 @@ td {
   font-family: inherit;
 }
 
-/* Typographic hierarchy for clean, modern architectural feel */
-h1,
-h2 {
+/* Typographic hierarchy for clean, modern architectural feel (taste-design & tailwind-design-system) */
+h1 {
+  font-size: clamp(1.875rem, 4vw, 3rem); /* text-3xl md:text-5xl */
   font-weight: 700;
   line-height: 1.25;
   color: var(--brand-navy);
   letter-spacing: -0.015em;
 }
 
-h3,
-h4 {
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem); /* text-2xl md:text-3xl */
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--brand-navy);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: clamp(1.125rem, 2vw, 1.25rem); /* text-lg md:text-xl */
   font-weight: 600;
   line-height: 1.35;
-  color: var(--brand-navy);
+  color: #1E293B;
+}
+
+h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--brand-blue);
 }
 
 p {
+  font-size: 1rem;
   font-weight: 400;
   line-height: 1.625;
   color: var(--brand-body);
+}
+
+/* Card & architectural utility classes */
+.card-architectural {
+  background-color: #FFFFFF;
+  border-radius: 1rem;
+  border: 1px solid var(--brand-border);
+  padding: 1.5rem;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-architectural:hover {
+  border-color: rgba(52, 136, 196, 0.5);
+  box-shadow: 0 4px 20px -2px rgba(22, 48, 99, 0.05);
+}
+
+.section-airy {
+  padding-top: clamp(4rem, 6vw, 6rem);
+  padding-bottom: clamp(4rem, 6vw, 6rem);
 }
 
 /* Interactive elements default weight */

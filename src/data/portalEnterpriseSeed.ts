@@ -286,7 +286,7 @@ export const SEEDED_AUDIT_LOGS: AuditLogRecord[] = [
     actionType: "تعديل إعدادات",
     entityType: "إعدادات المنصة",
     entityId: "CFG-WHATSAPP",
-    details: "تحديث رقم الواتساب الرسمي المعتمد للمنصة إلى 966575999956 ومزامنته بجميع الأنظمة",
+    details: "تحديث رقم الواتساب الرسمي المعتمد للمنصة إلى 966538881885 ومزامنته بجميع الأنظمة",
     timestamp: "2026-11-25 01:52 م",
   },
   {

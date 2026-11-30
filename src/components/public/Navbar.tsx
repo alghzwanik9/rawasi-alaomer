@@ -94,10 +94,10 @@ export function Navbar() {
           {/* Primary CTA: ابدأ مشروعك */}
           <Link
             href="/start-project"
-            className="inline-flex items-center justify-center gap-2 bg-[#163063] hover:bg-[#2360A5] text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-[0_2px_8px_rgba(22,48,99,0.15)] hover:shadow-[0_4px_16px_rgba(22,48,99,0.25)] transition-all duration-200 group"
+            className="inline-flex items-center justify-center gap-2 bg-[#163063] hover:bg-[#2360A5] text-white text-xs sm:text-sm font-bold px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all duration-200 group active:scale-[0.98]"
           >
             <span>ابدأ مشروعك</span>
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
           </Link>
 
           {/* Mobile Menu Trigger */}

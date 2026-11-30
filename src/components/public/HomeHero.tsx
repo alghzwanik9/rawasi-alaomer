@@ -54,10 +54,12 @@ export function HomeHero() {
             <div className="mt-8 flex flex-wrap gap-4 items-center w-full sm:w-auto">
               <Link
                 href="/start-project"
-                className="inline-flex items-center justify-center bg-[#163063] hover:bg-[#2360A5] text-white font-semibold text-base px-7 py-3.5 rounded-xl shadow-md hover:shadow-xl transition-all duration-200 gap-2.5 group"
+                className="inline-flex items-center justify-between bg-[#163063] hover:bg-[#2360A5] text-white font-semibold text-base py-2.5 px-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-200 gap-3 group active:scale-[0.98]"
               >
                 <span>ابدأ مشروعك الآن</span>
-                <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+                <span className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center transition-transform group-hover:-translate-x-1 shrink-0">
+                  <ArrowLeft className="w-4 h-4 text-white" />
+                </span>
               </Link>
 
               <a

@@ -9,9 +9,9 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <div className="flex-1 pt-20">{children}</div>
+      <div className="flex-1 pt-[72px]">{children}</div>
       <AIAssistantWidget />
       <Footer />
     </div>

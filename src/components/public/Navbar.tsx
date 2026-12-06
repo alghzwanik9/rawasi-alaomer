@@ -3,8 +3,18 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu, ArrowLeft, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Menu, X, ArrowLeft, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
@@ -26,33 +36,25 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 15);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 12);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close mobile drawer on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
         isScrolled
-          ? "bg-white/95 backdrop-blur-md shadow-[0_4px_20px_rgba(22,48,99,0.06)] border-b border-[#E2ECF5]"
-          : "bg-white/90 backdrop-blur-sm border-b border-[#E2ECF5]/60"
-      }`}
+          ? "border-border bg-background/95 backdrop-blur-md"
+          : "border-border/60 bg-background/85 backdrop-blur-sm"
+      )}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        {/* Brand Logo */}
-        <BrandLogo />
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <BrandLogo className="h-9 w-auto" />
 
-        {/* Desktop Navigation Links */}
         <nav
-          className="hidden xl:flex items-center gap-7 text-[15px] font-medium"
+          className="hidden items-center gap-1 lg:flex"
           aria-label="القائمة الرئيسية"
         >
           {navItems.map((item) => {
@@ -65,97 +67,119 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative py-1.5 transition-colors duration-200 ${
+                className={cn(
+                  "rounded-lg px-3.5 py-2 text-sm transition-colors",
                   isActive
-                    ? "text-[#163063] font-bold"
-                    : "text-[#526071] hover:text-[#163063]"
-                }`}
+                    ? "bg-secondary font-semibold text-primary"
+                    : "font-medium text-muted-foreground hover:bg-secondary/60 hover:text-primary"
+                )}
               >
                 {item.label}
-                {isActive && (
-                  <span className="absolute bottom-0 right-0 left-0 h-0.5 bg-[#2360A5] rounded-full" />
-                )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Action Controls & Portal */}
-        <div className="flex items-center gap-3">
-          {/* Employee Portal Link */}
-          <Link
-            href="/login"
-            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-[#526071] hover:text-[#163063] transition-colors px-3 py-2 rounded-lg hover:bg-[#F2F8FC]"
+        <div className="flex items-center gap-2">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="hidden text-muted-foreground hover:text-primary sm:inline-flex"
           >
-            <User className="w-4 h-4 text-[#2360A5]" />
-            <span>بوابة الموظفين</span>
-          </Link>
+            <Link href="/login">
+              <User className="size-4 text-brand-blue" />
+              <span>بوابة الموظفين</span>
+            </Link>
+          </Button>
 
-          {/* Primary CTA: ابدأ مشروعك */}
-          <Link
-            href="/start-project"
-            className="inline-flex items-center justify-center gap-2 bg-[#163063] hover:bg-[#2360A5] text-white text-xs sm:text-sm font-bold px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all duration-200 group active:scale-[0.98]"
-          >
-            <span>ابدأ مشروعك</span>
-            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" />
-          </Link>
+          <Button asChild size="default" className="rounded-lg font-semibold">
+            <Link href="/start-project">
+              <span>ابدأ مشروعك</span>
+              <ArrowLeft className="size-4" />
+            </Link>
+          </Button>
 
-          {/* Mobile Menu Trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 text-[#163063] hover:bg-[#F2F8FC] rounded-lg transition-colors"
-            aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
-          >
-            {mobileMenuOpen ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
-          </button>
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="lg:hidden"
+                aria-label="فتح القائمة"
+              >
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[340px]">
+              <SheetHeader className="border-b pb-4 text-right">
+                <SheetTitle className="flex items-center">
+                  <BrandLogo className="h-8 w-auto" />
+                </SheetTitle>
+              </SheetHeader>
+
+              <nav
+                className="flex flex-col gap-1 px-4 py-4"
+                aria-label="قائمة الجوال"
+              >
+                {navItems.map((item) => {
+                  const isActive =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : pathname?.startsWith(item.href);
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "rounded-lg px-3 py-2.5 text-sm transition-colors",
+                        isActive
+                          ? "bg-secondary font-semibold text-primary"
+                          : "font-medium text-muted-foreground hover:bg-secondary/60 hover:text-primary"
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <Separator />
+
+              <div className="flex flex-col gap-2.5 p-4">
+                <Button asChild className="w-full justify-between" size="lg">
+                  <Link
+                    href="/start-project"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span>ابدأ مشروعك الآن</span>
+                    <ArrowLeft className="size-4" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full justify-between"
+                  size="lg"
+                >
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span className="flex items-center gap-2">
+                      <User className="size-4 text-brand-blue" />
+                      بوابة الموظفين
+                    </span>
+                    <ArrowLeft className="size-4" />
+                  </Link>
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden bg-white border-b border-[#E2ECF5] shadow-xl px-6 py-6 flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
-          <nav className="flex flex-col gap-2">
-            {navItems.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname?.startsWith(item.href);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-                    isActive
-                      ? "bg-[#F2F8FC] text-[#163063] font-bold"
-                      : "text-[#526071] hover:bg-[#F2F8FC] hover:text-[#163063]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="pt-4 border-t border-[#E2ECF5] flex flex-col gap-3">
-            <Link
-              href="/login"
-              className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-[#526071] hover:bg-[#F2F8FC] hover:text-[#163063]"
-            >
-              <span className="flex items-center gap-2">
-                <User className="w-4 h-4 text-[#2360A5]" />
-                بوابة الموظفين
-              </span>
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

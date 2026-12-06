@@ -195,18 +195,31 @@ export async function signInWithEmailPassword(
     };
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
-    password,
-  });
+  let authData: { user: { email?: string | null } | null } | null = null;
+  let authError: { message?: string } | null = null;
 
-  if (error || !data.user) {
+  try {
+    const res = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    authData = res.data;
+    authError = res.error;
+  } catch {
     return {
       success: false,
       error:
-        error?.message === "Invalid login credentials"
+        "تعذر الاتصال بخادم المصادقة (Supabase Auth). يرجى التحقق من حالة الخادم والمحاولة مرة أخرى.",
+    };
+  }
+
+  if (authError || !authData?.user) {
+    return {
+      success: false,
+      error:
+        authError?.message === "Invalid login credentials"
           ? "بيانات الدخول غير صحيحة. تأكد من البريد الإلكتروني وكلمة المرور."
-          : error?.message || "تعذر تسجيل الدخول.",
+          : authError?.message || "تعذر تسجيل الدخول.",
     };
   }
 
@@ -216,7 +229,7 @@ export async function signInWithEmailPassword(
     return { success: true, user: synced };
   }
 
-  const fallback = getProfileByEmail(data.user.email);
+  const fallback = getProfileByEmail(authData.user.email);
   if (fallback) {
     setCurrentUserProfile(fallback);
     return { success: true, user: fallback };

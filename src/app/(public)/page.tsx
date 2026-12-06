@@ -9,26 +9,13 @@ import { HomeCta } from "@/components/public/HomeCta";
 
 export default function HomePage() {
   return (
-    <main className="w-full bg-white flex flex-col font-arabic">
-      {/* 1. Hero Section */}
+    <main className="flex w-full flex-col bg-background">
       <HomeHero />
-
-      {/* 2. Startup Authority Metrics Bar */}
       <HomeMetrics />
-
-      {/* 3. Strategic Partnership Trust Banner */}
       <StrategicPartnershipBanner variant="home" />
-
-      {/* 4. The 6 Official Services Grid */}
       <HomeSectors />
-
-      {/* 5. Dual-Track Gateway */}
       <HomeTracks />
-
-      {/* 6. 5-Stage Execution Methodology */}
       <HomeMethodology />
-
-      {/* 7. Call to Action Banner */}
       <HomeCta />
     </main>
   );

@@ -170,37 +170,35 @@ export function AIAssistantWidget() {
   return (
     <div dir="rtl" className="relative font-sans text-right">
       {/* Floating Launcher Button */}
-      <div className="fixed bottom-6 left-6 z-50 flex items-center gap-3">
+      <div className="fixed bottom-5 left-5 z-50 flex items-center gap-2.5 group/fab">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
-            className="group hidden sm:flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-full shadow-lg border border-[#E2ECF5] text-xs font-semibold text-[#163063] hover:text-[#47A3B8] hover:border-[#47A3B8]/40 transition-all hover:scale-105"
+            className="pointer-events-none hidden items-center gap-2 rounded-full border border-border bg-background/95 px-3.5 py-2 text-xs font-semibold text-primary opacity-0 shadow-md backdrop-blur-md transition-all duration-200 group-hover/fab:pointer-events-auto group-hover/fab:opacity-100 sm:flex"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#47A3B8] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#47A3B8]"></span>
-            </span>
+            <span className="size-1.5 rounded-full bg-brand-teal" />
             <span>استشر مساعد رواسي الذكي</span>
-            <Sparkles className="w-3.5 h-3.5 text-[#47A3B8]" />
+            <Sparkles className="size-3.5 text-brand-teal" />
           </button>
         )}
 
         <button
           onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "إغلاق المساعد الذكي" : "فتح المساعد الذكي"}
-          className={`relative p-3.5 sm:p-4 rounded-full shadow-2xl transition-all duration-300 flex items-center justify-center ${
+          aria-label={isOpen ? "إغلاق المساعد الذكي" : "استشر مساعد رواسي الذكي"}
+          title="استشر مساعد رواسي الذكي"
+          className={`relative flex size-12 items-center justify-center rounded-full shadow-lg transition-all duration-200 ${
             isOpen
-              ? "bg-[#163063] text-white rotate-90 scale-95"
-              : "bg-gradient-to-tr from-[#163063] via-[#2360A5] to-[#47A3B8] text-white hover:scale-110 hover:shadow-cyan-900/20"
+              ? "bg-primary text-primary-foreground rotate-90"
+              : "bg-primary text-primary-foreground hover:bg-brand-blue hover:scale-105"
           }`}
         >
           {isOpen ? (
-            <X className="w-6 h-6" />
+            <X className="size-5" />
           ) : (
             <>
-              <MessageSquare className="w-6 h-6" />
+              <MessageSquare className="size-5" />
               {hasUnread && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white ring-2 ring-emerald-400/30 animate-pulse" />
+                <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-emerald-500" />
               )}
             </>
           )}

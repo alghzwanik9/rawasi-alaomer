@@ -17,6 +17,12 @@ import {
 } from "lucide-react";
 import { SEEDED_CMS_ITEMS, MarjeaCmsItem } from "@/data/portalSeed";
 import { DEMO_USERS, getCurrentUser, UserProfile } from "@/data/portalAuth";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const INPUT_CLASS =
+  "h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#163063] placeholder:text-[#475569]/60 focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40";
 
 export default function MarjeaCmsPage() {
   const [items, setItems] = useState<MarjeaCmsItem[]>(SEEDED_CMS_ITEMS);
@@ -34,17 +40,6 @@ export default function MarjeaCmsPage() {
   const [newCategory, setNewCategory] = useState("الحوكمة واللوائح");
   const [newCategoryId, setNewCategoryId] = useState("governance");
   const [newNotes, setNewNotes] = useState("");
-
-  useEffect(() => {
-    setCurrentUser(getCurrentUser());
-    fetchCmsItems();
-    const onRoleChange = () => {
-      setCurrentUser(getCurrentUser());
-      fetchCmsItems();
-    };
-    window.addEventListener("rao-role-changed", onRoleChange);
-    return () => window.removeEventListener("rao-role-changed", onRoleChange);
-  }, []);
 
   const showToast = (msg: string) => {
     setSuccessToast(msg);
@@ -65,6 +60,16 @@ export default function MarjeaCmsPage() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    const onRoleChange = () => {
+      setCurrentUser(getCurrentUser());
+      void fetchCmsItems();
+    };
+    queueMicrotask(onRoleChange);
+    window.addEventListener("rao-role-changed", onRoleChange);
+    return () => window.removeEventListener("rao-role-changed", onRoleChange);
+  }, []);
 
   const handleWorkflowAction = async (
     itemId: string,
@@ -88,11 +93,11 @@ export default function MarjeaCmsPage() {
       );
 
       if (action === "submit_for_review") {
-        showToast("تم رفع المسودة وحفظها في Supabase لمراجع الحوكمة (Checker).");
+        showToast("تم رفع المسودة لمراجع الحوكمة (Checker) بنجاح.");
       } else if (action === "approve_publish") {
-        showToast("تم اعتماد ونشر الإجراء في قاعدة بيانات Supabase رسمياً!");
+        showToast("تم اعتماد ونشر الإجراء في مرجع الجمعيات رسمياً!");
       } else {
-        showToast("تمت إعادة الدليل إلى حالة المسودة في قاعدة البيانات.");
+        showToast("تمت إعادة الدليل إلى حالة المسودة.");
       }
     } catch (e) {
       console.error("Workflow action failed:", e);
@@ -130,7 +135,7 @@ export default function MarjeaCmsPage() {
       setNewCode("");
       setNewTitle("");
       setNewNotes("");
-      showToast("تم إنشاء مسودة الدليل وحفظها في جدول marjea_procedures بنجاح!");
+      showToast("تم إنشاء مسودة الدليل وحفظها بنجاح!");
     } catch (e) {
       console.error("Failed to create draft:", e);
     } finally {
@@ -157,24 +162,33 @@ export default function MarjeaCmsPage() {
     switch (status) {
       case "published":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          <Badge
+            variant="secondary"
+            className="gap-1.5 border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700"
+          >
+            <CheckCircle2 className="size-3.5" />
             <span>منشور معتمد</span>
-          </span>
+          </Badge>
         );
       case "in_review":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#2360A5] border border-blue-200">
-            <Clock className="w-3.5 h-3.5 text-[#2360A5]" />
-            <span>قيد المراجعة النظامية</span>
-          </span>
+          <Badge
+            variant="secondary"
+            className="gap-1.5 border border-[#2360A5]/20 bg-[#2360A5]/10 px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
+          >
+            <Clock className="size-3.5" />
+            <span>قيد المراجعة</span>
+          </Badge>
         );
       case "draft":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-            <FileEdit className="w-3.5 h-3.5 text-amber-600" />
+          <Badge
+            variant="secondary"
+            className="gap-1.5 border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700"
+          >
+            <FileEdit className="size-3.5" />
             <span>مسودة تحرير</span>
-          </span>
+          </Badge>
         );
       default:
         return null;
@@ -188,120 +202,138 @@ export default function MarjeaCmsPage() {
     currentUser.role === "marjea_editor" || currentUser.role === "super_admin";
 
   return (
-    <div className="space-y-6 max-w-[1400px] mx-auto">
+    <div className="space-y-6">
       {/* Toast Notification */}
       {successToast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#163063] text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-4 h-4 text-[#47A3B8]" />
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-800"
+        >
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
           <span>{successToast}</span>
         </div>
       )}
 
-      {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-6 md:flex-row md:items-center">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold text-[#163063] flex items-center gap-2">
-              <BookOpenCheck className="w-6 h-6 text-[#47A3B8]" />
-              <span>حوكمة وإدارة محتوى مرجع الجمعيات (Maker-Checker CMS)</span>
+          <div className="mb-1 flex flex-wrap items-center gap-2.5">
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#163063]">
+              <BookOpenCheck className="size-6 text-[#47A3B8]" />
+              <span>حوكمة وإدارة محتوى مرجع الجمعيات</span>
             </h1>
-            <span className="text-xs font-semibold bg-[#2360A5] text-white px-2.5 py-0.5 rounded-full">
-              {items.length} إجراء
-            </span>
+            <Badge
+              variant="secondary"
+              className="border border-[#2360A5]/20 bg-[#2360A5]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2360A5]"
+            >
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono tabular-nums"
+              >
+                {items.length}
+              </span>{" "}
+              إجراء
+            </Badge>
           </div>
-          <p className="text-xs text-[#526071]">
-            نظام الاعتماد المزدوج المتصل مباشرة بجدول{" "}
-            <code className="font-mono">marjea_procedures</code> وسجل{" "}
-            <code className="font-mono">cms_workflow_logs</code> في Supabase.
+          <p className="text-sm text-[#475569]">
+            نظام الاعتماد المزدوج{" "}
+            <span dir="ltr" className="inline-block whitespace-nowrap">
+              (Maker-Checker)
+            </span>{" "}
+            للأدلة الإجرائية والنماذج.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="default"
             onClick={fetchCmsItems}
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-[#E2ECF5] text-xs font-bold text-[#163063] hover:bg-[#F2F8FC] transition-colors"
+            className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
           >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`}
-            />
-            <span>مزامنة من Supabase</span>
-          </button>
+            <RefreshCw className={cn("size-4", isLoading && "animate-spin")} />
+            <span>مزامنة</span>
+          </Button>
 
           {isMaker && (
-            <button
+            <Button
+              type="button"
+              size="default"
               onClick={() => setShowNewModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-xs font-bold transition-colors shadow-xs"
+              className="bg-[#163063] text-white hover:bg-[#2360A5]"
             >
-              <Plus className="w-4 h-4" />
-              <span>إنشاء مسودة دليل جديد</span>
-            </button>
+              <Plus className="size-4" />
+              <span>مسودة دليل جديد</span>
+            </Button>
           )}
 
-          <Link
-            href="/marjea"
-            target="_blank"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2ECF5] text-xs font-bold text-[#163063] hover:bg-[#F2F8FC] transition-colors"
+          <Button
+            asChild
+            variant="outline"
+            size="default"
+            className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
           >
-            <span>معاينة المرجع العام</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+            <Link href="/marjea" target="_blank">
+              <span>معاينة المرجع</span>
+              <ExternalLink className="size-3.5" />
+            </Link>
+          </Button>
         </div>
       </div>
 
-      {/* MAKER-CHECKER ROLE BADGE BANNER */}
-      <div className="p-4 rounded-xl border border-[#2360A5]/20 bg-[#F2F8FC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2.5">
-          <Scale className="w-5 h-5 text-[#2360A5] shrink-0" />
+      {/* Maker-Checker Role Banner */}
+      <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#47A3B8]/30 bg-[#47A3B8]/10 p-4 text-xs leading-relaxed text-[#163063] sm:flex-row sm:items-center">
+        <div className="flex items-start gap-2.5">
+          <Scale className="mt-0.5 size-4 shrink-0 text-[#2360A5]" />
           <div>
-            <span className="font-bold text-[#163063]">
-              حالة صلاحيتك الحالية في نظام الاعتماد (Maker-Checker Workflow):
-            </span>{" "}
+            <span className="font-semibold">صلاحيتك في نظام الاعتماد:</span>{" "}
             {currentUser.role === "marjea_editor" ? (
-              <span className="text-[#2360A5]">
+              <span>
                 أنت <strong>صانع المعرفة (Maker)</strong>: يمكنك إنشاء مسودات
-                جديدة ورفعها للمراجعة، ولا يمكنك النشر المباشر دون مصادقة
-                الحوكمة.
+                جديدة ورفعها للمراجعة دون النشر المباشر.
               </span>
             ) : currentUser.role === "governance_reviewer" ? (
-              <span className="text-emerald-700 font-bold">
+              <span>
                 أنت <strong>مراجع الحوكمة (Checker)</strong>: تملك صلاحية تدقيق
-                المسودات واعتماد نشرها للجمهور بمرجع الجمعيات.
+                المسودات واعتماد نشرها للجمهور.
               </span>
             ) : currentUser.role === "super_admin" ? (
-              <span className="text-[#163063]">
-                أنت <strong>المدير العام (super_admin)</strong>: تملك صلاحية
-                التحرير والاعتماد المزدوج الفوري.
+              <span>
+                أنت <strong>المدير العام</strong>: تملك صلاحية التحرير والاعتماد
+                المزدوج الفوري.
               </span>
             ) : (
-              <span className="text-[#526071]">
-                أنت <strong>مدير قطاع</strong>: صلاحية اطلاع على الأدلة المنشورة.
+              <span>
+                أنت <strong>مدير قطاع</strong>: صلاحية اطلاع على الأدلة
+                المنشورة.
               </span>
             )}
           </div>
         </div>
 
-        <div className="text-[11px] font-medium text-[#526071]">
-          الدور النشط: <strong>{currentUser.roleTitle}</strong>
-        </div>
+        <Badge
+          variant="secondary"
+          className="shrink-0 border border-[#E2ECF5] bg-white px-2.5 py-0.5 text-xs font-medium text-[#163063]"
+        >
+          {currentUser.roleTitle}
+        </Badge>
       </div>
 
-      {/* SEARCH AND FILTER BAR */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF5] p-4 flex flex-col md:flex-row items-center justify-between gap-3 shadow-xs">
+      {/* Search & Status Filter */}
+      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-4 md:flex-row">
         <div className="relative w-full md:w-96">
-          <span className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#526071]">
-            <Search className="w-4 h-4" />
-          </span>
+          <Search className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#475569]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث برمز الإجراء (GOV-...) أو العنوان أو التصنيف..."
-            className="w-full pr-9 pl-3.5 py-2 rounded-xl border border-[#E2ECF5] text-xs text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
+            className="h-10 w-full rounded-xl border border-[#CBD5E1] bg-white pr-10 pl-3.5 text-xs text-[#163063] placeholder:text-[#475569]/60 focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40"
           />
         </div>
 
-        {/* Status Filter Buttons */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
+        <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 md:w-auto md:pb-0">
           {[
             { id: "all", label: "كافة الحالات" },
             { id: "published", label: "منشور معتمد" },
@@ -309,13 +341,15 @@ export default function MarjeaCmsPage() {
             { id: "draft", label: "مسودات تحرير" },
           ].map((st) => (
             <button
+              type="button"
               key={st.id}
               onClick={() => setStatusFilter(st.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
+              className={cn(
+                "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                 statusFilter === st.id
-                  ? "bg-[#163063] text-white shadow-xs"
-                  : "bg-[#F2F8FC] text-[#526071] hover:text-[#163063]"
-              }`}
+                  ? "bg-[#163063] text-white"
+                  : "border border-[#E2ECF5] bg-[#F8FAFC] text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
+              )}
             >
               {st.label}
             </button>
@@ -323,106 +357,114 @@ export default function MarjeaCmsPage() {
         </div>
       </div>
 
-      {/* PROCEDURES CMS TABLE */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF5] shadow-sm overflow-hidden">
+      {/* Procedures Table (h-12 rows, border-[#E2ECF5], hover:bg-[#F8FAFC]) */}
+      <div className="overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full text-right text-xs">
-            <thead className="bg-[#F2F8FC] border-b border-[#E2ECF5] text-[#163063] font-bold">
-              <tr>
-                <th className="py-3.5 px-4">رمز الإجراء</th>
-                <th className="py-3.5 px-4">عنوان الإجراء الإرشادي</th>
-                <th className="py-3.5 px-4">التصنيف</th>
-                <th className="py-3.5 px-4">الحالة والاعتماد</th>
-                <th className="py-3.5 px-4">الصانع والمحرر</th>
-                <th className="py-3.5 px-4">المراجع المعتمد</th>
-                <th className="py-3.5 px-4">آخر تحديث</th>
-                <th className="py-3.5 px-4 text-center">إجراءات الحوكمة</th>
+          <table className="w-full text-right text-sm">
+            <thead className="border-b border-[#E2ECF5] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+              <tr className="h-12">
+                <th className="px-4 py-3.5">رمز الإجراء</th>
+                <th className="px-4 py-3.5">عنوان الإجراء</th>
+                <th className="px-4 py-3.5">التصنيف</th>
+                <th className="px-4 py-3.5">الحالة والاعتماد</th>
+                <th className="px-4 py-3.5">المحرر</th>
+                <th className="px-4 py-3.5">المراجع</th>
+                <th className="px-4 py-3.5">آخر تحديث</th>
+                <th className="px-4 py-3.5 text-center">إجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2ECF5]">
+            <tbody>
               {filteredItems.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-[#F2F8FC]/50 transition-colors"
+                  className="h-12 border-b border-[#E2ECF5] transition-colors last:border-b-0 hover:bg-[#F8FAFC]"
                 >
-                  <td className="py-3.5 px-4 font-bold text-[#163063] tracking-wide">
-                    {item.code}
+                  <td className="px-4 py-3.5">
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#163063]"
+                    >
+                      {item.code}
+                    </span>
                   </td>
-                  <td className="py-3.5 px-4 max-w-[280px]">
-                    <p className="font-bold text-[#163063] leading-snug">
+                  <td className="max-w-[260px] px-4 py-3.5">
+                    <p className="text-xs font-semibold leading-snug text-[#1E293B]">
                       {item.title}
                     </p>
                     {item.notes && (
-                      <p className="text-[11px] text-[#526071] line-clamp-1 mt-0.5">
+                      <p className="mt-0.5 line-clamp-1 text-[11px] text-[#475569]">
                         {item.notes}
                       </p>
                     )}
                   </td>
-                  <td className="py-3.5 px-4 text-[#526071]">{item.category}</td>
-                  <td className="py-3.5 px-4">{getStatusBadge(item.status)}</td>
-                  <td className="py-3.5 px-4 font-medium text-[#163063]">
+                  <td className="px-4 py-3.5 text-xs text-[#475569]">
+                    {item.category}
+                  </td>
+                  <td className="px-4 py-3.5">{getStatusBadge(item.status)}</td>
+                  <td className="px-4 py-3.5 text-xs font-medium text-[#1E293B]">
                     {item.makerName}
                   </td>
-                  <td className="py-3.5 px-4 font-medium text-[#163063]">
-                    {item.checkerName || (
-                      <span className="text-[#526071] text-[11px]">
-                        بانتظار المراجعة
-                      </span>
-                    )}
+                  <td className="px-4 py-3.5 text-xs text-[#475569]">
+                    {item.checkerName || "بانتظار المراجعة"}
                   </td>
-                  <td className="py-3.5 px-4 text-[#526071]">
-                    {item.lastModified}
+                  <td className="px-4 py-3.5">
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono text-xs text-[#475569]"
+                    >
+                      {item.lastModified}
+                    </span>
                   </td>
-
-                  {/* Actions based on role and status */}
-                  <td className="py-3.5 px-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      {/* If Draft & user can make -> Submit to Review */}
+                  <td className="px-4 py-3.5 text-center">
+                    <div className="flex items-center justify-center gap-1.5">
                       {item.status === "draft" && isMaker && (
                         <button
+                          type="button"
                           disabled={isMutating}
                           onClick={() =>
                             handleWorkflowAction(item.id, "submit_for_review")
                           }
-                          className="px-2.5 py-1 rounded-lg bg-[#2360A5] hover:bg-[#163063] disabled:opacity-50 text-white font-bold text-[11px] transition-colors shadow-xs"
+                          className="rounded-lg border border-[#2360A5]/20 bg-[#2360A5]/10 px-2.5 py-1.5 text-xs font-semibold text-[#2360A5] transition-colors hover:bg-[#2360A5] hover:text-white disabled:opacity-50"
                         >
                           رفع للمراجعة
                         </button>
                       )}
 
-                      {/* If In Review & user can check -> Approve or Return */}
                       {item.status === "in_review" && isChecker && (
                         <>
                           <button
+                            type="button"
                             disabled={isMutating}
                             onClick={() =>
                               handleWorkflowAction(item.id, "approve_publish")
                             }
-                            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-[11px] transition-colors shadow-xs"
+                            className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:opacity-50"
                           >
                             اعتماد ونشر
                           </button>
                           <button
+                            type="button"
                             disabled={isMutating}
                             onClick={() =>
                               handleWorkflowAction(item.id, "return_to_draft")
                             }
                             title="إعادة للمحرر"
-                            className="p-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200"
+                            aria-label="إعادة للمحرر"
+                            className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-1.5 text-amber-700 transition-colors hover:bg-amber-500/20"
                           >
-                            <RotateCcw className="w-3.5 h-3.5" />
+                            <RotateCcw className="size-3.5" />
                           </button>
                         </>
                       )}
 
-                      {/* View Link */}
                       <Link
                         href="/marjea"
                         target="_blank"
-                        className="p-1 rounded-lg hover:bg-[#F2F8FC] text-[#526071] hover:text-[#163063]"
                         title="معاينة في الموقع"
+                        aria-label="معاينة في الموقع"
+                        className="rounded-lg p-1.5 text-[#475569] transition-colors hover:bg-[#F2F8FC] hover:text-[#163063]"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="size-4" />
                       </Link>
                     </div>
                   </td>
@@ -435,24 +477,29 @@ export default function MarjeaCmsPage() {
 
       {/* Create New Draft Modal */}
       {showNewModal && (
-        <div className="fixed inset-0 bg-[#163063]/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#E2ECF5] max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E2ECF5] pb-3">
-              <h3 className="text-base font-semibold text-[#163063]">
-                إنشاء مسودة دليل إجرائي جديد (Supabase Live)
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1D2B]/40 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#E2ECF5] bg-[#163063] px-6 py-4 text-white">
+              <h3 className="text-sm font-semibold">
+                إنشاء مسودة دليل إجرائي جديد
               </h3>
               <button
+                type="button"
                 onClick={() => setShowNewModal(false)}
-                className="text-[#526071] hover:text-[#163063]"
+                aria-label="إغلاق"
+                className="text-white/80 hover:text-white"
               >
-                <X className="w-4 h-4" />
+                <X className="size-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateDraft} className="space-y-3 text-xs">
+            <form
+              onSubmit={handleCreateDraft}
+              className="space-y-4 p-6 text-xs"
+            >
               <div>
-                <label className="block font-bold text-[#163063] mb-1">
-                  رمز الإجراء (اختياري):
+                <label className="mb-1.5 block font-semibold text-[#163063]">
+                  رمز الإجراء (اختياري)
                 </label>
                 <input
                   type="text"
@@ -460,13 +507,13 @@ export default function MarjeaCmsPage() {
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder="GOV-NEW-08"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2ECF5] text-[#163063]"
+                  className={cn(INPUT_CLASS, "font-mono text-right")}
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#163063] mb-1">
-                  عنوان الدليل الإجرائي:
+                <label className="mb-1.5 block font-semibold text-[#163063]">
+                  عنوان الدليل الإجرائي
                 </label>
                 <input
                   type="text"
@@ -474,13 +521,13 @@ export default function MarjeaCmsPage() {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="مثال: ضوابط التعاقد مع المكاتب المحاسبية المعتمدة"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2ECF5] text-[#163063]"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#163063] mb-1">
-                  التصنيف المعرفي:
+                <label className="mb-1.5 block font-semibold text-[#163063]">
+                  التصنيف المعرفي
                 </label>
                 <select
                   value={newCategoryId}
@@ -497,45 +544,47 @@ export default function MarjeaCmsPage() {
                     };
                     setNewCategory(map[id] || "الحوكمة واللوائح");
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2ECF5] text-[#163063]"
+                  className={INPUT_CLASS}
                 >
                   <option value="governance">الحوكمة واللوائح</option>
                   <option value="licensing">التأسيس والتراخيص</option>
                   <option value="finance">المالية والمصارف</option>
-                  <option value="fundraising">جمع التبرعات وتنمية الموارد</option>
+                  <option value="fundraising">
+                    جمع التبرعات وتنمية الموارد
+                  </option>
                   <option value="digital">المنصات الحكومية والرقمية</option>
                   <option value="awqaf">الأوقاف والوصايا</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-bold text-[#163063] mb-1">
-                  ملخص وملاحظات التحرير:
+                <label className="mb-1.5 block font-semibold text-[#163063]">
+                  ملخص وملاحظات التحرير
                 </label>
                 <textarea
                   rows={2}
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="نبذة مختصرة عن الإجراء والمرجعية النظامية..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2ECF5] text-[#163063]"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
+              <div className="flex items-center justify-end gap-2 border-t border-[#E2ECF5] pt-4">
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => setShowNewModal(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E2ECF5] text-[#526071] font-bold"
                 >
                   إلغاء
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isMutating}
-                  className="px-4 py-2 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white font-bold"
+                  className="bg-[#163063] text-white hover:bg-[#2360A5]"
                 >
-                  {isMutating ? "جاري الحفظ..." : "حفظ المسودة في Supabase"}
-                </button>
+                  {isMutating ? "جاري الحفظ..." : "حفظ المسودة"}
+                </Button>
               </div>
             </form>
           </div>

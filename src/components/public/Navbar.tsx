@@ -43,11 +43,10 @@ export function Navbar() {
 
   return (
     <header
+      dir="rtl"
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
-        isScrolled
-          ? "border-border bg-background/95 backdrop-blur-md"
-          : "border-border/60 bg-background/85 backdrop-blur-sm"
+        "fixed inset-x-0 top-0 z-50 border-b border-[#E2ECF5] bg-white/95 backdrop-blur-sm transition-shadow duration-200",
+        isScrolled && "shadow-[0_2px_12px_rgba(22,48,99,0.04)]"
       )}
     >
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -70,8 +69,8 @@ export function Navbar() {
                 className={cn(
                   "rounded-lg px-3.5 py-2 text-sm transition-colors",
                   isActive
-                    ? "bg-secondary font-semibold text-primary"
-                    : "font-medium text-muted-foreground hover:bg-secondary/60 hover:text-primary"
+                    ? "bg-[#F2F8FC] font-semibold text-[#163063]"
+                    : "font-medium text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
                 )}
               >
                 {item.label}
@@ -85,15 +84,19 @@ export function Navbar() {
             asChild
             variant="ghost"
             size="sm"
-            className="hidden text-muted-foreground hover:text-primary sm:inline-flex"
+            className="hidden text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063] sm:inline-flex"
           >
             <Link href="/login">
-              <User className="size-4 text-brand-blue" />
+              <User className="size-4 text-[#2360A5]" />
               <span>بوابة الموظفين</span>
             </Link>
           </Button>
 
-          <Button asChild size="default" className="rounded-lg font-semibold">
+          <Button
+            asChild
+            size="default"
+            className="rounded-lg bg-[#163063] px-4 font-semibold text-white hover:bg-[#2360A5]"
+          >
             <Link href="/start-project">
               <span>ابدأ مشروعك</span>
               <ArrowLeft className="size-4" />
@@ -105,14 +108,18 @@ export function Navbar() {
               <Button
                 variant="outline"
                 size="icon"
-                className="lg:hidden"
+                className="border-[#E2ECF5] text-[#163063] lg:hidden"
                 aria-label="فتح القائمة"
               >
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[340px]">
-              <SheetHeader className="border-b pb-4 text-right">
+            <SheetContent
+              side="right"
+              dir="rtl"
+              className="w-[300px] sm:w-[340px]"
+            >
+              <SheetHeader className="border-b border-[#E2ECF5] pb-4 text-right">
                 <SheetTitle className="flex items-center">
                   <BrandLogo className="h-8 w-auto" />
                 </SheetTitle>
@@ -136,8 +143,8 @@ export function Navbar() {
                       className={cn(
                         "rounded-lg px-3 py-2.5 text-sm transition-colors",
                         isActive
-                          ? "bg-secondary font-semibold text-primary"
-                          : "font-medium text-muted-foreground hover:bg-secondary/60 hover:text-primary"
+                          ? "bg-[#F2F8FC] font-semibold text-[#163063]"
+                          : "font-medium text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
                       )}
                     >
                       {item.label}
@@ -149,27 +156,31 @@ export function Navbar() {
               <Separator />
 
               <div className="flex flex-col gap-2.5 p-4">
-                <Button asChild className="w-full justify-between" size="lg">
+                <Button
+                  asChild
+                  size="lg"
+                  className="w-full justify-between bg-[#163063] text-white hover:bg-[#2360A5]"
+                >
                   <Link
                     href="/start-project"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <span>ابدأ مشروعك الآن</span>
+                    <span>ابدأ مشروعك</span>
                     <ArrowLeft className="size-4" />
                   </Link>
                 </Button>
                 <Button
                   asChild
                   variant="outline"
-                  className="w-full justify-between"
                   size="lg"
+                  className="w-full justify-between border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
                 >
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <span className="flex items-center gap-2">
-                      <User className="size-4 text-brand-blue" />
+                      <User className="size-4 text-[#2360A5]" />
                       بوابة الموظفين
                     </span>
                     <ArrowLeft className="size-4" />

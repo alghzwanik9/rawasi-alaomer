@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { NON_PROFIT_TRACKS } from "@/data/siteContent";
 import { StrategicPartnershipBanner } from "@/components/public/StrategicPartnershipBanner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 export const metadata: Metadata = {
   title: "بوابة القطاع غير الربحي والأوقاف | تمكين الجمعيات - رواسي العمر",
@@ -21,41 +24,49 @@ export const metadata: Metadata = {
 
 export default function NonProfitPortalPage() {
   return (
-    <div className="w-full bg-white font-arabic">
+    <div dir="rtl" className="w-full bg-white">
       {/* Hero */}
-      <section className="hero-pattern border-b border-[#E2ECF5] py-16 lg:py-22">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E2ECF5] shadow-xs mb-6">
-            <HeartHandshake className="w-4 h-4 text-[#47A3B8]" />
-            <span className="text-xs font-bold text-[#163063]">
-              تمكين الجمعيات الأهلية والأوقاف والجهات المانحة
-            </span>
-          </div>
+      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <Badge
+            variant="secondary"
+            className="mb-6 gap-2 border border-[#3488C4]/20 bg-[#F2F8FC] px-3.5 py-1 text-xs font-semibold text-[#2360A5]"
+          >
+            <HeartHandshake className="size-3.5 text-[#47A3B8]" />
+            تمكين الجمعيات الأهلية والأوقاف والجهات المانحة
+          </Badge>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[#163063] mb-4 tracking-tight">
+          <h1 className="mx-auto max-w-3xl text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] md:text-[42px]">
             بوابة القطاع غير الربحي والوقفي
           </h1>
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-[#526071] leading-relaxed mb-8">
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
             شراكة مؤسسية شاملة تنقل الجمعيات والأوقاف من التحديات الإجرائية
             المتكررة إلى الحوكمة الرصينة، الاستدامة المالية، وتنفيذ المبادرات
             والمشاريع بأعلى المعايير المعتمدة في المملكة العربية السعودية.
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link
-              href="/start-project?service=association-services&entity=charity"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#163063] hover:bg-[#2360A5] text-white font-bold text-sm shadow-md transition-all group"
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button
+              asChild
+              size="xl"
+              className="bg-[#163063] text-white hover:bg-[#2360A5]"
             >
-              <span>اطلب استشارة لجمعيتك أو وقفك</span>
-              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            </Link>
-            <Link
-              href="/marjea"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#F2F8FC] border border-[#E2ECF5] text-[#2360A5] font-bold text-sm shadow-xs transition-all"
+              <Link href="/start-project?service=association-services&entity=charity">
+                <span>اطلب استشارة لجمعيتك أو وقفك</span>
+                <ArrowLeft className="size-4" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="xl"
+              className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
             >
-              <BookOpen className="w-4 h-4 text-[#47A3B8]" />
-              <span>تصفح مرجع الجمعيات المجاني</span>
-            </Link>
+              <Link href="/marjea">
+                <BookOpen className="size-4 text-[#2360A5]" />
+                <span>تصفح مرجع الجمعيات</span>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -64,141 +75,155 @@ export default function NonProfitPortalPage() {
       <StrategicPartnershipBanner variant="portal" />
 
       {/* Prominent Banner linking to /marjea */}
-      <section className="py-10 bg-white border-b border-[#E2ECF5]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#163063] text-white p-7 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-8 relative overflow-hidden">
-            <div className="space-y-3 relative z-10 text-center lg:text-right">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#47A3B8]/20 border border-[#47A3B8]/40 text-[#47A3B8] text-xs font-bold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>منصة معرفية مفتوحة للقطاع الثالث</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold leading-tight">
+      <section className="w-full scroll-mt-24 border-y border-[#E2ECF5] bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-8 rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-6 md:p-10 lg:flex-row lg:items-center">
+            <div className="space-y-3 text-right">
+              <Badge
+                variant="secondary"
+                className="gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+              >
+                <Sparkles className="size-3.5 text-[#47A3B8]" />
+                منصة معرفية مفتوحة للقطاع الثالث
+              </Badge>
+              <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
                 مرجع الجمعيات: من السؤال المتكرر... إلى المعرفة المستدامة
               </h2>
-              <p className="text-sm text-slate-200 max-w-2xl leading-relaxed">
+              <p className="max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
                 أدلة إجرائية محدثة خطوة بخطوة (عقد الجمعية العمومية، التأسيس،
                 انتخابات المجالس، فتح الحسابات البنكية، منصة إحسان، وتراخيص جمع
                 التبرعات) مع نماذج جاهزة للتحميل.
               </p>
             </div>
 
-            <div className="shrink-0 relative z-10 w-full lg:w-auto">
-              <Link
-                href="/marjea"
-                className="w-full lg:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-[#47A3B8] hover:bg-[#3488C4] text-white font-bold text-sm sm:text-base shadow-lg transition-all group"
+            <div className="w-full shrink-0 lg:w-auto">
+              <Button
+                asChild
+                size="xl"
+                className="w-full bg-[#163063] text-white hover:bg-[#2360A5] lg:w-auto"
               >
-                <BookOpen className="w-5 h-5" />
-                <span>الدخول إلى مرجع الجمعيات</span>
-                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-              </Link>
+                <Link href="/marjea">
+                  <BookOpen className="size-4" />
+                  <span>الدخول إلى مرجع الجمعيات</span>
+                  <ArrowLeft className="size-4" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
       </section>
 
       {/* The 6 Integrated Tracks */}
-      <section className="py-16 lg:py-24 bg-[#F2F8FC]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold text-[#2360A5]">
+      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 max-w-2xl text-right">
+            <Badge
+              variant="secondary"
+              className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
               منهجية التمكين الشاملة
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-[#163063] mt-2">
+            </Badge>
+            <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
               المسارات الستة المتكاملة للجمعيات والأوقاف
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {NON_PROFIT_TRACKS.map((track) => (
-              <div
+              <article
                 key={track.num}
-                className="bg-white rounded-2xl border border-[#E2ECF5] p-6 md:p-8 hover:border-[#3488C4]/50 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden"
+                className="flex flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] md:p-8"
               >
-                <div
-                  className="absolute top-0 right-0 left-0 h-1.5"
-                  style={{ backgroundColor: track.color }}
-                />
                 <div>
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="mb-5 flex items-center justify-between">
                     <span
-                      className="text-2xl font-bold"
-                      style={{ color: track.color }}
+                      dir="ltr"
+                      className="inline-flex size-10 items-center justify-center whitespace-nowrap rounded-xl border border-[#3488C4]/20 bg-[#F2F8FC] font-mono text-xs font-bold text-[#2360A5] tabular-nums"
                     >
                       {track.num}
                     </span>
-                    <ShieldCheck className="w-5 h-5 text-[#47A3B8]" />
+                    <ShieldCheck className="size-5 text-[#47A3B8]" />
                   </div>
-                  <h3 className="text-xl font-semibold text-[#163063] mb-3">
+                  <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
                     {track.title}
                   </h3>
-                  <p className="text-sm text-[#526071] leading-relaxed mb-6">
+                  <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
                     {track.desc}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2ECF5] flex items-center justify-between text-xs">
-                  <Link
-                    href={track.linkToMarjea}
-                    className="font-bold text-[#2360A5] hover:underline"
-                  >
-                    الإجراء في المرجع
-                  </Link>
-                  <Link
-                    href="/start-project?service=association-services&entity=charity"
-                    className="inline-flex items-center gap-1 font-bold text-[#163063] hover:text-[#2360A5]"
-                  >
-                    <span>اطلب الخدمة</span>
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                  </Link>
+                <div className="mt-6">
+                  <Separator className="mb-4 bg-[#E2ECF5]" />
+                  <div className="flex items-center justify-between text-xs sm:text-sm">
+                    <Link
+                      href={track.linkToMarjea}
+                      className="font-semibold text-[#2360A5] transition-colors hover:text-[#163063]"
+                    >
+                      الإجراء في المرجع
+                    </Link>
+                    <Link
+                      href="/start-project?service=association-services&entity=charity"
+                      className="inline-flex items-center gap-1 font-semibold text-[#163063] transition-colors hover:text-[#2360A5]"
+                    >
+                      <span>اطلب الخدمة</span>
+                      <ArrowLeft className="size-3.5" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       {/* Awqaf & Donors Alignment */}
-      <section className="py-16 bg-white">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#F2F8FC] border border-[#E2ECF5] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#2360A5]">
-                <Landmark className="w-4 h-4" />
-                <span>خدمات الأوقاف والجهات المانحة</span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-semibold text-[#163063]">
+      <section className="w-full scroll-mt-24 bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right md:p-8 lg:grid-cols-12 lg:p-10">
+            <div className="space-y-4 lg:col-span-8">
+              <Badge
+                variant="secondary"
+                className="gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+              >
+                <Landmark className="size-3.5 text-[#2360A5]" />
+                خدمات الأوقاف والجهات المانحة
+              </Badge>
+              <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
                 من تأسيس الوقف وإدارة دراساته إلى توجيه ريعه للأثر
-              </h3>
-              <p className="text-sm sm:text-base text-[#526071] leading-relaxed">
-                نربط بين إعداد الدراسات والميزانيات المنضبطة وإدارة فرص التوثيق والمتابعة
-                والتقييم لضمان تشغيل الأعيان الوقفية وصرف ريعها وفق مؤشرات أثر معتمدة
-                تحقق شروط الواقفين والجهات المانحة.
+              </h2>
+              <p className="text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                نربط بين إعداد الدراسات والميزانيات المنضبطة وإدارة فرص التوثيق
+                والمتابعة والتقييم لضمان تشغيل الأعيان الوقفية وصرف ريعها وفق
+                مؤشرات أثر معتمدة تحقق شروط الواقفين والجهات المانحة.
               </p>
-              <div className="flex flex-wrap gap-4 pt-1">
+              <div className="flex flex-wrap gap-x-6 gap-y-2.5 pt-1">
                 {[
                   "حوكمة مجالس النظارة",
                   "دراسات الجدوى والميزانيات",
                   "تقارير شفافية للمانحين",
-                  "قياس العائد الاجتماعي SROI",
+                  "قياس العائد الاجتماعي (SROI)",
                 ].map((pt) => (
                   <span
                     key={pt}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#163063]"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#1E293B]"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#47A3B8]" />
-                    {pt}
+                    <CheckCircle2 className="size-4 shrink-0 text-[#47A3B8]" />
+                    <span>{pt}</span>
                   </span>
                 ))}
               </div>
             </div>
-            <div className="lg:col-span-4 flex justify-start lg:justify-end">
-              <Link
-                href="/start-project?service=association-services&entity=waqf"
-                className="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white font-bold text-sm shadow-sm transition-all"
+            <div className="flex justify-start lg:col-span-4 lg:justify-end">
+              <Button
+                asChild
+                size="xl"
+                className="w-full bg-[#163063] text-white hover:bg-[#2360A5] lg:w-auto"
               >
-                <span>تأهيل مشروع وقفي أو مانح</span>
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
+                <Link href="/start-project?service=association-services&entity=waqf">
+                  <span>تأهيل مشروع وقفي أو مانح</span>
+                  <ArrowLeft className="size-4" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

@@ -15,18 +15,52 @@ import {
   ChevronLeft,
   Sparkles,
   BookOpen,
+  Scale,
+  Landmark,
+  Laptop,
+  ShieldCheck,
+  Briefcase,
+  FolderKanban,
 } from "lucide-react";
 import {
   Procedure,
-  KnowledgeCategory,
   KNOWLEDGE_CATEGORIES,
   QUICK_ACTION_PILLS,
   PROCEDURES_DATA,
 } from "@/data/marjeaSeed";
 import { UnifiedProcedureCard } from "@/components/marjea/UnifiedProcedureCard";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface MarjeaClientProps {
   initialProcedures?: Procedure[];
+}
+
+function getCategoryIcon(categoryId: string) {
+  const iconClass = "size-5 text-[#2360A5]";
+  switch (categoryId) {
+    case "licensing":
+      return <Building2 className={iconClass} />;
+    case "governance":
+      return <Scale className={iconClass} />;
+    case "finance":
+      return <CreditCard className={iconClass} />;
+    case "fundraising":
+      return <HeartHandshake className={iconClass} />;
+    case "hr":
+      return <Briefcase className={iconClass} />;
+    case "projects":
+      return <FolderKanban className={iconClass} />;
+    case "digital":
+      return <Laptop className={iconClass} />;
+    case "awqaf":
+      return <Landmark className={iconClass} />;
+    case "compliance":
+      return <ShieldCheck className={iconClass} />;
+    default:
+      return <BookOpen className={iconClass} />;
+  }
 }
 
 export function MarjeaClient({
@@ -49,16 +83,19 @@ export function MarjeaClient({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const categoryCards = useMemo(
+    () => KNOWLEDGE_CATEGORIES.filter((cat) => cat.id !== "all"),
+    []
+  );
+
   // Filter procedures based on search query and category
   const filteredProcedures = useMemo(() => {
     return initialProcedures.filter((proc) => {
-      // Category filter
       const matchesCategory =
         selectedCategory === "all" || proc.categoryId === selectedCategory;
 
       if (!matchesCategory) return false;
 
-      // Query filter
       if (!searchQuery.trim()) return true;
 
       const q = searchQuery.toLowerCase().trim();
@@ -92,136 +129,137 @@ export function MarjeaClient({
     });
   }, [initialProcedures, selectedCategory, searchQuery]);
 
-  // Ensure active procedure is part of filtered list or fallback to first
   const activeProcedure = useMemo(() => {
-    const match = filteredProcedures.find((p) => p.slug === activeProcedureSlug);
+    const match = filteredProcedures.find(
+      (p) => p.slug === activeProcedureSlug
+    );
     if (match) return match;
     if (filteredProcedures.length > 0) return filteredProcedures[0];
     return initialProcedures[0];
   }, [filteredProcedures, activeProcedureSlug, initialProcedures]);
 
-  // Handle Quick Action Pill click
   const handleQuickAction = (slug: string) => {
     setActiveProcedureSlug(slug);
     setSelectedCategory("all");
     setSearchQuery("");
 
-    // Smooth scroll to procedure card
     const el = document.getElementById("procedure-view");
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
-  // Helper icons for quick action pills
+  const handleCategorySelect = (categoryId: string) => {
+    setSelectedCategory((prev) => (prev === categoryId ? "all" : categoryId));
+  };
+
   const getPillIcon = (slug: string) => {
+    const iconClass = "size-4 text-[#2360A5]";
     switch (slug) {
       case "founding-association":
-        return <Building2 className="w-4 h-4 text-[#2360A5]" />;
+        return <Building2 className={iconClass} />;
       case "agm-meeting":
-        return <Users className="w-4 h-4 text-[#2360A5]" />;
+        return <Users className={iconClass} />;
       case "board-election":
-        return <Vote className="w-4 h-4 text-[#3488C4]" />;
+        return <Vote className={iconClass} />;
       case "bank-account-opening":
-        return <CreditCard className="w-4 h-4 text-[#47A3B8]" />;
+        return <CreditCard className="size-4 text-[#47A3B8]" />;
       case "ehsan-platform":
-        return <HeartHandshake className="w-4 h-4 text-[#3488C4]" />;
+        return <HeartHandshake className={iconClass} />;
       case "fundraising-permit":
-        return <FileText className="w-4 h-4 text-[#2360A5]" />;
+        return <FileText className={iconClass} />;
       default:
-        return <Sparkles className="w-4 h-4 text-[#2360A5]" />;
+        return <Sparkles className={iconClass} />;
     }
   };
 
   return (
-    <div className="w-full bg-white">
-      {/* BEGIN: Hero Knowledge Base Header */}
+    <div dir="rtl" className="w-full bg-white">
+      {/* Knowledge Base Hero & Search */}
       <section
-        className="hero-pattern border-b border-[#E2ECF5] py-14 sm:py-18 lg:py-20 relative overflow-hidden"
+        className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24"
         data-purpose="knowledge-base-hero"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          {/* Top Pill Tag */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E2ECF5] shadow-xs mb-6">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#47A3B8] animate-pulse" />
-            <span className="text-xs font-bold text-[#2360A5] tracking-wide">
-              المنصة الإجرائية والمعرفية للقطاع غير الربحي
-            </span>
-          </div>
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <Badge
+            variant="secondary"
+            className="mb-6 gap-2 border border-[#3488C4]/20 bg-[#F2F8FC] px-3.5 py-1 text-xs font-semibold text-[#2360A5]"
+          >
+            <span className="size-1.5 rounded-full bg-[#47A3B8]" />
+            المنصة الإجرائية والمعرفية للقطاع غير الربحي
+          </Badge>
 
-          {/* Main Titles */}
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[#163063] mb-3 tracking-tight">
+          <h1 className="text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] md:text-[42px]">
             مرجع الجمعيات
           </h1>
-          <p className="text-xl sm:text-2xl font-semibold text-[#3488C4] mb-4">
+          <p className="mt-2 text-lg font-semibold text-[#2360A5] md:text-xl">
             من السؤال المتكرر... إلى المعرفة المستدامة
           </p>
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-[#526071] leading-relaxed mb-10">
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
             دليلك الإجرائي الشامل لتأسيس وتشغيل وحوكمة الجمعيات الأهلية والأوقاف
             في المملكة، وفق أحدث تنظيمات المركز الوطني لتنمية القطاع غير الربحي.
           </p>
 
-          {/* Prominent Live Procedural Search Bar */}
-          <div className="max-w-3xl mx-auto bg-white p-2.5 sm:p-3 rounded-2xl shadow-xl shadow-[#163063]/5 border border-[#2360A5]/25 mb-8 transition-all focus-within:border-[#2360A5] focus-within:ring-2 focus-within:ring-[#2360A5]/20">
-            <div className="flex flex-col sm:flex-row items-center gap-2.5">
-              <div className="relative w-full flex items-center">
-                <span className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-[#2360A5]">
-                  <Search className="w-5 h-5" />
-                </span>
-                <input
-                  ref={searchInputRef}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-20 pr-12 py-3.5 bg-transparent border-0 text-sm md:text-base text-[#163063] placeholder:text-[#526071]/60 focus:ring-0 focus:outline-none"
-                  placeholder="ابحث عن إجراء أو نموذج... مثل: كيف أعقد جمعية عمومية عادية؟"
-                  type="text"
-                  aria-label="ابحث في مرجع الجمعيات"
-                />
+          {/* Prominent Search Bar (h-14, #CBD5E1 border, dir="ltr" Ctrl + K badge) */}
+          <div className="mx-auto mt-8 max-w-3xl">
+            <div className="relative flex h-14 items-center rounded-2xl border border-[#CBD5E1] bg-white px-4 transition-all focus-within:border-[#2360A5] focus-within:ring-2 focus-within:ring-[#3488C4]/30">
+              <Search className="size-5 shrink-0 text-[#2360A5]" />
 
+              <input
+                ref={searchInputRef}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-full flex-1 bg-transparent px-3 text-[15px] text-[#163063] placeholder:text-[#475569]/65 focus:outline-none md:text-base"
+                placeholder="ابحث عن إجراء أو نموذج... مثل: كيف أعقد جمعية عمومية عادية؟"
+                type="text"
+                aria-label="ابحث في مرجع الجمعيات"
+              />
+
+              <div className="flex shrink-0 items-center gap-2">
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute left-16 text-[#526071] hover:text-[#163063] p-1"
+                    className="rounded-lg p-1.5 text-[#475569] transition-colors hover:bg-[#F2F8FC] hover:text-[#163063] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]"
                     title="مسح البحث"
+                    aria-label="مسح البحث"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="size-4" />
                   </button>
                 )}
 
-                {/* Keyboard Shortcut Hint */}
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#F2F8FC] border border-[#E2ECF5] text-[#526071]">
+                <span
+                  dir="ltr"
+                  className="hidden whitespace-nowrap rounded-md border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-1 font-mono text-xs font-medium text-[#2360A5] md:inline-block"
+                >
                   Ctrl + K
                 </span>
               </div>
-
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#F2F8FC] hover:bg-[#E2ECF5] text-[#163063] text-xs font-bold transition-colors shrink-0"
-                >
-                  إلغاء التصفية
-                </button>
-              )}
             </div>
           </div>
 
-          {/* Quick Action Pills ("ابدأ من هنا") */}
-          <div className="flex flex-col items-center">
-            <span className="text-xs font-bold text-[#526071] uppercase tracking-wider mb-3">
-              ابدأ من هنا (الإجراءات الأكثر طلباً):
+          {/* Quick-Start Pills ("ابدأ من هنا") */}
+          <div className="mt-8 flex flex-col items-center">
+            <span className="mb-4 text-xs font-semibold text-[#475569]">
+              ابدأ من هنا — الإجراءات الأكثر طلباً
             </span>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 max-w-4xl">
+            <div className="flex max-w-4xl flex-wrap items-center justify-center gap-3 md:gap-4">
               {QUICK_ACTION_PILLS.map((pill) => {
-                const isActive = activeProcedure?.slug === pill.slug;
+                const isActive =
+                  selectedCategory === "all" &&
+                  !searchQuery &&
+                  activeProcedure?.slug === pill.slug;
                 return (
                   <button
+                    type="button"
                     key={pill.slug}
                     onClick={() => handleQuickAction(pill.slug)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs ${
+                    className={cn(
+                      "inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4] sm:text-sm",
                       isActive
-                        ? "bg-[#F2F8FC] border-2 border-[#2360A5] text-[#2360A5] font-bold ring-2 ring-[#2360A5]/10"
-                        : "bg-white hover:bg-[#F2F8FC] border border-[#E2ECF5] hover:border-[#2360A5]/40 text-[#163063]"
-                    }`}
+                        ? "border-[#2360A5] bg-[#F2F8FC] text-[#163063]"
+                        : "border-[#E2ECF5] bg-white text-[#1E293B] hover:border-[#3488C4] hover:bg-[#F2F8FC]"
+                    )}
                   >
                     {getPillIcon(pill.slug)}
                     <span>{pill.label}</span>
@@ -232,92 +270,178 @@ export function MarjeaClient({
           </div>
         </div>
       </section>
-      {/* END: Hero Knowledge Base Header */}
 
-      {/* BEGIN: Main Content Container */}
-      <main className="max-w-6xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
-        {/* The 9 Knowledge Categories Filter Bar */}
-        <div
-          className="flex items-center justify-between overflow-x-auto pb-4 mb-6 border-b border-[#E2ECF5] scrollbar-none"
+      {/* Main Content Container */}
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+        {/* The 9 Knowledge Category Cards (strict 8px grid: gap-4, p-6) */}
+        <section
+          aria-label="تصنيفات مرجع الجمعيات"
+          className="mb-12 scroll-mt-24"
           data-purpose="category-filters"
         >
-          <div className="flex items-center gap-2 min-w-max">
-            {KNOWLEDGE_CATEGORIES.map((cat) => {
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div className="text-right">
+              <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                تصنيفات المعرفة الإجرائية
+              </h2>
+              <p className="mt-1.5 text-[15px] font-normal leading-[1.65] text-[#475569]">
+                اختر التصنيف التنظيمي لتصفية الأدلة والنماذج المعتمدة
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant={selectedCategory === "all" ? "default" : "outline"}
+              size="default"
+              onClick={() => setSelectedCategory("all")}
+              className={cn(
+                selectedCategory === "all"
+                  ? "bg-[#163063] text-white hover:bg-[#2360A5]"
+                  : "border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+              )}
+            >
+              <span>كافة الإجراءات</span>
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono text-xs tabular-nums"
+              >
+                ({initialProcedures.length})
+              </span>
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {categoryCards.map((cat, idx) => {
               const isSelected = selectedCategory === cat.id;
+              const count = initialProcedures.filter(
+                (p) => p.categoryId === cat.id
+              ).length;
+
               return (
                 <button
+                  type="button"
                   key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all ${
+                  onClick={() => handleCategorySelect(cat.id)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "group flex items-center justify-between gap-4 rounded-2xl border p-6 text-right transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]",
                     isSelected
-                      ? "bg-[#2360A5] text-white shadow-xs"
-                      : "bg-white text-[#526071] hover:text-[#2360A5] hover:bg-[#F2F8FC] border border-[#E2ECF5]"
-                  }`}
+                      ? "border-[#2360A5] bg-[#F2F8FC]"
+                      : "border-[#E2ECF5] bg-white hover:border-[#3488C4] hover:bg-[#F2F8FC]"
+                  )}
                 >
-                  {cat.name}
+                  <div className="flex items-center gap-4">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] transition-colors group-hover:bg-white">
+                      {getCategoryIcon(cat.id)}
+                    </div>
+                    <div>
+                      <span
+                        dir="ltr"
+                        className="inline-block whitespace-nowrap font-mono text-xs font-medium text-[#475569] tabular-nums"
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <h3 className="mt-0.5 text-base font-semibold text-[#1E293B] transition-colors group-hover:text-[#163063]">
+                        {cat.name}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      "shrink-0 border border-[#3488C4]/20 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums",
+                      isSelected
+                        ? "bg-[#163063] text-white"
+                        : "bg-[#F2F8FC] text-[#2360A5]"
+                    )}
+                  >
+                    <span dir="ltr" className="inline-block whitespace-nowrap">
+                      {count}
+                    </span>
+                  </Badge>
                 </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* Procedures Grid / Switcher (Displays all matching procedures) */}
+        {/* Matching Procedures Switcher */}
         {filteredProcedures.length > 1 && (
-          <div className="mb-8 bg-[#F2F8FC]/60 p-4 rounded-2xl border border-[#E2ECF5]">
-            <div className="flex items-center justify-between mb-3 px-1">
-              <span className="text-xs font-bold text-[#163063] flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-[#2360A5]" />
+          <div className="mb-10 rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-sm font-semibold text-[#163063]">
+                <BookOpen className="size-4 text-[#2360A5]" />
                 <span>
-                  الإجراءات المتاحة في هذا التصنيف ({filteredProcedures.length}):
+                  الإجراءات المتاحة (
+                  <span
+                    dir="ltr"
+                    className="inline-block whitespace-nowrap font-mono"
+                  >
+                    {filteredProcedures.length}
+                  </span>
+                  )
                 </span>
               </span>
-              <span className="text-[11px] text-[#526071]">
-                اضغط على أي إجراء لعرض خطواته ونماذجه المعتمدة أدناه
+              <span className="text-xs text-[#475569]">
+                اختر الإجراء لعرض خطواته ونماذجه المعتمدة أدناه
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredProcedures.map((proc) => {
                 const isSelected = activeProcedure?.slug === proc.slug;
                 return (
                   <button
+                    type="button"
                     key={proc.slug}
                     onClick={() => setActiveProcedureSlug(proc.slug)}
-                    className={`text-right p-3.5 rounded-xl border transition-all flex flex-col justify-between ${
+                    className={cn(
+                      "flex flex-col justify-between rounded-2xl border p-5 text-right transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]",
                       isSelected
-                        ? "bg-white border-[#2360A5] shadow-sm ring-2 ring-[#2360A5]/20"
-                        : "bg-white/80 hover:bg-white border-[#E2ECF5] hover:border-[#3488C4]/40"
-                    }`}
+                        ? "border-[#2360A5] bg-white ring-1 ring-[#2360A5]/25"
+                        : "border-[#E2ECF5] bg-white hover:border-[#3488C4] hover:bg-[#F2F8FC]/60"
+                    )}
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[11px] mb-1.5">
-                        <span className="font-semibold text-[#526071] tracking-wide">
+                      <div className="mb-2 flex items-center justify-between gap-2 text-xs">
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono font-semibold text-[#475569]"
+                        >
                           {proc.code}
                         </span>
-                        <span className="text-[#3488C4] font-semibold flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 font-medium text-[#2360A5]">
+                          <Clock className="size-3.5" />
                           {proc.expectedTime}
                         </span>
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-[#163063] mb-1">
+                      <h4 className="text-sm font-semibold leading-snug text-[#1E293B]">
                         {proc.title}
                       </h4>
-                      <p className="text-[11px] text-[#526071] line-clamp-2 leading-relaxed">
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#475569]">
                         {proc.shortSummary}
                       </p>
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-[#E2ECF5]/80 flex items-center justify-between text-[11px]">
-                      <span className="text-[#2360A5] font-semibold">
-                        {proc.templates.length} نماذج جاهزة
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E2ECF5] pt-3 text-xs">
+                      <span className="font-medium text-[#2360A5]">
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono"
+                        >
+                          {proc.templates.length}
+                        </span>{" "}
+                        نماذج جاهزة
                       </span>
                       <span
-                        className={`font-bold flex items-center gap-1 ${
-                          isSelected ? "text-[#2360A5]" : "text-[#526071]"
-                        }`}
+                        className={cn(
+                          "inline-flex items-center gap-1 font-semibold",
+                          isSelected ? "text-[#163063]" : "text-[#475569]"
+                        )}
                       >
                         {isSelected ? "معروض حالياً" : "عرض الإجراء"}
-                        <ChevronLeft className="w-3 h-3" />
+                        <ChevronLeft className="size-3.5" />
                       </span>
                     </div>
                   </button>
@@ -327,78 +451,74 @@ export function MarjeaClient({
           </div>
         )}
 
-        {/* If no procedures matched search */}
+        {/* Empty State or Active Unified Procedure Card */}
         {filteredProcedures.length === 0 ? (
-          <div className="text-center py-16 px-4 bg-white rounded-2xl border border-[#E2ECF5]">
-            <Search className="w-12 h-12 text-[#3488C4] mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-[#163063] mb-1">
-              لم نعثر على نتائج مطابقة لبحثك "{searchQuery}"
+          <div className="rounded-2xl border border-[#E2ECF5] bg-white px-6 py-16 text-center">
+            <Search className="mx-auto mb-4 size-10 text-[#3488C4]" />
+            <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
+              {searchQuery
+                ? `لم نعثر على نتائج مطابقة لبحثك «${searchQuery}»`
+                : "لا توجد إجراءات منشورة في هذا التصنيف حالياً"}
             </h3>
-            <p className="text-sm text-[#526071] max-w-md mx-auto mb-6">
-              جرّب استخدام كلمات مفتاحية أخرى مثل: "تأسيس"، "حوكمة"، "حساب بنكي"،
-              أو استعرض كافة الإجراءات.
+            <p className="mx-auto mt-2 max-w-md text-[15px] leading-[1.65] text-[#475569]">
+              جرّب استخدام كلمات مفتاحية أخرى مثل «تأسيس»، «حوكمة»، «حساب بنكي»،
+              أو استعرض كافة الإجراءات المتاحة.
             </p>
-            <button
+            <Button
+              type="button"
+              size="lg"
               onClick={() => {
                 setSearchQuery("");
                 setSelectedCategory("all");
               }}
-              className="px-6 py-2.5 rounded-xl bg-[#163063] text-white text-xs font-bold hover:bg-[#2360A5] transition-colors"
+              className="mt-6 bg-[#163063] text-white hover:bg-[#2360A5]"
             >
               عرض كافة إجراءات المرجع
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             {/* Breadcrumb Hierarchy */}
             <nav
               aria-label="مسار التصفح"
-              className="flex text-xs md:text-sm text-[#526071] mb-6"
+              className="mb-6 flex text-xs text-[#475569] sm:text-sm"
             >
-              <ol className="inline-flex items-center space-x-reverse space-x-2">
+              <ol className="inline-flex flex-wrap items-center gap-2">
                 <li>
                   <Link
                     href="/"
-                    className="hover:text-[#2360A5] transition-colors"
+                    className="transition-colors hover:text-[#163063]"
                   >
                     الرئيسية
                   </Link>
                 </li>
-                <li>
-                  <span className="text-[#E2ECF5]">/</span>
-                </li>
+                <li className="text-[#CBD5E1]">/</li>
                 <li>
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedCategory("all");
                       setSearchQuery("");
                     }}
-                    className="hover:text-[#2360A5] transition-colors font-medium"
+                    className="font-medium transition-colors hover:text-[#163063]"
                   >
                     مرجع الجمعيات
                   </button>
                 </li>
+                <li className="text-[#CBD5E1]">/</li>
                 <li>
-                  <span className="text-[#E2ECF5]">/</span>
+                  <span>{activeProcedure.category}</span>
                 </li>
-                <li>
-                  <span className="text-[#526071]">
-                    {activeProcedure.category}
-                  </span>
-                </li>
-                <li>
-                  <span className="text-[#E2ECF5]">/</span>
-                </li>
+                <li className="text-[#CBD5E1]">/</li>
                 <li
                   aria-current="page"
-                  className="font-bold text-[#163063] truncate max-w-[280px] sm:max-w-none"
+                  className="max-w-[260px] truncate font-semibold text-[#163063] sm:max-w-none"
                 >
                   {activeProcedure.title}
                 </li>
               </ol>
             </nav>
 
-            {/* The Unified Procedure Card Component */}
             <UnifiedProcedureCard
               procedure={activeProcedure}
               isStandalone={false}
@@ -406,7 +526,6 @@ export function MarjeaClient({
           </>
         )}
       </main>
-      {/* END: Main Content Container */}
     </div>
   );
 }

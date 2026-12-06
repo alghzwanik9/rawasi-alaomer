@@ -170,15 +170,15 @@ export function AIAssistantWidget() {
   return (
     <div dir="rtl" className="relative font-sans text-right">
       {/* Floating Launcher Button */}
-      <div className="fixed bottom-5 left-5 z-50 flex items-center gap-2.5 group/fab">
+      <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 group/fab">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
-            className="pointer-events-none hidden items-center gap-2 rounded-full border border-border bg-background/95 px-3.5 py-2 text-xs font-semibold text-primary opacity-0 shadow-md backdrop-blur-md transition-all duration-200 group-hover/fab:pointer-events-auto group-hover/fab:opacity-100 sm:flex"
+            className="pointer-events-none hidden items-center gap-2 rounded-full border border-[#E2ECF5] bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#163063] opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover/fab:pointer-events-auto group-hover/fab:opacity-100 sm:flex"
           >
-            <span className="size-1.5 rounded-full bg-brand-teal" />
+            <span className="size-1.5 rounded-full bg-[#47A3B8]" />
             <span>استشر مساعد رواسي الذكي</span>
-            <Sparkles className="size-3.5 text-brand-teal" />
+            <Sparkles className="size-3.5 text-[#47A3B8]" />
           </button>
         )}
 
@@ -186,10 +186,10 @@ export function AIAssistantWidget() {
           onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? "إغلاق المساعد الذكي" : "استشر مساعد رواسي الذكي"}
           title="استشر مساعد رواسي الذكي"
-          className={`relative flex size-12 items-center justify-center rounded-full shadow-lg transition-all duration-200 ${
+          className={`relative flex w-12 h-12 items-center justify-center rounded-full shadow-md transition-all duration-200 ${
             isOpen
-              ? "bg-primary text-primary-foreground rotate-90"
-              : "bg-primary text-primary-foreground hover:bg-brand-blue hover:scale-105"
+              ? "bg-[#163063] text-white rotate-90"
+              : "bg-[#163063] text-white hover:bg-[#2360A5]"
           }`}
         >
           {isOpen ? (
@@ -288,7 +288,10 @@ export function AIAssistantWidget() {
                       <div className="mt-3.5 pt-3 border-t border-slate-100 space-y-2.5">
                         <div className="bg-[#F2F8FC] p-2.5 rounded-xl border border-[#E2ECF5] flex items-center justify-between">
                           <span className="text-[11px] font-medium text-slate-500">رقم تتبع الطلب:</span>
-                          <span className="text-xs font-mono font-bold text-[#163063] bg-white px-2 py-0.5 rounded border border-[#E2ECF5]">
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap text-xs font-mono font-bold text-[#163063] bg-white px-2 py-0.5 rounded border border-[#E2ECF5]"
+                          >
                             {m.leadCreated.refId}
                           </span>
                         </div>
@@ -367,7 +370,9 @@ export function AIAssistantWidget() {
             </form>
             <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
               <span>رواسي العمر — جهة واحدة، مسار واضح</span>
-              <span className="font-mono">WhatsApp: 0538881885</span>
+              <span dir="ltr" className="inline-block whitespace-nowrap font-mono">
+                +966 53 888 1885
+              </span>
             </div>
           </div>
         </div>

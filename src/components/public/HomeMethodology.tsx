@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -40,17 +39,23 @@ const STEPS = [
 
 export function HomeMethodology() {
   return (
-    <section className="w-full border-t border-border bg-secondary/40 py-20 lg:py-24">
+    <section
+      dir="rtl"
+      className="w-full scroll-mt-24 border-t border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="mb-14 max-w-2xl text-right">
-          <p className="text-xs font-semibold tracking-wide text-brand-blue">
+        <div className="mb-12 max-w-2xl text-right">
+          <Badge
+            variant="secondary"
+            className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+          >
             منهجية رواسي العمر
-          </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+          </Badge>
+          <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
             رحلة متقنة من الفكرة إلى استقرار الأثر
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
             نتبع نموذج عمل تنفيذي منضبط يضمن التحكم الصارم بالجودة وتوثيق
             الاعتمادات في كل مرحلة من مراحل المشروع.
           </p>
@@ -63,31 +68,32 @@ export function HomeMethodology() {
               key={step.num}
               className="relative flex flex-col justify-between text-right"
             >
-              {/* Clean segment connector between stages (stops cleanly at stage 05) */}
               {idx < STEPS.length - 1 && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-5 end-[-1.5rem] start-10 hidden h-px bg-border lg:block"
+                  className="pointer-events-none absolute top-5 end-[-1.5rem] start-10 hidden h-px bg-[#E2ECF5] lg:block"
                 />
               )}
 
               <div>
                 <div className="mb-5 flex items-center gap-3">
-                  <span className="relative z-10 flex size-10 items-center justify-center rounded-full border border-border bg-background font-mono text-xs font-bold text-primary tabular-nums">
-                    {step.num}
+                  <span className="relative z-10 flex size-10 items-center justify-center rounded-full border border-[#E2ECF5] bg-white font-mono text-xs font-bold text-[#163063] tabular-nums">
+                    <span dir="ltr" className="inline-block whitespace-nowrap">
+                      {step.num}
+                    </span>
                   </span>
                   <Badge
                     variant="secondary"
-                    className="relative z-10 border border-border bg-background text-[11px] font-medium text-brand-blue"
+                    className="relative z-10 border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
                   >
                     {step.phase}
                   </Badge>
                 </div>
 
-                <h3 className="text-base font-bold text-primary">
+                <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
                   {step.desc}
                 </p>
               </div>
@@ -96,35 +102,52 @@ export function HomeMethodology() {
         </div>
 
         {/* Governance Assurance Bar */}
-        <Card className="mt-14 border border-border bg-background ring-0">
-          <CardContent className="flex flex-col items-start justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
+        <div className="mt-12 rounded-2xl border border-[#E2ECF5] bg-white p-6 md:p-8">
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="flex items-start gap-4 text-right">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-brand-blue">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] text-[#2360A5]">
                 <ShieldCheck className="size-5" />
               </div>
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-brand-teal">
-                  حوكمة موثقة بنسبة 100%
-                </p>
-                <h3 className="text-lg font-bold text-primary sm:text-xl">
+              <div className="space-y-1.5">
+                <Badge
+                  variant="secondary"
+                  className="border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-semibold text-[#2360A5]"
+                >
+                  <span>حوكمة موثقة بنسبة</span>{" "}
+                  <span
+                    dir="ltr"
+                    className="inline-block whitespace-nowrap font-mono"
+                  >
+                    100%
+                  </span>
+                </Badge>
+                <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
                   تقارير أداء دورية وشفافية مطلقة في كل خطوة
                 </h3>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                <p className="max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
                   يحصل شركاؤنا على لوحات متابعة رقمية وتقارير أداء دورية تضمن
                   الإشراف اللحظي على مراحل المشروع ومؤشرات الأداء الرئيسية{" "}
-                  <bdi dir="ltr">(KPIs)</bdi>{"\u200F"}.
+                  <span dir="ltr" className="inline-block whitespace-nowrap">
+                    (KPIs)
+                  </span>
+                  {"\u200F"}.
                 </p>
               </div>
             </div>
 
-            <Button asChild variant="outline" size="lg" className="shrink-0">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="shrink-0 border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+            >
               <Link href="/impact">
                 <span>منهجية قياس الأثر</span>
                 <ArrowLeft className="size-4" />
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </section>
   );

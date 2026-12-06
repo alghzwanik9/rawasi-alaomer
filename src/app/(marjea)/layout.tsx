@@ -8,9 +8,9 @@ export default function MarjeaLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div dir="rtl" className="flex min-h-screen flex-col bg-white">
       <Navbar />
-      <div className="flex-1 pt-20">{children}</div>
+      <div className="flex-1 pt-[72px]">{children}</div>
       <Footer />
     </div>
   );

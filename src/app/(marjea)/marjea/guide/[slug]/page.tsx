@@ -2,8 +2,9 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, Clock, ChevronLeft } from "lucide-react";
-import { PROCEDURES_DATA, Procedure } from "@/data/marjeaSeed";
+import { PROCEDURES_DATA } from "@/data/marjeaSeed";
 import { UnifiedProcedureCard } from "@/components/marjea/UnifiedProcedureCard";
+import { Separator } from "@/components/ui/separator";
 
 interface GuidePageProps {
   params: Promise<{
@@ -51,49 +52,45 @@ export default async function ProcedureGuidePage({ params }: GuidePageProps) {
     notFound();
   }
 
-  // Get other procedures in the same category or related
   const relatedProcedures = PROCEDURES_DATA.filter(
     (p) => p.slug !== procedure.slug
   ).slice(0, 3);
 
   return (
-    <div className="w-full bg-white py-8 sm:py-12">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div dir="rtl" className="w-full bg-white py-10 md:py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Navigation & Breadcrumb Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-[#E2ECF5]">
-          <nav aria-label="مسار التصفح" className="text-xs md:text-sm text-[#526071]">
-            <ol className="inline-flex items-center space-x-reverse space-x-2">
+        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#E2ECF5] pb-5 sm:flex-row sm:items-center">
+          <nav
+            aria-label="مسار التصفح"
+            className="text-xs text-[#475569] sm:text-sm"
+          >
+            <ol className="inline-flex flex-wrap items-center gap-2">
               <li>
                 <Link
                   href="/"
-                  className="hover:text-[#2360A5] transition-colors"
+                  className="transition-colors hover:text-[#163063]"
                 >
                   الرئيسية
                 </Link>
               </li>
-              <li>
-                <span className="text-[#E2ECF5]">/</span>
-              </li>
+              <li className="text-[#CBD5E1]">/</li>
               <li>
                 <Link
                   href="/marjea"
-                  className="hover:text-[#2360A5] transition-colors"
+                  className="transition-colors hover:text-[#163063]"
                 >
                   مرجع الجمعيات
                 </Link>
               </li>
+              <li className="text-[#CBD5E1]">/</li>
               <li>
-                <span className="text-[#E2ECF5]">/</span>
+                <span>{procedure.category}</span>
               </li>
-              <li>
-                <span className="text-[#526071]">{procedure.category}</span>
-              </li>
-              <li>
-                <span className="text-[#E2ECF5]">/</span>
-              </li>
+              <li className="text-[#CBD5E1]">/</li>
               <li
                 aria-current="page"
-                className="font-bold text-[#163063] truncate max-w-[240px] sm:max-w-none"
+                className="max-w-[240px] truncate font-semibold text-[#163063] sm:max-w-none"
               >
                 {procedure.title}
               </li>
@@ -102,71 +99,81 @@ export default async function ProcedureGuidePage({ params }: GuidePageProps) {
 
           <Link
             href="/marjea"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#2360A5] hover:text-[#163063] transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[#2360A5] transition-colors hover:text-[#163063] sm:self-auto sm:text-sm"
           >
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="size-4" />
             <span>العودة إلى مرجع الجمعيات</span>
           </Link>
         </div>
 
-        {/* The Full Unified Procedure Card */}
+        {/* Full Unified Procedure Card */}
         <UnifiedProcedureCard procedure={procedure} isStandalone={true} />
 
         {/* Related Procedures Section */}
         {relatedProcedures.length > 0 && (
-          <section className="mt-14 pt-10 border-t border-[#E2ECF5]">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-xl font-semibold text-[#163063] flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-[#2360A5]" />
+          <section className="mt-16 scroll-mt-24">
+            <Separator className="mb-12 bg-[#E2ECF5]" />
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div className="text-right">
+                <h2 className="flex items-center gap-2 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                  <BookOpen className="size-6 text-[#2360A5]" />
                   <span>إجراءات ذات صلة في مرجع الجمعيات</span>
-                </h3>
-                <p className="text-xs md:text-sm text-[#526071] mt-1">
+                </h2>
+                <p className="mt-1.5 text-[15px] font-normal leading-[1.65] text-[#475569]">
                   استكشف أدلة إجرائية إضافية يحتاجها قادة ومسؤولو الجمعيات
                   الأهلية
                 </p>
               </div>
               <Link
                 href="/marjea"
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#2360A5] hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#2360A5] transition-colors hover:text-[#163063]"
               >
                 <span>استعراض كل الإجراءات</span>
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="size-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {relatedProcedures.map((rel) => (
                 <Link
                   key={rel.slug}
                   href={`/marjea/guide/${rel.slug}`}
-                  className="p-5 rounded-xl border border-[#E2ECF5] bg-white hover:border-[#2360A5]/40 hover:shadow-md transition-all flex flex-col justify-between group"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] hover:bg-[#F2F8FC]/40"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="font-semibold text-[#526071] text-[11px] tracking-wide">
+                    <div className="mb-3 flex items-center justify-between gap-2 text-xs">
+                      <span
+                        dir="ltr"
+                        className="inline-block whitespace-nowrap font-mono font-semibold text-[#475569]"
+                      >
                         {rel.code}
                       </span>
-                      <span className="text-[#3488C4] font-semibold flex items-center gap-1 text-[11px]">
-                        <Clock className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1 font-medium text-[#2360A5]">
+                        <Clock className="size-3.5" />
                         {rel.expectedTime}
                       </span>
                     </div>
-                    <h4 className="text-sm font-semibold text-[#163063] group-hover:text-[#2360A5] transition-colors mb-2 leading-snug">
+                    <h3 className="text-lg font-semibold leading-snug text-[#1E293B] transition-colors group-hover:text-[#163063]">
                       {rel.title}
-                    </h4>
-                    <p className="text-xs text-[#526071] line-clamp-2 leading-relaxed">
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-[1.65] text-[#475569]">
                       {rel.shortSummary}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#E2ECF5] flex items-center justify-between text-xs">
-                    <span className="text-[#526071] text-[11px]">
-                      {rel.templates.length} نماذج
+                  <div className="mt-5 flex items-center justify-between border-t border-[#E2ECF5] pt-4 text-xs">
+                    <span className="text-[#475569]">
+                      <span
+                        dir="ltr"
+                        className="inline-block whitespace-nowrap font-mono font-semibold text-[#163063]"
+                      >
+                        {rel.templates.length}
+                      </span>{" "}
+                      نماذج جاهزة
                     </span>
-                    <span className="font-bold text-[#2360A5] flex items-center gap-1 group-hover:-translate-x-1 transition-transform">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#2360A5]">
                       <span>عرض الإجراء</span>
-                      <ChevronLeft className="w-3 h-3" />
+                      <ChevronLeft className="size-3.5" />
                     </span>
                   </div>
                 </Link>

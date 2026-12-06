@@ -20,35 +20,41 @@ const TRUST_SIGNALS = [
 
 export function HomeHero() {
   return (
-    <section className="relative w-full bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <section
+      dir="rtl"
+      className="relative w-full scroll-mt-24 bg-white py-16 md:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Editorial Column */}
           <div className="flex flex-col items-start text-right lg:col-span-7">
             <Badge
               variant="secondary"
-              className="mb-6 gap-2 border border-border px-3.5 py-1 text-xs font-semibold text-primary"
+              className="mb-6 gap-2 border border-[#3488C4]/20 bg-[#F2F8FC] px-3.5 py-1 text-xs font-semibold text-[#2360A5]"
             >
-              <span className="size-1.5 rounded-full bg-brand-teal" />
+              <span className="size-1.5 rounded-full bg-[#47A3B8]" />
               كيان سعودي متكامل للتطوير والتنفيذ
             </Badge>
 
-            <h1 className="text-4xl font-bold leading-[1.35] tracking-tight text-primary sm:text-5xl sm:leading-[1.28] lg:text-[3.5rem] lg:leading-[1.24]">
+            <h1 className="text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] md:text-[42px]">
               نصنع المشاريع...{" "}
-              <span className="text-brand-blue">ونبني لها عمراً من الأثر.</span>
+              <span className="text-[#2360A5]">ونبني لها عمراً من الأثر.</span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              نجمع بين التخطيط الاستشاري والتنفيذ الميداني المتكامل تحت مظلة
-              واحدة؛ نقود المشاريع من لحظة التأسيس وحتى استقرار التشغيل بمعايير
-              حوكمة صارمة وجودة تنفيذ موثقة تواكب مستهدفات رؤية المملكة 2030.
+            <p className="mt-5 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+              شريككم الاستشاري والتنفيذي لتأسيس وتطوير وتشغيل المشاريع للقطاع غير
+              الربحي والأعمال تحت مظلة واحدة وبمعايير حوكمة موثقة.
             </p>
 
-            {/* Clean shadcn/ui CTA Pair */}
+            {/* Primary & Secondary CTAs */}
             <div className="mt-8 flex w-full flex-wrap items-center gap-3 sm:w-auto">
-              <Button asChild size="xl" className="w-full sm:w-auto">
+              <Button
+                asChild
+                size="xl"
+                className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
+              >
                 <Link href="/start-project">
-                  <span>ابدأ مشروعك الآن</span>
+                  <span>ابدأ مشروعك</span>
                   <ArrowLeft className="size-4" />
                 </Link>
               </Button>
@@ -57,25 +63,25 @@ export function HomeHero() {
                 asChild
                 variant="outline"
                 size="xl"
-                className="w-full sm:w-auto"
+                className="w-full border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC] sm:w-auto"
               >
                 <a href="#sectors">
-                  <Layers className="size-4 text-brand-blue" />
-                  <span>استكشف خدماتنا المعتمدة</span>
+                  <Layers className="size-4 text-[#2360A5]" />
+                  <span>استكشف خدماتنا</span>
                 </a>
               </Button>
             </div>
 
-            <Separator className="my-8 max-w-xl" />
+            <Separator className="my-8 max-w-2xl bg-[#E2ECF5]" />
 
             {/* Clean Hairline Trust Strip */}
-            <div className="grid w-full max-w-xl grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-3">
               {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
                 <div
                   key={label}
-                  className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground"
+                  className="flex items-center gap-2 text-sm font-medium text-[#475569]"
                 >
-                  <Icon className="size-4 shrink-0 text-brand-teal" />
+                  <Icon className="size-4 shrink-0 text-[#47A3B8]" />
                   <span>{label}</span>
                 </div>
               ))}
@@ -84,7 +90,7 @@ export function HomeHero() {
 
           {/* Architectural Editorial Visual */}
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-secondary">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]">
               <div className="relative aspect-[4/5] w-full">
                 <Image
                   src="/images/hero-architecture.jpg"
@@ -97,22 +103,23 @@ export function HomeHero() {
               </div>
 
               {/* Minimal Floating Spec Caption */}
-              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-border/80 bg-background/95 p-4 backdrop-blur-md">
+              <div className="absolute inset-x-4 bottom-4 rounded-xl border border-[#E2ECF5] bg-white/95 p-4 backdrop-blur-sm">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-brand-blue">
+                    <p className="text-xs font-semibold text-[#2360A5]">
                       نموذج التسليم المتكامل
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-primary">
+                    <p className="mt-0.5 text-sm font-semibold text-[#1E293B]">
                       جهة واحدة، مسار واضح للتطوير والتنفيذ
                     </p>
                   </div>
                   <Badge
                     variant="secondary"
-                    className="shrink-0 font-mono text-xs text-primary"
-                    dir="ltr"
+                    className="shrink-0 border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 font-mono text-xs text-[#2360A5]"
                   >
-                    VISION 2030
+                    <span dir="ltr" className="inline-block whitespace-nowrap">
+                      2030
+                    </span>
                   </Badge>
                 </div>
               </div>

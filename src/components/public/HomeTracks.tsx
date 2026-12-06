@@ -6,14 +6,6 @@ import {
   Check,
   ArrowLeft,
 } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -28,7 +20,6 @@ const TRACKS = [
     icon: HeartHandshake,
     href: "/non-profit",
     cta: "استكشف خدمات القطاع غير الربحي",
-    tinted: true,
     points: [
       "التأسيس واستخراج التراخيص النظامية من الجهات الرسمية",
       "بناء الاستراتيجيات المؤسسية وإعداد الأدلة واللوائح المنظمة",
@@ -45,7 +36,6 @@ const TRACKS = [
     icon: Building2,
     href: "/sectors",
     cta: "استكشف حلول الأعمال والمستثمرين",
-    tinted: false,
     points: [
       "إعداد وتصميم المشاريع وبناء وثائق المانحين والشركاء",
       "إعداد دراسات الاحتياج والجدوى وبناء الميزانيات التقديرية",
@@ -57,89 +47,90 @@ const TRACKS = [
 
 export function HomeTracks() {
   return (
-    <section className="w-full bg-background py-20 lg:py-24">
+    <section
+      dir="rtl"
+      className="w-full scroll-mt-24 bg-white py-16 md:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mb-12 max-w-2xl text-right">
-          <p className="text-xs font-semibold tracking-wide text-brand-blue">
+          <Badge
+            variant="secondary"
+            className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+          >
             مسارات الخدمة الرئيسية
-          </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+          </Badge>
+          <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
             وجهتان متكاملتان تلبيان تطلعات شركاء النجاح
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
             صممت رواسي العمر مساراتها لتقديم حلول تنفيذية دقيقة تلائم الاحتياجات
             المؤسسية للجهات غير الربحية والأهداف التوسعية للشركات الاستثمارية.
           </p>
         </div>
 
-        {/* Clean Dual-Track Grid */}
+        {/* Balanced Symmetrical Dual-Track Grid */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
           {TRACKS.map((track) => {
             const Icon = track.icon;
             return (
-              <Card
+              <article
                 key={track.id}
-                className={`flex h-full flex-col justify-between border border-border ring-0 ${
-                  track.tinted ? "bg-secondary/40" : "bg-card"
-                }`}
+                className="flex h-full flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] hover:shadow-xs md:p-8"
               >
                 <div>
-                  <CardHeader className="gap-4 pb-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex size-11 items-center justify-center rounded-xl border border-border bg-background text-primary">
-                        <Icon className="size-5 text-brand-blue" />
-                      </div>
-                      <Badge
-                        variant="outline"
-                        className="bg-background px-3 py-1 text-xs font-semibold text-primary"
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex size-11 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] text-[#2360A5]">
+                      <Icon className="size-5" />
+                    </div>
+                    <Badge
+                      variant="secondary"
+                      className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+                    >
+                      {track.badge}
+                    </Badge>
+                  </div>
+
+                  <div className="mt-5 space-y-2">
+                    <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
+                      {track.title}
+                    </h3>
+                    <p className="text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                      {track.description}
+                    </p>
+                  </div>
+
+                  <Separator className="my-6 bg-[#E2ECF5]" />
+
+                  <ul className="space-y-3">
+                    {track.points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base"
                       >
-                        {track.badge}
-                      </Badge>
-                    </div>
-
-                    <div className="space-y-2 pt-1">
-                      <CardTitle className="text-xl font-bold text-primary sm:text-2xl">
-                        {track.title}
-                      </CardTitle>
-                      <CardDescription className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                        {track.description}
-                      </CardDescription>
-                    </div>
-                  </CardHeader>
-
-                  <CardContent className="pt-0">
-                    <Separator className="mb-5" />
-                    <ul className="space-y-3">
-                      {track.points.map((point) => (
-                        <li
-                          key={point}
-                          className="flex items-start gap-2.5 text-sm text-foreground"
-                        >
-                          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-teal/15 text-brand-teal">
-                            <Check className="size-3" />
-                          </span>
-                          <span className="leading-relaxed">{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
+                        <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-[#3488C4]/20 bg-[#F2F8FC] text-[#2360A5]">
+                          <Check className="size-3" />
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <CardFooter className="mt-6 border-t border-border bg-transparent px-4 py-4">
+                <div className="mt-8 border-t border-[#E2ECF5] pt-5">
                   <Button
                     asChild
-                    variant={track.tinted ? "default" : "outline"}
+                    variant="outline"
                     size="lg"
-                    className="w-full justify-between"
+                    className="w-full justify-between border-[#CBD5E1] bg-white font-semibold text-[#163063] transition-colors hover:border-[#163063] hover:bg-[#163063] hover:text-white"
                   >
                     <Link href={track.href}>
                       <span>{track.cta}</span>
                       <ArrowLeft className="size-4" />
                     </Link>
                   </Button>
-                </CardFooter>
-              </Card>
+                </div>
+              </article>
             );
           })}
         </div>

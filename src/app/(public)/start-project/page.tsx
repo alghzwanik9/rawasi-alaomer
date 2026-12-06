@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { ProjectWizard } from "@/components/public/ProjectWizard";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "ابدأ مشروعك | معالج تأهيل ودراسة المشاريع - رواسي العمر",
@@ -19,13 +20,15 @@ export const metadata: Metadata = {
 
 function WizardLoading() {
   return (
-    <div className="min-h-[600px] flex items-center justify-center bg-white">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-4 border-[#2360A5]/20 border-t-[#2360A5] rounded-full animate-spin" />
-        <span className="text-sm font-bold text-[#163063]">
-          جاري تحميل معالج تأهيل المشروع...
-        </span>
-      </div>
+    <div
+      dir="rtl"
+      className="mx-auto flex min-h-[600px] max-w-7xl flex-col items-center justify-center gap-4 bg-white px-4 py-16 sm:px-6 lg:px-8"
+    >
+      <Skeleton className="h-10 w-64 rounded-xl bg-[#F2F8FC]" />
+      <Skeleton className="h-4 w-80 rounded-lg bg-[#F2F8FC]" />
+      <span className="text-sm font-semibold text-[#163063]">
+        جاري تحميل معالج تأهيل المشروع...
+      </span>
     </div>
   );
 }

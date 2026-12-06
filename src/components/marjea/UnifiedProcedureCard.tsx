@@ -16,6 +16,10 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { Procedure } from "@/data/marjeaSeed";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 interface UnifiedProcedureCardProps {
   procedure: Procedure;
@@ -27,7 +31,9 @@ export function UnifiedProcedureCard({
   isStandalone = false,
 }: UnifiedProcedureCardProps) {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
-  const [downloadCounts, setDownloadCounts] = useState<Record<string, number>>({});
+  const [downloadCounts, setDownloadCounts] = useState<Record<string, number>>(
+    {}
+  );
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
@@ -164,113 +170,142 @@ ${procedure.steps
   return (
     <article
       id="procedure-view"
-      className="bg-white rounded-2xl border border-[#E2ECF5] shadow-sm overflow-hidden"
+      dir="rtl"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white"
       data-purpose="unified-procedure-card"
     >
-      {/* Procedure Card Header */}
-      <div className="p-6 md:p-8 border-b border-[#E2ECF5] bg-gradient-to-b from-[#F2F8FC]/60 to-white">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="px-3 py-1 rounded-md text-xs font-bold bg-[#47A3B8]/15 text-[#163063] border border-[#47A3B8]/30">
+      {/* Procedure Header */}
+      <div className="border-b border-[#E2ECF5] bg-[#F2F8FC]/60 p-6 md:p-8">
+        <div className="mb-5 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge
+              variant="secondary"
+              className="border border-[#47A3B8]/30 bg-[#47A3B8]/10 px-3 py-1 text-xs font-semibold text-[#163063]"
+            >
               {procedure.lastUpdated}
-            </span>
-            <span className="text-xs text-[#163063]/70 font-semibold tracking-wide">
-              معرف الإجراء: {procedure.code}
-            </span>
-            <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-[#2360A5]/10 text-[#2360A5]">
+            </Badge>
+            <Badge
+              variant="secondary"
+              className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
               {procedure.category}
+            </Badge>
+            <span className="text-xs font-medium text-[#475569]">
+              رمز الإجراء:{" "}
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono font-semibold text-[#163063]"
+              >
+                {procedure.code}
+              </span>
             </span>
           </div>
 
-          {/* Meta Tags & Action Buttons */}
+          {/* Meta Info & Action Controls */}
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF5] text-[#163063] shadow-xs">
-              <Clock className="w-4 h-4 text-[#3488C4]" />
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2ECF5] bg-white px-3 py-1.5 text-[#1E293B]">
+              <Clock className="size-4 text-[#2360A5]" />
               <span>
-                زمن الإنجاز: <strong>{procedure.expectedTime}</strong>
-              </span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF5] text-[#163063] shadow-xs">
-              <Building2 className="w-4 h-4 text-[#2360A5]" />
-              <span>
-                الجهة المشرفة: <strong>{procedure.authority}</strong>
+                زمن الإنجاز:{" "}
+                <strong className="font-semibold text-[#163063]">
+                  {procedure.expectedTime}
+                </strong>
               </span>
             </div>
 
-            {/* Share / Direct Page Links */}
-            <button
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2ECF5] bg-white px-3 py-1.5 text-[#1E293B]">
+              <Building2 className="size-4 text-[#2360A5]" />
+              <span>
+                الجهة المشرفة:{" "}
+                <strong className="font-semibold text-[#163063]">
+                  {procedure.authority}
+                </strong>
+              </span>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={handleShare}
               title="نسخ رابط الإجراء المباشر"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2ECF5] text-[#526071] hover:text-[#163063] hover:bg-[#F2F8FC] transition-colors"
+              className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700 font-medium">تم النسخ</span>
+                  <Check className="size-3.5 text-emerald-600" />
+                  <span className="text-emerald-700">تم النسخ</span>
                 </>
               ) : (
                 <>
-                  <Share2 className="w-3.5 h-3.5 text-[#3488C4]" />
+                  <Share2 className="size-3.5 text-[#2360A5]" />
                   <span>مشاركة</span>
                 </>
               )}
-            </button>
+            </Button>
 
             {!isStandalone && (
-              <Link
-                href={`/marjea/guide/${procedure.slug}`}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2360A5]/10 hover:bg-[#2360A5]/20 text-[#2360A5] font-semibold transition-colors"
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                className="border border-[#3488C4]/20 bg-[#F2F8FC] text-[#2360A5] hover:bg-[#E2ECF5]/60"
               >
-                <span>صفحة مستقلة</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
+                <Link href={`/marjea/guide/${procedure.slug}`}>
+                  <span>صفحة مستقلة</span>
+                  <ExternalLink className="size-3.5" />
+                </Link>
+              </Button>
             )}
           </div>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] leading-tight">
+        <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
           إجراء: {procedure.title}
         </h2>
-        <p className="mt-2.5 text-sm md:text-base text-[#526071] leading-relaxed max-w-4xl">
+        <p className="mt-3 max-w-4xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
           {procedure.fullDescription}
         </p>
       </div>
 
-      <div className="p-6 md:p-8 space-y-10">
+      <div className="space-y-12 p-6 md:p-8">
         {/* SECTION 1: Alert Box "اعرف قبل أن تبدأ" */}
         <section
           aria-labelledby="prerequisites-heading"
-          className="rounded-xl border border-[#47A3B8]/40 bg-[#47A3B8]/10 p-5 md:p-6"
+          className="rounded-2xl border border-[#47A3B8]/30 bg-[#47A3B8]/10 p-6 text-[#163063]"
         >
           <div className="flex items-start gap-4">
-            <div className="p-2.5 rounded-lg bg-[#47A3B8] text-white shrink-0 mt-0.5 shadow-sm">
-              <AlertCircle className="w-6 h-6" />
+            <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#47A3B8]/20 text-[#163063]">
+              <AlertCircle className="size-5 text-[#163063]" />
             </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="flex-1 text-right">
+              <div className="mb-2 flex flex-wrap items-center gap-2.5">
                 <h3
                   id="prerequisites-heading"
-                  className="text-lg font-bold text-[#163063]"
+                  className="text-lg font-semibold text-[#163063] md:text-xl"
                 >
                   {procedure.prerequisites.title}
                 </h3>
-                <span className="text-xs px-2.5 py-0.5 rounded bg-[#47A3B8]/25 text-[#163063] font-bold">
+                <Badge
+                  variant="secondary"
+                  className="border border-[#47A3B8]/30 bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-[#163063]"
+                >
                   {procedure.prerequisites.subtitle}
-                </span>
+                </Badge>
               </div>
-              <p className="text-xs md:text-sm text-[#163063]/80 mb-3.5">
+              <p className="mb-4 text-[15px] leading-[1.65] text-[#163063]/85">
                 يجب استيفاء هذه المتطلبات المسبقة قبل إصدار أي خطاب أو المضي في
                 الإجراء لتفادي بطلان القرارات أو تلقي ملاحظات رقابية:
               </p>
-              <ul className="space-y-2.5 text-xs md:text-sm text-[#163063] font-medium list-none">
+              <ul className="space-y-2.5 text-[15px] leading-[1.65]">
                 {procedure.prerequisites.items.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#47A3B8] mt-2 shrink-0" />
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[#47A3B8]" />
                     <span>
-                      <strong className="text-[#163063] font-bold">
+                      <strong className="font-semibold text-[#163063]">
                         {item.headline}:
                       </strong>{" "}
-                      <span className="text-[#526071]">{item.detail}</span>
+                      <span className="text-[#163063]/85">{item.detail}</span>
                     </span>
                   </li>
                 ))}
@@ -281,224 +316,254 @@ ${procedure.steps
 
         {/* SECTION 2: Sequential Step-by-Step Execution Stepper */}
         <section aria-labelledby="steps-heading">
-          <div className="flex items-center justify-between mb-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h3
               id="steps-heading"
-              className="text-xl font-bold text-[#163063] flex items-center gap-2"
+              className="text-lg font-semibold text-[#1E293B] md:text-xl"
             >
-              <span className="w-3 h-3 rounded-xs bg-[#2360A5] inline-block" />
               مسار التنفيذ المرحلي المتسلسل (خطوة بخطوة)
             </h3>
-            <span className="text-xs font-semibold text-[#526071] bg-[#F2F8FC] px-3 py-1 rounded-full border border-[#E2ECF5]">
-              {procedure.steps.length} خطوات متتالية
-            </span>
+            <Badge
+              variant="secondary"
+              className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono"
+              >
+                {String(procedure.steps.length).padStart(2, "0")}
+              </span>{" "}
+              خطوات متتالية
+            </Badge>
           </div>
 
-          <div className="relative border-r-2 border-[#E2ECF5] mr-4 md:mr-6 space-y-8">
-            {procedure.steps.map((step, sIdx) => {
-              // Color progression for steps: 1: navy (#163063), 2: corporate (#2360A5), 3: sky (#3488C4), 4: teal (#47A3B8)
-              const stepColors = [
-                "bg-[#163063]",
-                "bg-[#2360A5]",
-                "bg-[#3488C4]",
-                "bg-[#47A3B8]",
-              ];
-              const bulletColor =
-                stepColors[sIdx % stepColors.length] || "bg-[#163063]";
-
+          <div className="space-y-6">
+            {procedure.steps.map((step) => {
+              const stepCode = String(step.stepNumber).padStart(2, "0");
               return (
-                <div key={step.stepNumber} className="relative pr-8 md:pr-10">
-                  {/* Stepper Index Bullet */}
-                  <div
-                    className={`absolute -right-3.5 top-0 w-7 h-7 rounded-full ${bulletColor} text-white flex items-center justify-center text-xs font-bold border-4 border-white shadow-xs`}
-                  >
-                    {step.stepNumber}
+                <div
+                  key={step.stepNumber}
+                  className="rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-colors hover:border-[#3488C4]"
+                >
+                  <div className="mb-4 flex items-start gap-4">
+                    <span
+                      dir="ltr"
+                      className="inline-flex size-10 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#3488C4]/20 bg-[#F2F8FC] font-mono text-sm font-bold text-[#163063] tabular-nums"
+                    >
+                      {stepCode}
+                    </span>
+                    <div className="space-y-1.5">
+                      <h4 className="text-lg font-semibold text-[#1E293B]">
+                        {step.title}
+                      </h4>
+                      <p className="text-[15px] font-normal leading-[1.65] text-[#475569]">
+                        {step.description}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="bg-white rounded-xl border border-[#E2ECF5] p-5 shadow-xs hover:border-[#2360A5]/40 transition-colors">
-                    <h4 className="text-base md:text-lg font-bold text-[#163063] mb-2.5">
-                      {step.title}
-                    </h4>
-                    <p className="text-xs md:text-sm text-[#526071] leading-relaxed mb-4">
-                      {step.description}
-                    </p>
-
-                    {/* Dual Badges Container: Strict visual separation */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-                      {/* Box 1: المعلومة الرسمية (#163063 badge) */}
-                      <div className="bg-[#F2F8FC] p-3.5 rounded-lg border-r-4 border-[#163063]">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#163063] text-white">
-                            {step.officialInfo.badge}
-                          </span>
-                          <span className="text-xs font-bold text-[#163063]">
-                            {step.officialInfo.reference}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#163063]/85 leading-relaxed">
-                          {step.officialInfo.text}
-                        </p>
+                  {/* Strict Visual Separation: المعلومة الرسمية vs الخبرة الإرشادية */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {/* Box 1: المعلومة الرسمية (Deep Navy #163063 accent badge) */}
+                    <div className="rounded-xl border border-[#E2ECF5] border-r-4 border-r-[#163063] bg-[#F2F8FC]/60 p-4">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center rounded-md bg-[#163063] px-2.5 py-0.5 text-xs font-semibold text-white">
+                          {step.officialInfo.badge}
+                        </span>
+                        <span className="text-xs font-semibold text-[#163063]">
+                          {step.officialInfo.reference}
+                        </span>
                       </div>
-
-                      {/* Box 2: الخبرة الإرشادية من رواسي العمر (#47A3B8 badge) */}
-                      <div className="bg-[#47A3B8]/10 p-3.5 rounded-lg border-r-4 border-[#47A3B8]">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#47A3B8] text-white">
-                            {step.advisoryTip.badge}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#163063]/85 leading-relaxed">
-                          {step.advisoryTip.text}
-                        </p>
-                      </div>
+                      <p className="text-sm leading-[1.65] text-[#475569]">
+                        {step.officialInfo.text}
+                      </p>
                     </div>
 
-                    {/* Extra Regulatory Note if provided */}
-                    {step.extraNote && (
-                      <div className="mt-3.5 bg-[#F2F8FC] p-3.5 rounded-lg border border-[#E2ECF5] text-xs text-[#163063]/90 leading-relaxed">
-                        <strong className="text-[#2360A5] ml-1">
-                          {step.extraNote.label}:
-                        </strong>
-                        <span>{step.extraNote.text}</span>
+                    {/* Box 2: الخبرة الإرشادية من رواسي العمر (Soft Teal #47A3B8 translucent tint) */}
+                    <div className="rounded-xl border border-[#47A3B8]/30 bg-[#47A3B8]/10 p-4">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center rounded-md border border-[#47A3B8]/30 bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-[#163063]">
+                          {step.advisoryTip.badge}
+                        </span>
                       </div>
-                    )}
+                      <p className="text-sm leading-[1.65] text-[#163063]/85">
+                        {step.advisoryTip.text}
+                      </p>
+                    </div>
                   </div>
+
+                  {step.extraNote && (
+                    <div className="mt-4 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/40 p-4 text-sm leading-[1.65] text-[#475569]">
+                      <strong className="ml-1 font-semibold text-[#163063]">
+                        {step.extraNote.label}:
+                      </strong>
+                      <span>{step.extraNote.text}</span>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* SECTION 3: Downloadable Ready-to-Use Templates Bar */}
-        <section aria-labelledby="templates-heading" className="pt-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-            <div>
+        <Separator className="bg-[#E2ECF5]" />
+
+        {/* SECTION 3: Downloadable Ready-to-Use Templates (min-h-12 rows, LTR extensions & counters) */}
+        <section aria-labelledby="templates-heading">
+          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div className="text-right">
               <h3
                 id="templates-heading"
-                className="text-xl font-bold text-[#163063] flex items-center gap-2"
+                className="flex items-center gap-2 text-lg font-semibold text-[#1E293B] md:text-xl"
               >
-                <FileText className="w-5 h-5 text-[#2360A5]" />
-                النماذج والمستندات الجاهزة للتحميل
+                <FileText className="size-5 text-[#2360A5]" />
+                <span>النماذج والمستندات الجاهزة للتحميل</span>
               </h3>
-              <p className="text-xs md:text-sm text-[#526071] mt-1">
+              <p className="mt-1 text-[15px] font-normal leading-[1.65] text-[#475569]">
                 نماذج مطابقة لمعايير الحوكمة والاشتراطات الرسمية للمركز الوطني
                 لتنمية القطاع غير الربحي
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#2360A5] bg-[#F2F8FC] px-3 py-1.5 rounded-full border border-[#E2ECF5] self-start sm:self-auto">
-              صيغ معتمدة قابلة للتعديل والتخصيص
-            </span>
+            <Badge
+              variant="secondary"
+              className="w-fit border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
+              صيغ معتمدة قابلة للتعديل
+            </Badge>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-3">
             {procedure.templates.map((tmpl) => {
               const isExcel = tmpl.fileType === "XLSX";
               const isDownloaded = downloadedId === tmpl.id;
               const count = downloadCounts[tmpl.id];
+              const fileExtension = `.${tmpl.fileType}`;
 
               return (
                 <div
                   key={tmpl.id}
-                  className="p-4 rounded-xl border border-[#E2ECF5] bg-white hover:border-[#2360A5]/40 hover:shadow-md transition-all flex flex-col justify-between"
+                  className="flex min-h-12 flex-col justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-5 transition-all hover:border-[#3488C4] md:flex-row md:items-center"
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            isExcel
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-blue-100 text-[#2360A5]"
-                          }`}
+                  <div className="flex items-start gap-4 text-right">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]">
+                      {isExcel ? (
+                        <FileSpreadsheet className="size-5 text-[#47A3B8]" />
+                      ) : (
+                        <FileText className="size-5 text-[#2360A5]" />
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-base font-semibold text-[#1E293B]">
+                          {tmpl.title}
+                        </h4>
+                        <Badge
+                          variant="secondary"
+                          className="border border-[#3488C4]/20 bg-[#F2F8FC] px-2 py-0.5 font-mono text-xs font-semibold text-[#2360A5]"
                         >
-                          {tmpl.format}
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-[#F2F8FC] text-[#2360A5] border border-[#E2ECF5] flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          سحابي معتمد
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap"
+                          >
+                            {fileExtension}
+                          </span>
+                        </Badge>
                         {count !== undefined && count > 0 && (
-                          <span className="text-[10px] text-[#526071] font-medium">
-                            {count} تحميل
+                          <span className="text-xs font-medium text-[#475569]">
+                            <span
+                              dir="ltr"
+                              className="inline-block whitespace-nowrap font-mono font-semibold text-[#163063] tabular-nums"
+                            >
+                              {count}
+                            </span>{" "}
+                            تحميل
                           </span>
                         )}
-                        {isExcel ? (
-                          <FileSpreadsheet className="w-5 h-5 text-[#47A3B8]" />
-                        ) : (
-                          <FileText className="w-5 h-5 text-[#3488C4]" />
-                        )}
                       </div>
+                      <p className="text-sm leading-[1.65] text-[#475569]">
+                        {tmpl.description}
+                      </p>
                     </div>
-                    <h4 className="text-sm font-bold text-[#163063] mb-1.5">
-                      {tmpl.title}
-                    </h4>
-                    <p className="text-xs text-[#526071] mb-4 leading-relaxed">
-                      {tmpl.description}
-                    </p>
                   </div>
 
-                  <button
-                    onClick={() =>
-                      handleDownload(
-                        tmpl.id,
-                        tmpl.downloadFileName,
-                        tmpl.title,
-                        tmpl.description
-                      )
-                    }
-                    className={`inline-flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg text-xs font-bold transition-all ${
-                      isDownloaded
-                        ? "bg-emerald-600 text-white"
-                        : "text-[#2360A5] bg-[#F2F8FC] hover:bg-[#2360A5] hover:text-white"
-                    }`}
-                  >
-                    {isDownloaded ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-white" />
-                        <span>جاري التحميل ({tmpl.downloadFileName})</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-4 h-4" />
-                        <span>تحميل النموذج ({tmpl.fileType})</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="shrink-0">
+                    <Button
+                      type="button"
+                      size="lg"
+                      onClick={() =>
+                        handleDownload(
+                          tmpl.id,
+                          tmpl.downloadFileName,
+                          tmpl.title,
+                          tmpl.description
+                        )
+                      }
+                      className={cn(
+                        "min-h-12 w-full justify-center gap-2 px-5 font-semibold md:w-auto",
+                        isDownloaded
+                          ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                          : "border border-[#CBD5E1] bg-white text-[#163063] hover:border-[#163063] hover:bg-[#163063] hover:text-white"
+                      )}
+                    >
+                      {isDownloaded ? (
+                        <>
+                          <CheckCircle2 className="size-4" />
+                          <span>تم بدء التحميل</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="size-4" />
+                          <span>تحميل النموذج</span>
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap font-mono text-xs"
+                          >
+                            {fileExtension}
+                          </span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* SECTION 4: Subtle Bottom Soft CTA Card */}
+        {/* SECTION 4: Soft Bottom CTA Card */}
         <section
-          className="rounded-2xl bg-[#F2F8FC] border border-[#E2ECF5] p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
+          className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-6 md:flex-row md:items-center md:p-8"
           data-purpose="bottom-cta-banner"
         >
-          <div className="space-y-2 text-center md:text-right">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E2ECF5] text-[#2360A5] text-xs font-bold mb-1 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#47A3B8]" />
-              <span>إشراف وتنفيذ استشاري مباشر لجمعيتك</span>
-            </div>
-            <h4 className="text-xl md:text-2xl font-semibold text-[#163063]">
+          <div className="space-y-2 text-right">
+            <Badge
+              variant="secondary"
+              className="gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
+              <span className="size-1.5 rounded-full bg-[#47A3B8]" />
+              إشراف وتنفيذ استشاري مباشر لجمعيتك
+            </Badge>
+            <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
               تحتاج فريق رواسي العمر لتنفيذ هذا الإجراء لجمعيتك بالكامل؟
-            </h4>
-            <p className="text-xs md:text-sm text-[#526071] max-w-2xl leading-relaxed">
+            </h3>
+            <p className="max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569]">
               خبراؤنا يتولون التجهيز النظامي، إعداد المحاضر، والتنسيق والرفع
               المعتمد لضمان الامتثال التام مع المركز الوطني وتجنب أي ملاحظات
               رقابية.
             </p>
           </div>
-          <div className="shrink-0 w-full md:w-auto">
-            <Link
-              href="/start-project"
-              className="inline-flex items-center justify-center gap-2 w-full md:w-auto px-8 py-4 rounded-xl text-sm md:text-base font-bold text-white bg-[#163063] hover:bg-[#2360A5] shadow-md hover:shadow-lg transition-all group"
+
+          <div className="w-full shrink-0 md:w-auto">
+            <Button
+              asChild
+              size="xl"
+              className="w-full bg-[#163063] text-white hover:bg-[#2360A5] md:w-auto"
             >
-              <span>اطلب الخدمة الآن</span>
-              <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
-            </Link>
+              <Link href={`/start-project?procedure=${procedure.slug}`}>
+                <span>ابدأ مشروعك</span>
+                <ArrowLeft className="size-4" />
+              </Link>
+            </Button>
           </div>
         </section>
       </div>

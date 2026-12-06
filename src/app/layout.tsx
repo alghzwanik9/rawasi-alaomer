@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, IBM_Plex_Sans } from "next/font/google";
+import {
+  IBM_Plex_Sans_Arabic,
+  IBM_Plex_Sans,
+  JetBrains_Mono,
+} from "next/font/google";
 import { DirectionProvider } from "@/components/ui/direction";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
@@ -17,6 +21,13 @@ const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ibm-plex-sans",
+  display: "swap",
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -41,10 +52,11 @@ export default function RootLayout({
       className={cn(
         "scroll-smooth",
         ibmPlexSansArabic.variable,
-        ibmPlexSans.variable
+        ibmPlexSans.variable,
+        jetBrainsMono.variable
       )}
     >
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased flex flex-col">
+      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
         <DirectionProvider dir="rtl">
           <TooltipProvider delayDuration={200}>
             {children}

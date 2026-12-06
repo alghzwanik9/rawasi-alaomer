@@ -4,28 +4,17 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
   Inbox,
   Search,
-  Filter,
   RefreshCw,
   MessageCircle,
-  Clock,
-  MapPin,
-  Building,
-  User,
-  Phone,
-  Mail,
-  ChevronDown,
-  Check,
-  ShieldAlert,
   UserCheck,
   ExternalLink,
-  Calendar,
-  Wallet,
-  Sparkles,
-  Layers,
   X,
 } from "lucide-react";
 import { InquiryRecord } from "@/app/api/inquiries/route";
 import { DEMO_USERS, getCurrentUser, UserProfile } from "@/data/portalAuth";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function LeadsCrmPage() {
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
@@ -41,17 +30,6 @@ export default function LeadsCrmPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [rbacBypass, setRbacBypass] = useState(false);
   const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    setCurrentUser(getCurrentUser());
-    fetchInquiries();
-    const onRoleChange = () => {
-      setCurrentUser(getCurrentUser());
-      fetchInquiries();
-    };
-    window.addEventListener("rao-role-changed", onRoleChange);
-    return () => window.removeEventListener("rao-role-changed", onRoleChange);
-  }, []);
 
   const fetchInquiries = async () => {
     setIsLoading(true);
@@ -77,6 +55,16 @@ export default function LeadsCrmPage() {
     }
   };
 
+  useEffect(() => {
+    const onRoleChange = () => {
+      setCurrentUser(getCurrentUser());
+      void fetchInquiries();
+    };
+    queueMicrotask(onRoleChange);
+    window.addEventListener("rao-role-changed", onRoleChange);
+    return () => window.removeEventListener("rao-role-changed", onRoleChange);
+  }, []);
+
   const handleStatusChange = async (inquiryId: string, newStatus: string) => {
     setIsUpdating(true);
     try {
@@ -90,13 +78,15 @@ export default function LeadsCrmPage() {
         setInquiries((prev) =>
           prev.map((item) =>
             item.id === inquiryId || item.refId === inquiryId
-              ? { ...item, status: newStatus as any }
+              ? { ...item, status: newStatus as InquiryRecord["status"] }
               : item
           )
         );
         if (selectedInquiry) {
           setSelectedInquiry((prev) =>
-            prev ? { ...prev, status: newStatus as any } : null
+            prev
+              ? { ...prev, status: newStatus as InquiryRecord["status"] }
+              : null
           );
         }
       }
@@ -138,11 +128,9 @@ export default function LeadsCrmPage() {
   // Enforce RBAC Lead Isolation
   const visibleInquiries = useMemo(() => {
     return inquiries.filter((inq) => {
-      // If Super Admin or bypass enabled -> sees all
       if (currentUser.role === "super_admin" || rbacBypass) {
-        // Continue to search/status filters
+        // full visibility
       } else if (currentUser.role === "sector_manager") {
-        // Sector manager sees leads assigned to them or containing their sector ("contracting")
         const isAssigned = inq.assignedTo === currentUser.email;
         const matchesSector =
           currentUser.sector && inq.services.includes(currentUser.sector);
@@ -151,12 +139,10 @@ export default function LeadsCrmPage() {
         }
       }
 
-      // Filter by status
       if (statusFilter !== "all" && inq.status !== statusFilter) {
         return false;
       }
 
-      // Filter by search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const inRef = inq.refId.toLowerCase().includes(q);
@@ -173,106 +159,97 @@ export default function LeadsCrmPage() {
     });
   }, [inquiries, currentUser, rbacBypass, statusFilter, searchQuery]);
 
-  const getStatusInfo = (status: string) => {
+  const getStatusClass = (status: string) => {
     switch (status) {
       case "new":
-        return {
-          label: "جديد",
-          className: "bg-amber-50 text-amber-700 border-amber-200",
-        };
+        return "bg-amber-500/10 text-amber-700 border-amber-500/20";
       case "reviewing":
-        return {
-          label: "قيد الدراسة",
-          className: "bg-blue-50 text-[#2360A5] border-blue-200",
-        };
+        return "bg-[#2360A5]/10 text-[#2360A5] border-[#2360A5]/20";
       case "contacted":
-        return {
-          label: "تم التواصل",
-          className: "bg-purple-50 text-purple-700 border-purple-200",
-        };
+        return "bg-[#47A3B8]/15 text-[#163063] border-[#47A3B8]/30";
       case "proposal_sent":
-        return {
-          label: "تم إرسال العرض",
-          className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        };
+        return "bg-emerald-500/10 text-emerald-700 border-emerald-500/20";
       case "closed_won":
-        return {
-          label: "مغلق بنجاح",
-          className: "bg-emerald-100 text-emerald-800 border-emerald-300",
-        };
+        return "bg-emerald-500/15 text-emerald-800 border-emerald-600/25";
       default:
-        return {
-          label: status,
-          className: "bg-slate-100 text-slate-700 border-slate-200",
-        };
+        return "bg-slate-500/10 text-[#475569] border-slate-500/20";
     }
   };
 
   return (
-    <div className="space-y-6 max-w-[1400px] mx-auto">
+    <div className="space-y-6">
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-6 md:flex-row md:items-center">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold text-[#163063] flex items-center gap-2">
-              <Inbox className="w-6 h-6 text-[#2360A5]" />
-              <span>إدارة وتأهيل طلبات المشاريع (CRM Pipeline)</span>
+          <div className="mb-1 flex flex-wrap items-center gap-2.5">
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#163063]">
+              <Inbox className="size-6 text-[#2360A5]" />
+              <span>إدارة وتأهيل طلبات المشاريع (CRM)</span>
             </h1>
-            <span className="text-xs font-semibold bg-[#163063] text-white px-2.5 py-0.5 rounded-full">
-              {visibleInquiries.length} طلب
-            </span>
+            <Badge
+              variant="secondary"
+              className="border border-[#2360A5]/20 bg-[#2360A5]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2360A5]"
+            >
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono tabular-nums"
+              >
+                {visibleInquiries.length}
+              </span>{" "}
+              طلب
+            </Badge>
           </div>
-          <p className="text-xs text-[#526071]">
-            ربط مباشر مع معالج /start-project، توليد الأرقام المرجعية، والمتابعة عبر الواتساب.
+          <p className="text-sm text-[#475569]">
+            ربط مباشر مع معالج بدء المشروع، الأرقام المرجعية المعتمدة، والمتابعة
+            التنفيذية.
           </p>
         </div>
 
-        {/* Actions & Refresh */}
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={fetchInquiries}
-            disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#E2ECF5] text-xs font-bold text-[#163063] hover:bg-[#F2F8FC] transition-colors"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`}
-            />
-            <span>تحديث البيانات</span>
-          </button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="default"
+          onClick={fetchInquiries}
+          disabled={isLoading}
+          className="w-fit border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+        >
+          <RefreshCw className={cn("size-4", isLoading && "animate-spin")} />
+          <span>تحديث البيانات</span>
+        </Button>
       </div>
 
-      {/* RBAC ROLE NOTIFICATION BANNER */}
+      {/* RBAC Role Isolation Banner */}
       <div
-        className={`p-4 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs ${
+        className={cn(
+          "flex flex-col items-start justify-between gap-3 rounded-2xl border p-4 text-xs leading-relaxed sm:flex-row sm:items-center",
           currentUser.role === "super_admin"
-            ? "bg-[#163063]/5 border-[#163063]/20 text-[#163063]"
+            ? "border-[#2360A5]/20 bg-[#2360A5]/5 text-[#163063]"
             : currentUser.role === "sector_manager"
-            ? "bg-[#2360A5]/5 border-[#2360A5]/20 text-[#2360A5]"
-            : "bg-slate-100 border-slate-200 text-slate-700"
-        }`}
+            ? "border-[#47A3B8]/30 bg-[#47A3B8]/10 text-[#163063]"
+            : "border-[#E2ECF5] bg-white text-[#475569]"
+        )}
       >
-        <div className="flex items-center gap-2.5">
-          <UserCheck className="w-5 h-5 shrink-0" />
+        <div className="flex items-start gap-2.5">
+          <UserCheck className="mt-0.5 size-4 shrink-0 text-[#2360A5]" />
           <div>
-            <span className="font-bold">
-              نظام عزل وتوزيع الصلاحيات (RBAC Lead Isolation):
+            <span className="font-semibold text-[#163063]">
+              نظام عزل وتوزيع الصلاحيات (RBAC):
             </span>{" "}
             {currentUser.role === "super_admin" ? (
               <span>
-                أنت مسجل بصلاحية <strong>المدير العام (super_admin)</strong> — تشاهد
-                كافة الطلبات وتملك حق إسنادها لمديري القطاعات وتعديل كافة الحالات.
+                أنت مسجل بصلاحية <strong>المدير العام</strong> — تشاهد كافة
+                الطلبات وتملك حق الإسناد وتعديل الحالات.
               </span>
             ) : currentUser.role === "sector_manager" ? (
               <span>
-                أنت مسجل بصلاحية <strong>مدير قطاع المقاولات (sector_manager)</strong>{" "}
-                — تقتصر شاشتك على الطلبات المسندة إليك أو المشمولة بقطاع المقاولات.
+                أنت مسجل بصلاحية <strong>مدير قطاع</strong> — تقتصر شاشتك على
+                الطلبات المسندة إليك أو المشمولة بقطاعك.
               </span>
             ) : (
               <span>
                 أنت مسجل بصلاحية <strong>{currentUser.roleTitle}</strong> —{" "}
                 {accessDeniedMsg ||
-                  "وصول محجوب عن واجهة طلبات المشاريع (/api/inquiries) بموجب سياسة عزل الأدوار."}
+                  "وصول محجوب عن واجهة طلبات المشاريع بموجب سياسة عزل الأدوار."}
               </span>
             )}
           </div>
@@ -280,31 +257,31 @@ export default function LeadsCrmPage() {
 
         {currentUser.role === "sector_manager" && (
           <button
+            type="button"
             onClick={() => setRbacBypass(!rbacBypass)}
-            className="text-[11px] underline font-bold text-[#2360A5] hover:text-[#163063] shrink-0"
+            className="shrink-0 text-xs font-semibold text-[#2360A5] underline hover:text-[#163063]"
           >
-            {rbacBypass ? "تفعيل العزل (عرض قطاعي فقط)" : "تعطيل العزل للتجربة (عرض الكل)"}
+            {rbacBypass
+              ? "تفعيل العزل (عرض قطاعي فقط)"
+              : "تعطيل العزل للتجربة (عرض الكل)"}
           </button>
         )}
       </div>
 
-      {/* SEARCH AND FILTER BAR */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF5] p-4 flex flex-col md:flex-row items-center justify-between gap-3 shadow-xs">
+      {/* Search & Status Filters */}
+      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-4 md:flex-row">
         <div className="relative w-full md:w-96">
-          <span className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#526071]">
-            <Search className="w-4 h-4" />
-          </span>
+          <Search className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#475569]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث بالرقم المرجعي (RAO-...)، اسم الجهة، أو المسؤول..."
-            className="w-full pr-9 pl-3.5 py-2 rounded-xl border border-[#E2ECF5] text-xs text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
+            className="h-10 w-full rounded-xl border border-[#CBD5E1] bg-white pr-10 pl-3.5 text-xs text-[#163063] placeholder:text-[#475569]/60 focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40"
           />
         </div>
 
-        {/* Status Filter Buttons */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
+        <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 md:w-auto md:pb-0">
           {[
             { id: "all", label: "كافة الحالات" },
             { id: "new", label: "جديد" },
@@ -314,13 +291,15 @@ export default function LeadsCrmPage() {
             { id: "closed_won", label: "مغلق بنجاح" },
           ].map((st) => (
             <button
+              type="button"
               key={st.id}
               onClick={() => setStatusFilter(st.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
+              className={cn(
+                "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                 statusFilter === st.id
-                  ? "bg-[#2360A5] text-white shadow-xs"
-                  : "bg-[#F2F8FC] text-[#526071] hover:text-[#163063] hover:bg-[#E2ECF5]"
-              }`}
+                  ? "bg-[#163063] text-white"
+                  : "border border-[#E2ECF5] bg-[#F8FAFC] text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
+              )}
             >
               {st.label}
             </button>
@@ -328,95 +307,99 @@ export default function LeadsCrmPage() {
         </div>
       </div>
 
-      {/* LEADS TABLE */}
-      <div className="bg-white rounded-2xl border border-[#E2ECF5] shadow-sm overflow-hidden">
+      {/* Leads Table (h-12 rows, border-[#E2ECF5], hover:bg-[#F8FAFC]) */}
+      <div className="overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white">
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-[#526071]">
+          <div className="p-12 text-center text-sm text-[#475569]">
             جاري تحميل طلبات المشاريع...
           </div>
         ) : visibleInquiries.length === 0 ? (
-          <div className="p-12 text-center text-xs text-[#526071]">
+          <div className="p-12 text-center text-sm text-[#475569]">
             لا توجد طلبات مطابقة لمعايير البحث الحالية.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
-              <thead className="bg-[#F2F8FC] border-b border-[#E2ECF5] text-[#163063] font-bold">
-                <tr>
-                  <th className="py-3.5 px-4">الرقم المرجعي</th>
-                  <th className="py-3.5 px-4">اسم الكيان / الشريك</th>
-                  <th className="py-3.5 px-4">المسارات والقطاعات</th>
-                  <th className="py-3.5 px-4">المدينة والميزانية</th>
-                  <th className="py-3.5 px-4">مسؤول التواصل</th>
-                  <th className="py-3.5 px-4">حالة الطلب</th>
-                  <th className="py-3.5 px-4">الإسناد</th>
-                  <th className="py-3.5 px-4 text-center">إجراءات</th>
+            <table className="w-full text-right text-sm">
+              <thead className="border-b border-[#E2ECF5] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <tr className="h-12">
+                  <th className="px-4 py-3.5">الرقم المرجعي</th>
+                  <th className="px-4 py-3.5">الكيان / الشريك</th>
+                  <th className="px-4 py-3.5">المسارات</th>
+                  <th className="px-4 py-3.5">المدينة والميزانية</th>
+                  <th className="px-4 py-3.5">مسؤول التواصل</th>
+                  <th className="px-4 py-3.5">الحالة</th>
+                  <th className="px-4 py-3.5">الإسناد</th>
+                  <th className="px-4 py-3.5 text-center">إجراءات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2ECF5]">
+              <tbody>
                 {visibleInquiries.map((inq) => {
-                  const statusInfo = getStatusInfo(inq.status);
                   const isAssignedToHarbi =
                     inq.assignedTo === "f.harbi@rawasialomar.sa";
 
                   return (
                     <tr
                       key={inq.id}
-                      className="hover:bg-[#F2F8FC]/50 transition-colors"
+                      className="h-12 border-b border-[#E2ECF5] transition-colors last:border-b-0 hover:bg-[#F8FAFC]"
                     >
-                      {/* Ref ID */}
-                      <td className="py-3.5 px-4 font-bold text-[#163063] tracking-wide">
+                      <td className="px-4 py-3.5">
                         <button
+                          type="button"
                           onClick={() => setSelectedInquiry(inq)}
-                          className="hover:underline text-[#2360A5]"
                           title="عرض التفاصيل الكاملة"
+                          className="font-mono text-xs font-semibold text-[#2360A5] hover:text-[#163063] hover:underline"
                         >
-                          {inq.refId}
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap"
+                          >
+                            {inq.refId}
+                          </span>
                         </button>
                       </td>
 
-                      {/* Entity */}
-                      <td className="py-3.5 px-4">
-                        <p className="font-bold text-[#163063]">
+                      <td className="px-4 py-3.5">
+                        <p className="text-xs font-semibold text-[#1E293B]">
                           {inq.entityName || inq.entityTypeName}
                         </p>
-                        <span className="text-[11px] text-[#526071]">
+                        <span className="text-[11px] text-[#475569]">
                           {inq.entityTypeName}
                         </span>
                       </td>
 
-                      {/* Services */}
-                      <td className="py-3.5 px-4 max-w-[200px]">
-                        <p className="line-clamp-1 font-semibold text-[#163063]">
+                      <td className="max-w-[200px] px-4 py-3.5">
+                        <p className="line-clamp-1 text-xs font-medium text-[#1E293B]">
                           {inq.serviceNames.join("، ")}
                         </p>
                         {inq.notes && (
-                          <p className="text-[10px] text-[#526071] line-clamp-1 mt-0.5">
+                          <p className="mt-0.5 line-clamp-1 text-[11px] text-[#475569]">
                             {inq.notes}
                           </p>
                         )}
                       </td>
 
-                      {/* City & Budget */}
-                      <td className="py-3.5 px-4">
-                        <p className="font-bold text-[#163063]">{inq.city}</p>
-                        <span className="text-[10px] text-[#526071]">
+                      <td className="px-4 py-3.5">
+                        <p className="text-xs font-semibold text-[#1E293B]">
+                          {inq.city}
+                        </p>
+                        <span className="text-[11px] text-[#475569]">
                           {inq.budgetRange}
                         </span>
                       </td>
 
-                      {/* Contact */}
-                      <td className="py-3.5 px-4">
-                        <p className="font-bold text-[#163063]">
+                      <td className="px-4 py-3.5">
+                        <p className="text-xs font-semibold text-[#1E293B]">
                           {inq.contactName}
                         </p>
-                        <span className="text-[11px] text-[#526071]" dir="ltr">
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono text-[11px] text-[#475569]"
+                        >
                           {inq.contactPhone}
                         </span>
                       </td>
 
-                      {/* Status Dropdown */}
-                      <td className="py-3.5 px-4">
+                      <td className="px-4 py-3.5">
                         <select
                           value={inq.status}
                           disabled={
@@ -427,7 +410,10 @@ export default function LeadsCrmPage() {
                           onChange={(e) =>
                             handleStatusChange(inq.id, e.target.value)
                           }
-                          className={`text-[11px] font-bold px-2 py-1 rounded-lg border cursor-pointer focus:ring-0 ${statusInfo.className}`}
+                          className={cn(
+                            "h-8 cursor-pointer rounded-lg border px-2.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40 disabled:cursor-not-allowed disabled:opacity-60",
+                            getStatusClass(inq.status)
+                          )}
                         >
                           <option value="new">جديد</option>
                           <option value="reviewing">قيد الدراسة</option>
@@ -437,15 +423,14 @@ export default function LeadsCrmPage() {
                         </select>
                       </td>
 
-                      {/* Assignment */}
-                      <td className="py-3.5 px-4">
+                      <td className="px-4 py-3.5">
                         {currentUser.role === "super_admin" ? (
                           <select
                             value={inq.assignedTo || ""}
                             onChange={(e) =>
                               handleAssignToManager(inq.id, e.target.value)
                             }
-                            className="text-[11px] bg-[#F2F8FC] border border-[#E2ECF5] rounded px-1.5 py-0.5 text-[#163063]"
+                            className="h-8 rounded-lg border border-[#E2ECF5] bg-[#F8FAFC] px-2 text-xs text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none"
                           >
                             <option value="">غير مسند</option>
                             <option value="f.harbi@rawasialomar.sa">
@@ -456,34 +441,35 @@ export default function LeadsCrmPage() {
                             </option>
                           </select>
                         ) : (
-                          <span className="text-[11px] text-[#526071]">
-                            {isAssignedToHarbi ? "أ. فيصل الحربي" : "الإدارة العامة"}
+                          <span className="text-xs text-[#475569]">
+                            {isAssignedToHarbi
+                              ? "أ. فيصل الحربي"
+                              : "الإدارة العامة"}
                           </span>
                         )}
                       </td>
 
-                      {/* Actions */}
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="px-4 py-3.5 text-center">
                         <div className="flex items-center justify-center gap-1.5">
-                          {/* 1-Click WhatsApp Follow-up */}
                           <a
                             href={inq.whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors shadow-xs"
-                            title="متابعة عبر واتساب مباشرة بالرقم المرجعي"
+                            title="متابعة عبر واتساب بالرقم المرجعي"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white"
                           >
-                            <MessageCircle className="w-3.5 h-3.5" />
+                            <MessageCircle className="size-3.5" />
                             <span>متابعة</span>
                           </a>
 
-                          {/* Inspect Drawer Button */}
                           <button
+                            type="button"
                             onClick={() => setSelectedInquiry(inq)}
-                            className="p-1 rounded-lg hover:bg-[#F2F8FC] text-[#526071] hover:text-[#163063]"
                             title="التفاصيل الكاملة"
+                            aria-label="التفاصيل الكاملة"
+                            className="rounded-lg p-1.5 text-[#475569] transition-colors hover:bg-[#F2F8FC] hover:text-[#163063]"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <ExternalLink className="size-4" />
                           </button>
                         </div>
                       </td>
@@ -496,111 +482,138 @@ export default function LeadsCrmPage() {
         )}
       </div>
 
-      {/* DETAIL MODAL / DRAWER */}
+      {/* Inquiry Detail Modal */}
       {selectedInquiry && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#E2ECF5] max-w-xl w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-[#E2ECF5] pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1D2B]/40 p-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-xl space-y-5 rounded-2xl border border-[#E2ECF5] bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between border-b border-[#E2ECF5] pb-4">
               <div>
-                <span className="text-xs font-semibold text-[#2360A5] tracking-wide">
+                <span
+                  dir="ltr"
+                  className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#2360A5]"
+                >
                   {selectedInquiry.refId}
                 </span>
-                <h3 className="text-lg font-semibold text-[#163063]">
+                <h2 className="mt-0.5 text-lg font-semibold text-[#163063]">
                   {selectedInquiry.entityName || selectedInquiry.entityTypeName}
-                </h3>
+                </h2>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedInquiry(null)}
-                className="p-1.5 rounded-lg text-[#526071] hover:bg-[#F2F8FC]"
+                aria-label="إغلاق"
+                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
               >
-                <X className="w-5 h-5" />
+                <X className="size-5" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-[#F2F8FC] p-3 rounded-xl border border-[#E2ECF5]">
-                <span className="text-[#526071] block mb-1">نوع الكيان:</span>
-                <span className="font-bold text-[#163063]">
+              <div className="rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5">
+                <span className="mb-1 block text-[#475569]">نوع الكيان</span>
+                <span className="font-semibold text-[#163063]">
                   {selectedInquiry.entityTypeName}
                 </span>
               </div>
-              <div className="bg-[#F2F8FC] p-3 rounded-xl border border-[#E2ECF5]">
-                <span className="text-[#526071] block mb-1">المدينة والمنطقة:</span>
-                <span className="font-bold text-[#163063]">
+              <div className="rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5">
+                <span className="mb-1 block text-[#475569]">المدينة</span>
+                <span className="font-semibold text-[#163063]">
                   {selectedInquiry.city}
                 </span>
               </div>
-              <div className="bg-[#F2F8FC] p-3 rounded-xl border border-[#E2ECF5]">
-                <span className="text-[#526071] block mb-1">الميزانية المرصودة:</span>
-                <span className="font-bold text-[#163063]">
+              <div className="rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5">
+                <span className="mb-1 block text-[#475569]">الميزانية</span>
+                <span className="font-semibold text-[#163063]">
                   {selectedInquiry.budgetRange}
                 </span>
               </div>
-              <div className="bg-[#F2F8FC] p-3 rounded-xl border border-[#E2ECF5]">
-                <span className="text-[#526071] block mb-1">الإطار الزمني:</span>
-                <span className="font-bold text-[#163063]">
+              <div className="rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5">
+                <span className="mb-1 block text-[#475569]">الإطار الزمني</span>
+                <span className="font-semibold text-[#163063]">
                   {selectedInquiry.timeline}
                 </span>
               </div>
             </div>
 
-            <div className="text-xs space-y-2">
-              <div className="p-3 rounded-xl bg-white border border-[#E2ECF5]">
-                <span className="text-[#526071] block mb-1">المسارات المطلوبة:</span>
-                <span className="font-bold text-[#163063]">
+            <div className="space-y-3 text-xs">
+              <div className="rounded-xl border border-[#E2ECF5] bg-white p-3.5">
+                <span className="mb-1 block text-[#475569]">
+                  المسارات المطلوبة
+                </span>
+                <span className="font-semibold text-[#163063]">
                   {selectedInquiry.serviceNames.join("، ")}
                 </span>
               </div>
 
               {selectedInquiry.notes && (
-                <div className="p-3 rounded-xl bg-[#F2F8FC] border border-[#E2ECF5]">
-                  <span className="text-[#526071] block mb-1">
-                    الملاحظات وتوصيف الاحتياج:
+                <div className="rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5">
+                  <span className="mb-1 block text-[#475569]">
+                    الملاحظات وتوصيف الاحتياج
                   </span>
-                  <p className="text-[#163063] leading-relaxed">
+                  <p className="leading-relaxed text-[#1E293B]">
                     {selectedInquiry.notes}
                   </p>
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-white border border-[#E2ECF5] flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2ECF5] bg-white p-3.5">
                 <div>
-                  <span className="text-[#526071] block">مسؤول التواصل:</span>
-                  <span className="font-bold text-[#163063]">
+                  <span className="block text-[#475569]">مسؤول التواصل</span>
+                  <span className="font-semibold text-[#163063]">
                     {selectedInquiry.contactName}{" "}
                     {selectedInquiry.contactRole
                       ? `(${selectedInquiry.contactRole})`
                       : ""}
                   </span>
                 </div>
-                <div className="text-left font-medium" dir="ltr">
-                  <p className="font-bold text-[#2360A5]">
-                    {selectedInquiry.contactPhone}
+                <div className="text-left">
+                  <p>
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono font-semibold text-[#2360A5]"
+                    >
+                      {selectedInquiry.contactPhone}
+                    </span>
                   </p>
-                  <p className="text-[11px] text-[#526071]">
-                    {selectedInquiry.contactEmail}
-                  </p>
+                  {selectedInquiry.contactEmail && (
+                    <p className="mt-0.5">
+                      <span
+                        dir="ltr"
+                        className="inline-block whitespace-nowrap font-mono text-[11px] text-[#475569]"
+                      >
+                        {selectedInquiry.contactEmail}
+                      </span>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-[#E2ECF5]">
-              <a
-                href={selectedInquiry.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-sm"
+            <div className="flex items-center justify-between border-t border-[#E2ECF5] pt-4">
+              <Button
+                asChild
+                size="default"
+                className="bg-emerald-600 text-white hover:bg-emerald-700"
               >
-                <MessageCircle className="w-4 h-4" />
-                <span>المتابعة عبر واتساب فوراً</span>
-              </a>
+                <a
+                  href={selectedInquiry.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle className="size-4" />
+                  <span>المتابعة عبر واتساب</span>
+                </a>
+              </Button>
 
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
                 onClick={() => setSelectedInquiry(null)}
-                className="px-4 py-2.5 rounded-xl border border-[#E2ECF5] text-xs font-bold text-[#526071] hover:bg-[#F2F8FC]"
+                className="border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F2F8FC]"
               >
                 إغلاق
-              </button>
+              </Button>
             </div>
           </div>
         </div>

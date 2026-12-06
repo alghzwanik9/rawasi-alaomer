@@ -9,7 +9,7 @@ import { HomeCta } from "@/components/public/HomeCta";
 
 export default function HomePage() {
   return (
-    <main className="flex w-full flex-col bg-background">
+    <main dir="rtl" className="flex w-full flex-col bg-white">
       <HomeHero />
       <HomeMetrics />
       <StrategicPartnershipBanner variant="home" />

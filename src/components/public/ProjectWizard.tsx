@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, ReadonlyURLSearchParams } from "next/navigation";
 import {
   ShieldCheck,
   Check,
@@ -26,12 +26,16 @@ import {
   Sparkles,
   ExternalLink,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
-// Track / Sector Definitions
 interface ServiceOption {
   id: string;
   badge: string;
   title: string;
+  enTitle: string;
   description: string;
   tags: string[];
 }
@@ -40,7 +44,8 @@ const SERVICES_LIST: ServiceOption[] = [
   {
     id: "project-design",
     badge: "إعداد وتصميم",
-    title: "إعداد وتصميم المشاريع (Project Preparation & Design)",
+    title: "إعداد وتصميم المشاريع",
+    enTitle: "Project Preparation & Design",
     description:
       "صياغة المبادرات والمشاريع التنموية والمؤسسية وبناء وثائق المشاريع وفق معايير الجهات المانحة والمشرفة.",
     tags: ["صياغة المبادرات", "وثائق المشاريع", "معايير المانحين", "إطار منطقي"],
@@ -48,7 +53,8 @@ const SERVICES_LIST: ServiceOption[] = [
   {
     id: "studies-budgets",
     badge: "دراسات وميزانيات",
-    title: "إعداد الدراسات والميزانيات (Studies & Budgets Preparation)",
+    title: "إعداد الدراسات والميزانيات",
+    enTitle: "Studies & Budgets Preparation",
     description:
       "إعداد دراسات الاحتياج، دراسات الجدوى الاقتصادية والاجتماعية، وبناء الميزانيات التقديرية والتشغيلية بدقة.",
     tags: ["تقييم الاحتياج", "دراسات الجدوى", "ميزانيات تشغيلية", "ضبط التكاليف"],
@@ -56,7 +62,8 @@ const SERVICES_LIST: ServiceOption[] = [
   {
     id: "documentation-opportunities",
     badge: "حوكمة وتوثيق",
-    title: "إدارة فرص التوثيق (Documentation Opportunities Management)",
+    title: "إدارة فرص التوثيق",
+    enTitle: "Documentation Opportunities Management",
     description:
       "تنظيم وحوكمة توثيق المخرجات والشواهد والفرص التنموية لضمان حفظ الحقوق والأثر.",
     tags: ["توثيق المخرجات", "إدارة الشواهد", "حفظ الحقوق", "رصد الفرص"],
@@ -64,15 +71,17 @@ const SERVICES_LIST: ServiceOption[] = [
   {
     id: "monitoring-evaluation",
     badge: "متابعة وتقييم",
-    title: "المتابعة والتقييم (Monitoring & Evaluation - M&E)",
+    title: "المتابعة والتقييم (M&E)",
+    enTitle: "Monitoring & Evaluation",
     description:
       "متابعة تنفيذ المشاريع ميدانياً ومؤسسياً، وقياس مؤشرات الأداء والأثر المتحقق (KPIs & SROI) لضمان الجودة.",
-    tags: ["متابعة ميدانية", "مؤشرات الأداء KPIs", "قياس الأثر SROI", "ضمان الجودة"],
+    tags: ["متابعة ميدانية", "مؤشرات الأداء", "قياس الأثر", "ضمان الجودة"],
   },
   {
     id: "project-closure",
     badge: "إغلاق واعتماد",
-    title: "إغلاق المشاريع والتوثيق (Project Closure & Final Documentation)",
+    title: "إغلاق المشاريع والتوثيق",
+    enTitle: "Project Closure & Final Documentation",
     description:
       "إعداد التقارير الختامية، تسوية المخرجات، وإغلاق ملفات المشاريع بصيغة احترافية معتمدة لدى المانحين والجهات الإشرافية.",
     tags: ["تقارير ختامية", "تسوية المخرجات", "إغلاق معتمد", "اعتماد المانحين"],
@@ -80,14 +89,14 @@ const SERVICES_LIST: ServiceOption[] = [
   {
     id: "association-services",
     badge: "خدمات الجمعيات",
-    title: "خدمات متخصصة للجمعيات (Specialized Services for Associations)",
+    title: "خدمات متخصصة للجمعيات",
+    enTitle: "Specialized Services for Associations",
     description:
       "حلول التأسيس، الحوكمة، الاستدامة المالية، وبناء القدرات المؤسسية للمنظمات غير الربحية.",
     tags: ["تأسيس وترخيص", "معايير الحوكمة", "استدامة مالية", "بناء القدرات"],
   },
 ];
 
-// Entity Types
 interface EntityOption {
   id: string;
   title: string;
@@ -100,57 +109,133 @@ const ENTITY_OPTIONS: EntityOption[] = [
     id: "charity",
     title: "جمعية أهلية",
     subtitle: "مرخصة من المركز الوطني لتنمية القطاع غير الربحي",
-    icon: <HeartHandshake className="w-6 h-6 text-[#2360A5]" />,
+    icon: <HeartHandshake className="size-5 text-[#2360A5]" />,
   },
   {
     id: "waqf",
     title: "مؤسسة أهلية أو وقف خيري",
     subtitle: "أوقاف عائلية، وصايا، مؤسسات أهلية مانحة ومستدامة",
-    icon: <Landmark className="w-6 h-6 text-[#2360A5]" />,
+    icon: <Landmark className="size-5 text-[#2360A5]" />,
   },
   {
     id: "donor",
     title: "جهة مانحة أو صندوق تنموي",
     subtitle: "صناديق استثمارية، برامج المسؤولية الاجتماعية للشركات",
-    icon: <Layers className="w-6 h-6 text-[#3488C4]" />,
+    icon: <Layers className="size-5 text-[#3488C4]" />,
   },
   {
     id: "private",
     title: "شركة أو قطاع خاص",
     subtitle: "شركات استثمار وتطوير عقاري، مقاولات، وخدمات عامة",
-    icon: <Building className="w-6 h-6 text-[#47A3B8]" />,
+    icon: <Building className="size-5 text-[#47A3B8]" />,
   },
   {
     id: "government",
     title: "جهة حكومية أو شبه حكومية",
     subtitle: "مبادرات رؤية 2030، هيئات وطنية، وبرامج قطاعية تنموية",
-    icon: <Briefcase className="w-6 h-6 text-[#163063]" />,
+    icon: <Briefcase className="size-5 text-[#163063]" />,
   },
 ];
 
+const SERVICE_QUERY_MAP: Record<string, string> = {
+  "project-design": "project-design",
+  "studies-budgets": "studies-budgets",
+  "documentation-opportunities": "documentation-opportunities",
+  "monitoring-evaluation": "monitoring-evaluation",
+  "project-closure": "project-closure",
+  "association-services": "association-services",
+  governance: "association-services",
+  "non-profit": "association-services",
+  contracting: "project-design",
+  supply: "studies-budgets",
+  procurement: "studies-budgets",
+  tech: "documentation-opportunities",
+  "tech-solutions": "documentation-opportunities",
+  operations: "monitoring-evaluation",
+  community: "association-services",
+  "social-initiatives": "project-closure",
+};
+
+function resolveInitialWizardState(searchParams: ReadonlyURLSearchParams | null) {
+  let entityType = "charity";
+  let selectedServices = ["project-design", "association-services"];
+  let projectNotes = "";
+
+  if (!searchParams) {
+    return { entityType, selectedServices, projectNotes };
+  }
+
+  const serviceParam =
+    searchParams.get("service") ||
+    searchParams.get("sector") ||
+    searchParams.get("track");
+  const entityParam = searchParams.get("entity");
+  const procParam = searchParams.get("procedure");
+  const blueprintParam = searchParams.get("blueprint");
+
+  if (blueprintParam === "BP-NPO-01") {
+    entityType = "charity";
+    selectedServices = ["association-services", "project-design", "studies-budgets"];
+    projectNotes = "طلب تنفيذ نموذج إطلاق وتشغيل مقر جمعية أهلية متكامل (BP-NPO-01).";
+  } else if (blueprintParam === "BP-WQF-02") {
+    entityType = "waqf";
+    selectedServices = [
+      "studies-budgets",
+      "monitoring-evaluation",
+      "documentation-opportunities",
+    ];
+    projectNotes = "طلب تنفيذ نموذج تأهيل وتشغيل الأصل الوقفي المستدام (BP-WQF-02).";
+  } else if (blueprintParam === "BP-CSR-03") {
+    entityType = "private";
+    selectedServices = ["project-design", "monitoring-evaluation", "project-closure"];
+    projectNotes = "طلب تنفيذ نموذج مبادرة مسؤولية اجتماعية للشركات (BP-CSR-03).";
+  }
+
+  if (serviceParam && SERVICE_QUERY_MAP[serviceParam]) {
+    selectedServices = [SERVICE_QUERY_MAP[serviceParam]];
+  }
+
+  if (entityParam && ENTITY_OPTIONS.some((e) => e.id === entityParam)) {
+    entityType = entityParam;
+  }
+
+  if (procParam) {
+    if (!selectedServices.includes("association-services")) {
+      selectedServices = [...selectedServices, "association-services"];
+    }
+    if (!projectNotes) {
+      projectNotes = `طلب تنفيذ إجرائي رسمي عبر مرجع الجمعيات: رمز الإجراء (${procParam}).`;
+    }
+  }
+
+  return { entityType, selectedServices, projectNotes };
+}
+
+const INPUT_CLASS =
+  "w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-[15px] text-[#163063] placeholder:text-[#475569]/60 transition-all focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]";
+
 export function ProjectWizard() {
   const searchParams = useSearchParams();
+  const initial = resolveInitialWizardState(searchParams);
 
-  // Wizard Step (1 to 4)
   const [currentStep, setCurrentStep] = useState(1);
 
-  // Form State
-  const [entityType, setEntityType] = useState("charity");
+  // Step 1 & 2 State
+  const [entityType, setEntityType] = useState(initial.entityType);
   const [entityName, setEntityName] = useState("");
-  const [selectedServices, setSelectedServices] = useState<string[]>([
-    "project-design",
-    "association-services",
-  ]);
-  const [projectNotes, setProjectNotes] = useState("");
+  const [selectedServices, setSelectedServices] = useState<string[]>(
+    initial.selectedServices
+  );
+  const [projectNotes, setProjectNotes] = useState(initial.projectNotes);
 
-  // Step 3 Fields
+  // Step 3 State
   const [projectName, setProjectName] = useState("");
   const [city, setCity] = useState("الرياض");
   const [budgetRange, setBudgetRange] = useState("500,000 - 1,500,000 ريال");
   const [timeline, setTimeline] = useState("فوري (خلال 30 يوماً)");
   const [needType, setNeedType] = useState("تنفيذ تسليم مفتاح متكامل");
 
-  // Step 4 Fields
+  // Step 4 State
   const [contactName, setContactName] = useState("");
   const [contactRole, setContactRole] = useState("");
   const [contactPhone, setContactPhone] = useState("");
@@ -168,95 +253,6 @@ export function ProjectWizard() {
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [copiedRef, setCopiedRef] = useState(false);
 
-  // Handle URL query pre-selection (e.g., ?service=project-design, ?sector=studies-budgets, ?track=governance, ?procedure=agm-meeting)
-  useEffect(() => {
-    if (!searchParams) return;
-
-    const serviceParam =
-      searchParams.get("service") ||
-      searchParams.get("sector") ||
-      searchParams.get("track");
-    const entityParam = searchParams.get("entity");
-    const procParam = searchParams.get("procedure");
-    const blueprintParam = searchParams.get("blueprint");
-
-    if (blueprintParam) {
-      if (blueprintParam === "BP-NPO-01") {
-        setEntityType("charity");
-        setSelectedServices([
-          "association-services",
-          "project-design",
-          "studies-budgets",
-        ]);
-        setProjectNotes((prev) =>
-          prev || "طلب تنفيذ نموذج إطلاق وتشغيل مقر جمعية أهلية متكامل (BP-NPO-01)."
-        );
-      } else if (blueprintParam === "BP-WQF-02") {
-        setEntityType("waqf");
-        setSelectedServices([
-          "studies-budgets",
-          "monitoring-evaluation",
-          "documentation-opportunities",
-        ]);
-        setProjectNotes((prev) =>
-          prev || "طلب تنفيذ نموذج تأهيل وتشغيل الأصل الوقفي المستدام (BP-WQF-02)."
-        );
-      } else if (blueprintParam === "BP-CSR-03") {
-        setEntityType("private");
-        setSelectedServices([
-          "project-design",
-          "monitoring-evaluation",
-          "project-closure",
-        ]);
-        setProjectNotes((prev) =>
-          prev || "طلب تنفيذ نموذج مبادرة مسؤولية اجتماعية للشركات (BP-CSR-03)."
-        );
-      }
-    }
-
-    if (serviceParam) {
-      const serviceMap: Record<string, string> = {
-        "project-design": "project-design",
-        "studies-budgets": "studies-budgets",
-        "documentation-opportunities": "documentation-opportunities",
-        "monitoring-evaluation": "monitoring-evaluation",
-        "project-closure": "project-closure",
-        "association-services": "association-services",
-        // Backward-compatible aliases
-        governance: "association-services",
-        "non-profit": "association-services",
-        contracting: "project-design",
-        supply: "studies-budgets",
-        procurement: "studies-budgets",
-        tech: "documentation-opportunities",
-        "tech-solutions": "documentation-opportunities",
-        operations: "monitoring-evaluation",
-        community: "association-services",
-        "social-initiatives": "project-closure",
-      };
-      const mapped = serviceMap[serviceParam];
-      if (mapped) {
-        setSelectedServices([mapped]);
-      }
-    }
-
-    if (entityParam && ENTITY_OPTIONS.some((e) => e.id === entityParam)) {
-      setEntityType(entityParam);
-    }
-
-    if (procParam) {
-      setSelectedServices((prev) =>
-        prev.includes("association-services") ? prev : [...prev, "association-services"]
-      );
-      setProjectNotes((prev) =>
-        prev
-          ? prev
-          : `طلب تنفيذ إجرائي رسمي عبر مرجع الجمعيات: رمز الإجراء (${procParam}).`
-      );
-    }
-  }, [searchParams]);
-
-  // Toggle multi-select services
   const toggleService = (serviceId: string) => {
     setSelectedServices((prev) =>
       prev.includes(serviceId)
@@ -265,7 +261,6 @@ export function ProjectWizard() {
     );
   };
 
-  // Step 1 validation & proceed
   const proceedToStep2 = () => {
     if (!entityType) {
       setErrorMsg("الرجاء اختيار نوع الجهة للمتابعة.");
@@ -276,10 +271,9 @@ export function ProjectWizard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Step 2 validation & proceed
   const proceedToStep3 = () => {
     if (selectedServices.length === 0) {
-      setErrorMsg("الرجاء تحديد قطاع أو خدمة واحدة على الأقل.");
+      setErrorMsg("الرجاء تحديد خدمة واحدة على الأقل.");
       return;
     }
     setErrorMsg("");
@@ -287,14 +281,12 @@ export function ProjectWizard() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Step 3 validation & proceed
   const proceedToStep4 = () => {
     setErrorMsg("");
     setCurrentStep(4);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Step 4: Handle Submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
@@ -343,7 +335,10 @@ export function ProjectWizard() {
       setIsSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.";
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.";
       setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
@@ -358,922 +353,1033 @@ export function ProjectWizard() {
     }
   };
 
+  const wizardSteps = [
+    {
+      step: 1,
+      code: "01",
+      title: "نوع الجهة والشريك",
+      subtitle:
+        ENTITY_OPTIONS.find((e) => e.id === entityType)?.title ||
+        "تصنيف الكيان النظامي",
+    },
+    {
+      step: 2,
+      code: "02",
+      title: "الخدمات ومجالات العمل",
+      subtitle:
+        selectedServices.length > 0
+          ? `${selectedServices.length} خدمات محددة`
+          : "تحديد خدمات المشروع المعتمدة",
+    },
+    {
+      step: 3,
+      code: "03",
+      title: "نطاق المشروع والميزانية",
+      subtitle: `${city} • ${timeline}`,
+    },
+    {
+      step: 4,
+      code: "04",
+      title: "بيانات التواصل والاعتماد",
+      subtitle: contactName || "الممثل المعتمد للجهة",
+    },
+  ];
+
+  const completionMap: Record<number, string> = {
+    1: "25%",
+    2: "50%",
+    3: "75%",
+    4: "95%",
+  };
+
   return (
-    <div className="w-full bg-white flex-1 flex flex-col font-arabic">
-      {/* Top Banner with Hotline and Breadcrumb */}
-      <div className="w-full bg-[#F2F8FC] border-b border-[#E2ECF5] py-3.5 px-4 sm:px-8">
-        <div className="max-w-[1720px] mx-auto flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-[#526071]">
-            <Link href="/" className="hover:text-[#163063] transition-colors">
+    <div dir="rtl" className="flex w-full flex-1 flex-col bg-white">
+      {/* Top Breadcrumb & Direct Hotline Ribbon */}
+      <div className="w-full border-b border-[#E2ECF5] bg-[#F2F8FC]/60 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 text-xs sm:text-sm">
+          <div className="flex items-center gap-2 text-[#475569]">
+            <Link href="/" className="transition-colors hover:text-[#163063]">
               الرئيسية
             </Link>
-            <span className="text-[#E2ECF5]">/</span>
-            <span className="text-[#163063] font-bold">
+            <span className="text-[#CBD5E1]">/</span>
+            <span className="font-semibold text-[#163063]">
               معالج تأهيل وبدء المشاريع
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-[#163063]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#47A3B8] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#47A3B8]" />
-            </span>
-            <span className="text-[#526071]">استشارات المشاريع والجهات:</span>
+          <div className="hidden items-center gap-4 text-[#475569] sm:flex">
             <a
               href="tel:+966538881885"
-              dir="ltr"
-              className="font-bold text-[#2360A5] hover:text-[#163063]"
+              className="inline-flex items-center gap-1.5 font-medium text-[#2360A5] transition-colors hover:text-[#163063]"
             >
-              +966 53 888 1885
+              <Phone className="size-3.5" />
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono tabular-nums"
+              >
+                +966 53 888 1885
+              </span>
+            </a>
+            <span className="text-[#CBD5E1]">|</span>
+            <a
+              href="mailto:info@rawasialomar.sa"
+              className="inline-flex items-center gap-1.5 text-[#475569] transition-colors hover:text-[#163063]"
+            >
+              <Mail className="size-3.5 text-[#2360A5]" />
+              <span dir="ltr" className="inline-block whitespace-nowrap">
+                info@rawasialomar.sa
+              </span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* Main Split Layout: Right Sidebar + Left Form Canvas */}
-      <main className="flex-1 flex flex-col lg:flex-row w-full max-w-[1720px] mx-auto">
-        {/* RIGHT SIDEBAR (Executive Deep Royal Navy #163063) */}
-        <aside
-          className="w-full lg:w-[36%] bg-[#163063] text-white architectural-pattern p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden border-l border-[#E2ECF5]/20 shrink-0"
-          data-purpose="sidebar-stepper"
-        >
-          {/* Architectural Background Watermark */}
-          <div className="arch-watermark">
-            <div className="arch-watermark-inner" />
-          </div>
+      {/* Main Split Container */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 pb-24 sm:px-6 md:py-12 md:pb-16 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* RIGHT STEPPER SIDEBAR (Calm Executive Navy #163063) */}
+          <aside className="rounded-2xl bg-[#163063] p-6 text-right text-white md:p-8 lg:sticky lg:top-24 lg:col-span-4">
+            <Badge
+              variant="secondary"
+              className="mb-5 gap-2 border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white"
+            >
+              <span className="size-1.5 rounded-full bg-[#47A3B8]" />
+              معالج دراسة وتأهيل المشروع
+            </Badge>
 
-          <div className="relative z-10">
-            {/* Wizard Title Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#3488C4]/20 border border-[#3488C4]/40 text-[#3488C4] text-xs font-semibold mb-6">
-              <span className="w-2 h-2 rounded-full bg-[#3488C4]" />
-              <span>معالج دراسة وتأهيل المشروع</span>
-            </div>
-
-            {/* Main Title & Positioning */}
-            <h1 className="text-2xl sm:text-3xl font-bold !text-white leading-tight tracking-tight mb-3">
+            <h1 className="text-2xl font-bold leading-snug tracking-tight text-white md:text-3xl">
               لنصنع معاً مشروعاً مستداماً
             </h1>
-            <p className="text-xs sm:text-sm !text-slate-200 leading-relaxed max-w-md mb-10 font-normal">
+            <p className="mt-3 text-[15px] font-normal leading-[1.65] text-white/80">
               منظومة تنفيذية وتطويرية واحدة تتولى فكرتك من دراسة المتطلبات
-              وتأطير الحوكمة حتى استقرار التشغيل الميداني الفعلي.
+              وتأطير الحوكمة حتى استقرار التشغيل الفعلي.
             </p>
 
-            {/* Vertical Stepper Component */}
-            <nav aria-label="مراحل تأهيل المشروع" className="space-y-6">
-              {/* Step 1 */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-all ${
-                      currentStep > 1 || isSubmitted
-                        ? "bg-[#47A3B8]/20 border-2 border-[#47A3B8] text-[#47A3B8]"
-                        : currentStep === 1
-                        ? "bg-[#3488C4] border-2 border-white text-white ring-4 ring-[#3488C4]/30"
-                        : "bg-[#163063] border-2 border-white/30 text-white/60"
-                    }`}
-                  >
-                    {currentStep > 1 || isSubmitted ? (
-                      <Check className="w-5 h-5 text-[#47A3B8]" />
-                    ) : (
-                      "01"
-                    )}
-                  </div>
-                  <div
-                    className={`w-0.5 h-12 my-1 ${
-                      currentStep > 1 ? "bg-[#47A3B8]/40" : "bg-white/20"
-                    }`}
-                  />
-                </div>
-                <div className="pt-1">
-                  <span
-                    className={`text-xs ${
-                      currentStep === 1
-                        ? "font-bold text-[#3488C4]"
-                        : currentStep > 1
-                        ? "text-[#47A3B8] font-medium"
-                        : "!text-slate-300"
-                    }`}
-                  >
-                    {currentStep > 1 ? "الخطوة 01 (مكتملة)" : "الخطوة 01"}
-                  </span>
-                  <h2 className="text-sm font-bold !text-white">
-                    نوع الجهة والشريك
-                  </h2>
-                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
-                    {ENTITY_OPTIONS.find((e) => e.id === entityType)?.title ||
-                      "تصنيف الكيان النظامي"}
-                  </p>
-                </div>
-              </div>
+            <Separator className="my-6 bg-white/15" />
 
-              {/* Step 2 */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-all ${
-                      currentStep > 2 || isSubmitted
-                        ? "bg-[#47A3B8]/20 border-2 border-[#47A3B8] text-[#47A3B8]"
-                        : currentStep === 2
-                        ? "bg-[#3488C4] border-2 border-white text-white ring-4 ring-[#3488C4]/30"
-                        : "bg-[#163063] border-2 border-white/30 text-white/60"
-                    }`}
-                  >
-                    {currentStep > 2 || isSubmitted ? (
-                      <Check className="w-5 h-5 text-[#47A3B8]" />
-                    ) : (
-                      "02"
-                    )}
-                  </div>
-                  <div
-                    className={`w-0.5 h-12 my-1 ${
-                      currentStep > 2 ? "bg-[#47A3B8]/40" : "bg-white/20"
-                    }`}
-                  />
-                </div>
-                <div className="pt-1">
-                  <span
-                    className={`text-xs ${
-                      currentStep === 2
-                        ? "font-bold text-[#3488C4]"
-                        : currentStep > 2
-                        ? "text-[#47A3B8] font-medium"
-                        : "!text-slate-300"
-                    }`}
-                  >
-                    {currentStep > 2
-                      ? "الخطوة 02 (مكتملة)"
-                      : currentStep === 2
-                      ? "قيد التحديد الآن"
-                      : "الخطوة القادمة"}
-                  </span>
-                  <h2 className="text-sm font-bold !text-white">
-                    الخدمات ومجالات العمل
-                  </h2>
-                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
-                    {selectedServices.length > 0
-                      ? `${selectedServices.length} خدمات محددة`
-                      : "تحديد خدمات المشروع المعتمدة"}
-                  </p>
-                </div>
-              </div>
+            {/* Vertical 4-Step Indicator */}
+            <nav aria-label="مراحل تأهيل المشروع" className="space-y-5">
+              {wizardSteps.map((item, idx) => {
+                const isCompleted = currentStep > item.step || isSubmitted;
+                const isCurrent = currentStep === item.step && !isSubmitted;
+                const canJump = !isSubmitted && item.step < currentStep;
 
-              {/* Step 3 */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-all ${
-                      currentStep > 3 || isSubmitted
-                        ? "bg-[#47A3B8]/20 border-2 border-[#47A3B8] text-[#47A3B8]"
-                        : currentStep === 3
-                        ? "bg-[#3488C4] border-2 border-white text-white ring-4 ring-[#3488C4]/30"
-                        : "bg-[#163063] border-2 border-white/30 text-white/60"
-                    }`}
-                  >
-                    {currentStep > 3 || isSubmitted ? (
-                      <Check className="w-5 h-5 text-[#47A3B8]" />
-                    ) : (
-                      "03"
-                    )}
-                  </div>
-                  <div
-                    className={`w-0.5 h-12 my-1 ${
-                      currentStep > 3 ? "bg-[#47A3B8]/40" : "bg-white/20"
-                    }`}
-                  />
-                </div>
-                <div className="pt-1">
-                  <span
-                    className={`text-xs ${
-                      currentStep === 3
-                        ? "font-bold text-[#3488C4]"
-                        : currentStep > 3
-                        ? "text-[#47A3B8] font-medium"
-                        : "!text-slate-300"
-                    }`}
-                  >
-                    {currentStep > 3
-                      ? "الخطوة 03 (مكتملة)"
-                      : currentStep === 3
-                      ? "قيد التحديد الآن"
-                      : "الخطوة القادمة"}
-                  </span>
-                  <h2 className="text-sm font-bold !text-white">
-                    نطاق المشروع والميزانية
-                  </h2>
-                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
-                    {city} • {timeline}
-                  </p>
-                </div>
-              </div>
-
-              {/* Step 4 */}
-              <div className="flex items-start gap-4">
-                <div className="flex flex-col items-center">
-                  <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-all ${
-                      isSubmitted
-                        ? "bg-[#47A3B8]/20 border-2 border-[#47A3B8] text-[#47A3B8]"
-                        : currentStep === 4
-                        ? "bg-[#3488C4] border-2 border-white text-white ring-4 ring-[#3488C4]/30"
-                        : "bg-[#163063] border-2 border-white/30 text-white/60"
-                    }`}
-                  >
-                    {isSubmitted ? (
-                      <Check className="w-5 h-5 text-[#47A3B8]" />
-                    ) : (
-                      "04"
-                    )}
-                  </div>
-                </div>
-                <div className="pt-1">
-                  <span
-                    className={`text-xs ${
-                      currentStep === 4
-                        ? "font-bold text-[#3488C4]"
-                        : isSubmitted
-                        ? "text-[#47A3B8] font-medium"
-                        : "!text-slate-300"
-                    }`}
-                  >
-                    {isSubmitted ? "تم التسليم" : "الخطوة النهائية"}
-                  </span>
-                  <h2 className="text-sm font-bold !text-white">
-                    بيانات التواصل وموعد الجلسة
-                  </h2>
-                  <p className="text-xs !text-slate-200 mt-0.5 font-normal">
-                    {contactName || "الممثل المعتمد"}
-                  </p>
-                </div>
-              </div>
-            </nav>
-          </div>
-
-          {/* Bottom Trust Badge in Sidebar */}
-          <div className="relative z-10 mt-12 pt-6 border-t border-white/10">
-            <div className="rounded-xl p-4 bg-white/5 border border-[#47A3B8]/30 backdrop-blur-sm">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-[#47A3B8]/20 text-[#47A3B8]">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white leading-tight">
-                    جهة واحدة، مسار واضح، والتزام 100%
-                  </p>
-                  <p className="text-[11px] text-[#47A3B8] font-medium mt-0.5">
-                    حوكمة وامتثال لكافة الضوابط الرسمية
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs text-slate-300 font-light mt-2 pt-2 border-t border-white/10 leading-relaxed">
-                فريق استشاري وهندسي معتمد يتولى فحص المتطلبات والتواصل معكم خلال
-                24 ساعة عمل.
-              </p>
-            </div>
-          </div>
-        </aside>
-
-        {/* LEFT FORM CANVAS (Interactive White #FFFFFF Canvas) */}
-        <section
-          className="w-full lg:w-[64%] bg-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between"
-          data-purpose="form-interactive-canvas"
-        >
-          {/* CONFIRMATION SCREEN (Shown on successful submit) */}
-          {isSubmitted ? (
-            <div className="py-6 sm:py-10 max-w-2xl mx-auto text-center">
-              <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-emerald-50 border-4 border-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-6 shadow-sm">
-                <CheckCircle2 className="w-10 h-10" />
-              </div>
-
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F2F8FC] border border-[#E2ECF5] text-[#2360A5] text-xs font-bold mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-[#3488C4]" />
-                <span>تم تأهيل وتسجيل الطلب بنجاح</span>
-              </span>
-
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] mb-3 leading-tight">
-                شكراً لتواصلكم مع رواسي العمر
-              </h2>
-              <p className="text-sm sm:text-base text-[#526071] leading-relaxed mb-8 max-w-xl mx-auto">
-                تم استلام طلب تأهيل مشروعكم رسمياً في منظومتنا الاستشارية، وسيقوم
-                المستشار التنفيذي المخصص بمراجعة المتطلبات والتواصل معكم خلال 24
-                ساعة عمل.
-              </p>
-
-              {/* Reference ID Card with Instant Copy */}
-              <div className="bg-[#F2F8FC] border-2 border-[#2360A5]/30 rounded-2xl p-5 mb-8 text-right max-w-lg mx-auto shadow-sm">
-                <div className="flex items-center justify-between mb-3 border-b border-[#E2ECF5] pb-2.5">
-                  <span className="text-xs font-bold text-[#526071]">
-                    الرقم المرجعي الرسمي للطلب:
-                  </span>
-                  <button
-                    onClick={handleCopyRef}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2360A5] hover:text-[#163063] transition-colors"
-                  >
-                    {copiedRef ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">تم النسخ</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>نسخ الرقم</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl font-bold text-[#163063] tracking-wide">
-                    {submittedRefId}
-                  </span>
-                  <span className="text-xs px-2.5 py-1 rounded-md bg-white border border-[#E2ECF5] text-[#163063] font-semibold">
-                    {city} • {timeline}
-                  </span>
-                </div>
-              </div>
-
-              {/* Direct 1-Click Formatted WhatsApp Handoff Button */}
-              <div className="space-y-4 max-w-lg mx-auto mb-8">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all group"
-                >
-                  <MessageCircle className="w-5 h-5 transition-transform group-hover:scale-110" />
-                  <span>المتابعة الفورية عبر واتساب بالرقم المرجعي</span>
-                  <ExternalLink className="w-4 h-4 opacity-75" />
-                </a>
-
-                <p className="text-xs text-[#526071]">
-                  يحتوي الرابط على رسالة رسمية مهيأة تتضمن رقمكم المرجعي والمسارات
-                  المختارة لبدء المحادثة المباشرة مع فريق رواسي العمر.
-                </p>
-              </div>
-
-              {/* Navigation Back / Next Options */}
-              <div className="pt-6 border-t border-[#E2ECF5] flex flex-wrap items-center justify-center gap-4">
-                <Link
-                  href="/"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E2ECF5] text-xs font-bold text-[#163063] hover:bg-[#F2F8FC] transition-colors"
-                >
-                  <span>العودة للصفحة الرئيسية</span>
-                </Link>
-                <Link
-                  href="/marjea"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2360A5]/10 text-xs font-bold text-[#2360A5] hover:bg-[#2360A5]/20 transition-colors"
-                >
-                  <span>استكشاف مرجع الجمعيات</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div>
-              {/* Error Alert */}
-              {errorMsg && (
-                <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-center gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              {/* STEP 1: نوع الجهة والشريك */}
-              {currentStep === 1 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs sm:text-sm font-bold text-[#2360A5] tracking-wide">
-                      الخطوة 1 من 4: تصنيف الكيان
-                    </span>
-                    <span className="text-xs font-semibold px-2.5 py-1 bg-[#F2F8FC] border border-[#E2ECF5] rounded-md text-[#2360A5]">
-                      25% مكتمل
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] mb-2 tracking-tight leading-tight">
-                    ما هو تصنيف ونوع جهتك أو منظمتكم؟
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#526071] mb-8 font-normal leading-relaxed">
-                    نخصص المسار الإجرائي والاستشاري والتنفيذي بحسب الطبيعة
-                    القانونية والتنظيمية لكيانكم لضمان أعلى معايير الامتثال.
-                  </p>
-
-                  {/* Entity Choices */}
-                  <div className="space-y-3 mb-8">
-                    {ENTITY_OPTIONS.map((opt) => {
-                      const isSelected = entityType === opt.id;
-                      return (
-                        <div
-                          key={opt.id}
-                          onClick={() => setEntityType(opt.id)}
-                          className={`p-5 sm:p-6 rounded-2xl border-2 cursor-pointer transition-all flex items-center justify-between gap-4 ${
-                            isSelected
-                              ? "border-[#2360A5] bg-[#F2F8FC] shadow-sm"
-                              : "border-[#E2ECF5] bg-white hover:border-[#3488C4]/50 hover:bg-[#F2F8FC]/50"
-                          }`}
-                        >
-                          <div className="flex items-center gap-4">
-                            <div className="p-3 rounded-xl bg-white border border-[#E2ECF5] shadow-xs">
-                              {opt.icon}
-                            </div>
-                            <div>
-                              <h3 className="text-sm sm:text-base font-bold text-[#163063]">
-                                {opt.title}
-                              </h3>
-                              <p className="text-xs text-[#526071] mt-0.5">
-                                {opt.subtitle}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div
-                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                              isSelected
-                                ? "border-[#2360A5] bg-[#2360A5] text-white"
-                                : "border-[#E2ECF5] bg-white"
-                            }`}
-                          >
-                            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Optional Entity Name Input */}
-                  <div className="pt-2">
-                    <label
-                      htmlFor="entity-name"
-                      className="block text-xs sm:text-sm font-bold text-[#163063] mb-2"
-                    >
-                      اسم الجمعية أو الوقف أو الشركة{" "}
-                      <span className="text-xs font-normal text-[#526071]">
-                        (اختياري):
-                      </span>
-                    </label>
-                    <input
-                      id="entity-name"
-                      type="text"
-                      value={entityName}
-                      onChange={(e) => setEntityName(e.target.value)}
-                      placeholder="مثال: جمعية رواسي الخيرية، وقف عبد الله العمر، شركة..."
-                      className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5] transition-colors"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 2: القطاعات ومجالات الخدمة */}
-              {currentStep === 2 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs sm:text-sm font-bold text-[#2360A5] tracking-wide">
-                      الخطوة 2 من 4: حدد متطلبات مشروعك
-                    </span>
-                    <span className="text-xs font-semibold px-2.5 py-1 bg-[#F2F8FC] border border-[#E2ECF5] rounded-md text-[#2360A5]">
-                      50% مكتمل
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] mb-2 tracking-tight leading-tight">
-                    ما هي الخدمات المعتمدة التي تحتاجها منظمتكم؟
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#526071] mb-8 font-normal leading-relaxed">
-                    يمكنكم تحديد خدمة واحدة أو أكثر من خدماتنا الست المعتمدة لتنفيذ
-                    مشروع تكاملي متجانس تحت إشراف وإدارة تنفيذية موحدة من رواسي العمر.
-                  </p>
-
-                  {/* Multi-select Cards Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {SERVICES_LIST.map((srv) => {
-                      const isSelected = selectedServices.includes(srv.id);
-                      return (
-                        <div
-                          key={srv.id}
-                          onClick={() => toggleService(srv.id)}
-                          className={`relative flex flex-col p-6 rounded-2xl border-2 cursor-pointer transition-all duration-200 ${
-                            isSelected
-                              ? "border-[#2360A5] bg-[#F2F8FC] shadow-sm"
-                              : "border-[#E2ECF5] bg-white hover:border-[#3488C4]/60 hover:bg-[#F2F8FC]/40"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between mb-3">
-                            <div
-                              className={`w-7 h-7 rounded-md flex items-center justify-center transition-all ${
-                                isSelected
-                                  ? "bg-[#2360A5] text-white shadow-inner"
-                                  : "border border-[#E2ECF5] bg-white text-transparent"
-                              }`}
-                            >
-                              <Check className="w-4 h-4 stroke-[3]" />
-                            </div>
-                            <span
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
-                                isSelected
-                                  ? "text-[#2360A5] bg-white border-[#E2ECF5]"
-                                  : "text-[#526071] bg-slate-50 border-[#E2ECF5]"
-                              }`}
-                            >
-                              {srv.badge}
-                            </span>
-                          </div>
-
-                          <h3 className="text-base font-bold text-[#163063] mb-1.5 leading-snug">
-                            {srv.title}
-                          </h3>
-                          <p className="text-xs text-[#526071] leading-relaxed mb-4 flex-grow font-normal">
-                            {srv.description}
-                          </p>
-
-                          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E2ECF5]/80">
-                            {srv.tags.map((tag, tIdx) => (
-                              <span
-                                key={tIdx}
-                                className="text-[10px] font-medium bg-white text-[#163063] px-2 py-0.5 rounded border border-[#E2ECF5]"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Supplementary Requirement Box */}
-                  <div className="mt-8">
-                    <label
-                      htmlFor="project-notes"
-                      className="block text-xs sm:text-sm font-bold text-[#163063] mb-2"
-                    >
-                      ملاحظات إضافية أو وصف موجز للمشروع{" "}
-                      <span className="text-xs font-normal text-[#526071]">
-                        (اختياري):
-                      </span>
-                    </label>
-                    <textarea
-                      id="project-notes"
-                      value={projectNotes}
-                      onChange={(e) => setProjectNotes(e.target.value)}
-                      placeholder="اكتب هنا أية تفاصيل خاصة، موقع المشروع المستهدف، أو أي اشتراطات تود إبلاغ الفريق الاستشاري بها..."
-                      rows={3}
-                      className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5] transition-colors resize-none"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 3: نطاق المشروع، المدينة، والجدول الزمني */}
-              {currentStep === 3 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs sm:text-sm font-bold text-[#2360A5] tracking-wide">
-                      الخطوة 3 من 4: الإطار الجغرافي والمالي
-                    </span>
-                    <span className="text-xs font-semibold px-2.5 py-1 bg-[#F2F8FC] border border-[#E2ECF5] rounded-md text-[#2360A5]">
-                      75% مكتمل
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] mb-2 tracking-tight leading-tight">
-                    نطاق المشروع، النطاق الجغرافي، والميزانية
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#526071] mb-8 font-normal leading-relaxed">
-                    تساعدنا هذه البيانات على تحديد الموارد الهندسية والكوادر
-                    الميدانية الأنسب لمشروعكم.
-                  </p>
-
-                  <div className="space-y-6">
-                    {/* Project Title */}
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2">
-                        اسم المشروع أو المبادرة (اسم تقديري):
-                      </label>
-                      <input
-                        type="text"
-                        value={projectName}
-                        onChange={(e) => setProjectName(e.target.value)}
-                        placeholder="مثال: مشروع تهيئة مقر الجمعية الرئيسي، تطوير حوكمة الوقف..."
-                        className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                      />
-                    </div>
-
-                    {/* City & Timeline Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <MapPin className="w-4 h-4 text-[#2360A5]" />
-                          <span>المدينة / المنطقة بالمملكة:</span>
-                        </label>
-                        <select
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] bg-white focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                        >
-                          <option value="الرياض">الرياض (المقر الرئيسي)</option>
-                          <option value="جدة">جدة</option>
-                          <option value="مكة المكرمة">مكة المكرمة</option>
-                          <option value="المدينة المنورة">المدينة المنورة</option>
-                          <option value="الدمام والخبر">المنطقة الشرقية (الدمام / الخبر)</option>
-                          <option value="القصيم">القصيم (بريدة / عنيزة)</option>
-                          <option value="عسير وأبها">عسير (أبها / خميس مشيط)</option>
-                          <option value="تبوك">تبوك</option>
-                          <option value="حائل">حائل</option>
-                          <option value="أخرى">مدينة / منطقة أخرى</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <Calendar className="w-4 h-4 text-[#3488C4]" />
-                          <span>الجدول الزمني المستهدف للبدء:</span>
-                        </label>
-                        <select
-                          value={timeline}
-                          onChange={(e) => setTimeline(e.target.value)}
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] bg-white focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                        >
-                          <option value="فوري (خلال 30 يوماً)">
-                            فوري (خلال 30 يوماً عمل)
-                          </option>
-                          <option value="خلال الربع الحالي">
-                            خلال الربع الحالي (1-3 أشهر)
-                          </option>
-                          <option value="تخطيط استراتيجي للعام القادم">
-                            تخطيط مستقبلي (أكثر من 3 أشهر)
-                          </option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Budget Range & Need Type */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <Wallet className="w-4 h-4 text-[#47A3B8]" />
-                          <span>الميزانية التقديرية المرصودة:</span>
-                        </label>
-                        <select
-                          value={budgetRange}
-                          onChange={(e) => setBudgetRange(e.target.value)}
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] bg-white focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                        >
-                          <option value="أقل من 200,000 ريال">أقل من 200,000 ريال</option>
-                          <option value="200,000 - 500,000 ريال">200,000 - 500,000 ريال</option>
-                          <option value="500,000 - 1,500,000 ريال">500,000 - 1,500,000 ريال</option>
-                          <option value="أكثر من 1,500,000 ريال">أكثر من 1,500,000 ريال</option>
-                          <option value="لم تحدد بعد">لم تحدد الميزانية بعد</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <Layers className="w-4 h-4 text-[#2360A5]" />
-                          <span>طبيعة ونموذج الإسناد المطلوب:</span>
-                        </label>
-                        <select
-                          value={needType}
-                          onChange={(e) => setNeedType(e.target.value)}
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] bg-white focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                        >
-                          <option value="تنفيذ تسليم مفتاح متكامل">
-                            تنفيذ تسليم مفتاح متكامل (استشارة + تنفيذ ميداني)
-                          </option>
-                          <option value="دراسة وتخطيط وحوكمة فقط">
-                            دراسة وتخطيط وحوكمة استشارية فقط
-                          </option>
-                          <option value="تشغيل وصيانة وإسناد دوري">
-                            تشغيل وصيانة وإسناد تنفيذي مرحلي
-                          </option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 4: بيانات التواصل ومسؤول المشروع */}
-              {currentStep === 4 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs sm:text-sm font-bold text-[#2360A5] tracking-wide">
-                      الخطوة 4 من 4: بيانات التواصل والاعتماد
-                    </span>
-                    <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-md text-emerald-700">
-                      95% مكتمل
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#163063] mb-2 tracking-tight leading-tight">
-                    بيانات التواصل ومسؤول المشروع المعتمد
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#526071] mb-8 font-normal leading-relaxed">
-                    يرجى إدخال بيانات ضابط الاتصال أو صاحب القرار ليتمكن فريق
-                    رواسي العمر من عقد جلسة المواءمة المبدئية وتزويدكم بالملف
-                    التنفيذي.
-                  </p>
-
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <User className="w-4 h-4 text-[#2360A5]" />
-                          <span>اسم ممثل الجهة / صاحب الطلب *</span>
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={contactName}
-                          onChange={(e) => setContactName(e.target.value)}
-                          placeholder="مثال: أ. عبد العزيز الدوسري"
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <Briefcase className="w-4 h-4 text-[#3488C4]" />
-                          <span>المسمى الوظيفي:</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={contactRole}
-                          onChange={(e) => setContactRole(e.target.value)}
-                          placeholder="مثال: الرئيس التنفيذي، ناظر الوقف، مدير المشاريع..."
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <Phone className="w-4 h-4 text-[#47A3B8]" />
-                          <span>رقم الجوال للتواصل المباشر *</span>
-                        </label>
-                        <input
-                          type="tel"
-                          required
-                          dir="ltr"
-                          value={contactPhone}
-                          onChange={(e) => setContactPhone(e.target.value)}
-                          placeholder="+966 5x xxx xxxx"
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5] text-right"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2 flex items-center gap-1.5">
-                          <Mail className="w-4 h-4 text-[#2360A5]" />
-                          <span>البريد الإلكتروني الرسمي:</span>
-                        </label>
-                        <input
-                          type="email"
-                          dir="ltr"
-                          value={contactEmail}
-                          onChange={(e) => setContactEmail(e.target.value)}
-                          placeholder="info@yourorganization.sa"
-                          className="w-full rounded-xl border border-[#E2ECF5] p-3.5 text-sm text-[#163063] placeholder:text-[#526071]/50 focus:border-[#2360A5] focus:ring-1 focus:ring-[#2360A5] text-right"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-[#163063] mb-2">
-                        الأسلوب المفضل لعقد جلسة المواءمة الأولية:
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        {[
-                          "عن بُعد عبر Teams / Zoom",
-                          "اتصال هاتفي مباشر",
-                          "زيارة لمقرنا في الرياض",
-                        ].map((pref) => (
-                          <button
-                            type="button"
-                            key={pref}
-                            onClick={() => setMeetingPreference(pref)}
-                            className={`p-3 rounded-xl border text-xs font-bold transition-all ${
-                              meetingPreference === pref
-                                ? "bg-[#2360A5] text-white border-[#2360A5] shadow-xs"
-                                : "bg-white text-[#526071] border-[#E2ECF5] hover:bg-[#F2F8FC]"
-                            }`}
-                          >
-                            {pref}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Terms Checkbox */}
-                    <div className="pt-2 flex items-start gap-2.5">
-                      <input
-                        id="terms"
-                        type="checkbox"
-                        checked={agreeTerms}
-                        onChange={(e) => setAgreeTerms(e.target.checked)}
-                        className="mt-1 w-4 h-4 rounded text-[#2360A5] border-[#E2ECF5] focus:ring-[#2360A5]"
-                      />
-                      <label
-                        htmlFor="terms"
-                        className="text-xs text-[#526071] leading-relaxed cursor-pointer"
+                return (
+                  <div key={item.code} className="flex items-start gap-4">
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        disabled={!canJump}
+                        onClick={() => canJump && setCurrentStep(item.step)}
+                        aria-label={`الخطوة ${item.code}: ${item.title}`}
+                        className={cn(
+                          "flex size-9 items-center justify-center rounded-full border-2 font-mono text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]",
+                          isCompleted
+                            ? "border-[#47A3B8] bg-[#47A3B8]/20 text-[#47A3B8]"
+                            : isCurrent
+                            ? "border-white bg-[#2360A5] text-white ring-4 ring-[#3488C4]/30"
+                            : "border-white/25 bg-transparent text-white/60",
+                          canJump && "cursor-pointer hover:border-white"
+                        )}
                       >
-                        أوافق على قيام فريق رواسي العمر بدراسة متطلبات المشروع
-                        المقدم والتواصل الرسمي لمناقشة خطة العمل وعروض الأسعار
-                        وفق سياسة الخصوصية وسرية البيانات.
-                      </label>
+                        {isCompleted ? (
+                          <Check className="size-4 text-[#47A3B8]" />
+                        ) : (
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap tabular-nums"
+                          >
+                            {item.code}
+                          </span>
+                        )}
+                      </button>
+
+                      {idx < wizardSteps.length - 1 && (
+                        <div
+                          className={cn(
+                            "my-1 h-8 w-px",
+                            isCompleted ? "bg-[#47A3B8]/50" : "bg-white/15"
+                          )}
+                        />
+                      )}
+                    </div>
+
+                    <div className="pt-0.5">
+                      <span
+                        className={cn(
+                          "text-xs",
+                          isCurrent
+                            ? "font-semibold text-[#A5C8FF]"
+                            : isCompleted
+                            ? "font-medium text-[#47A3B8]"
+                            : "text-white/60"
+                        )}
+                      >
+                        الخطوة{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono"
+                        >
+                          {item.code}
+                        </span>
+                        {isCompleted
+                          ? " • مكتملة"
+                          : isCurrent
+                          ? " • قيد الإدخال"
+                          : ""}
+                      </span>
+                      <p className="mt-0.5 text-sm font-semibold text-white">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-white/70">
+                        {item.subtitle}
+                      </p>
                     </div>
                   </div>
+                );
+              })}
+            </nav>
+
+            {/* Bottom Assurance Box */}
+            <div className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#47A3B8]/20 text-[#47A3B8]">
+                  <ShieldCheck className="size-5" />
                 </div>
-              )}
-
-              {/* NAVIGATION TOOLBAR (Previous / Next / Submit) */}
-              <footer
-                className="mt-10 pt-6 border-t border-[#E2ECF5] flex flex-col-reverse sm:flex-row items-center justify-between gap-4"
-                data-purpose="form-actions-toolbar"
-              >
-                {/* Previous Step Button */}
-                {currentStep > 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep((prev) => prev - 1)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#2360A5] text-[#2360A5] hover:bg-[#F2F8FC] text-sm font-bold transition-colors"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                    <span>السابق</span>
-                  </button>
-                ) : (
-                  <Link
-                    href="/"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#E2ECF5] text-[#526071] hover:text-[#163063] hover:bg-[#F2F8FC] text-sm font-medium transition-colors"
-                  >
-                    <span>إلغاء والعودة</span>
-                  </Link>
-                )}
-
-                {/* Status & Next Step Button Group */}
-                <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-4">
-                  {currentStep === 2 && (
-                    <span className="text-xs font-medium text-[#526071] flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#47A3B8]" />
-                      تم اختيار {selectedServices.length} خدمات
+                <div>
+                  <p className="text-xs font-semibold text-white">
+                    جهة واحدة، مسار واضح، والتزام{" "}
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono"
+                    >
+                      100%
                     </span>
-                  )}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-white/75">
+                    يتولى الفريق الاستشاري فحص المتطلبات والتواصل معكم خلال{" "}
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono"
+                    >
+                      24
+                    </span>{" "}
+                    ساعة عمل.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
 
-                  {currentStep === 1 && (
+          {/* LEFT INTERACTIVE FORM CANVAS */}
+          <section
+            aria-label="نموذج تأهيل المشروع"
+            className="scroll-mt-24 rounded-2xl border border-[#E2ECF5] bg-white p-6 pb-8 md:p-8 lg:col-span-8"
+          >
+            {isSubmitted ? (
+              <div className="mx-auto max-w-xl py-6 text-center">
+                <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="size-8" />
+                </div>
+
+                <Badge
+                  variant="secondary"
+                  className="mb-3 gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+                >
+                  <Sparkles className="size-3.5 text-[#3488C4]" />
+                  تم تأهيل وتسجيل الطلب بنجاح
+                </Badge>
+
+                <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                  شكراً لتواصلكم مع رواسي العمر
+                </h2>
+                <p className="mx-auto mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                  تم استلام طلب تأهيل مشروعكم رسمياً في منظومتنا الاستشارية،
+                  وسيقوم المستشار التنفيذي بالتواصل معكم خلال{" "}
+                  <span
+                    dir="ltr"
+                    className="inline-block whitespace-nowrap font-mono font-semibold text-[#163063]"
+                  >
+                    24
+                  </span>{" "}
+                  ساعة عمل.
+                </p>
+
+                {/* Reference ID Card */}
+                <div className="mt-8 rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-6 text-right">
+                  <div className="mb-3 flex items-center justify-between border-b border-[#E2ECF5] pb-3">
+                    <span className="text-xs font-semibold text-[#475569]">
+                      الرقم المرجعي الرسمي للطلب
+                    </span>
                     <button
                       type="button"
-                      onClick={proceedToStep2}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-sm font-bold transition-all shadow-md hover:shadow-lg group"
+                      onClick={handleCopyRef}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-[#2360A5] transition-colors hover:bg-white hover:text-[#163063] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]"
                     >
-                      <span>المتابعة إلى اختيار الخدمات (الخطوة 2)</span>
-                      <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                    </button>
-                  )}
-
-                  {currentStep === 2 && (
-                    <button
-                      type="button"
-                      onClick={proceedToStep3}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-sm font-bold transition-all shadow-md hover:shadow-lg group"
-                    >
-                      <span>المتابعة إلى نطاق المشروع (الخطوة 3)</span>
-                      <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                    </button>
-                  )}
-
-                  {currentStep === 3 && (
-                    <button
-                      type="button"
-                      onClick={proceedToStep4}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-sm font-bold transition-all shadow-md hover:shadow-lg group"
-                    >
-                      <span>المتابعة إلى بيانات التواصل (الخطوة 4)</span>
-                      <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                    </button>
-                  )}
-
-                  {currentStep === 4 && (
-                    <button
-                      type="button"
-                      onClick={handleSubmit}
-                      disabled={isSubmitting || !agreeTerms}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] disabled:bg-slate-300 text-white text-sm font-bold transition-all shadow-md hover:shadow-lg group"
-                    >
-                      {isSubmitting ? (
-                        <span>جاري اعتماد وتسجيل الطلب...</span>
+                      {copiedRef ? (
+                        <>
+                          <Check className="size-3.5 text-emerald-600" />
+                          <span className="text-emerald-700">تم النسخ</span>
+                        </>
                       ) : (
                         <>
-                          <span>إرسال طلب التأهيل واعتماد الرقم المرجعي</span>
-                          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+                          <Copy className="size-3.5" />
+                          <span>نسخ الرقم</span>
                         </>
                       )}
                     </button>
-                  )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono text-2xl font-bold tracking-wide text-[#163063] tabular-nums"
+                    >
+                      {submittedRefId}
+                    </span>
+                    <Badge
+                      variant="secondary"
+                      className="border border-[#3488C4]/20 bg-white px-3 py-1 text-xs font-medium text-[#2360A5]"
+                    >
+                      {city} • {timeline}
+                    </Badge>
+                  </div>
                 </div>
-              </footer>
-            </div>
-          )}
-        </section>
+
+                {/* WhatsApp Handoff */}
+                <div className="mt-6 space-y-3">
+                  <Button
+                    asChild
+                    size="xl"
+                    className="w-full justify-center gap-2.5 bg-emerald-600 text-white hover:bg-emerald-700"
+                  >
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle className="size-5" />
+                      <span>المتابعة الفورية عبر واتساب بالرقم المرجعي</span>
+                      <ExternalLink className="size-4 opacity-80" />
+                    </a>
+                  </Button>
+
+                  <p className="text-xs leading-relaxed text-[#475569]">
+                    يحتوي الرابط على رسالة رسمية مهيأة تتضمن رقمكم المرجعي
+                    والمسارات المختارة للتواصل المباشر على{" "}
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono font-medium text-[#163063]"
+                    >
+                      +966 53 888 1885
+                    </span>
+                    {"\u200F"}.
+                  </p>
+                </div>
+
+                <Separator className="my-8 bg-[#E2ECF5]" />
+
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="lg"
+                    className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+                  >
+                    <Link href="/">العودة للصفحة الرئيسية</Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="lg"
+                    className="border border-[#3488C4]/20 bg-[#F2F8FC] text-[#2360A5] hover:bg-[#E2ECF5]/60"
+                  >
+                    <Link href="/marjea">
+                      <span>استكشاف مرجع الجمعيات</span>
+                      <ArrowLeft className="size-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit}>
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                  >
+                    <AlertCircle className="size-5 shrink-0 text-red-600" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
+                {/* STEP 1 */}
+                {currentStep === 1 && (
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#2360A5] sm:text-sm">
+                        الخطوة{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono"
+                        >
+                          01 / 04
+                        </span>{" "}
+                        — تصنيف الكيان
+                      </span>
+                      <Badge
+                        variant="secondary"
+                        className="border border-[#3488C4]/20 bg-[#F2F8FC] font-mono text-xs font-semibold text-[#2360A5]"
+                      >
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap tabular-nums"
+                        >
+                          {completionMap[1]}
+                        </span>
+                      </Badge>
+                    </div>
+
+                    <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                      ما هو تصنيف ونوع جهتكم أو منظمتكم؟
+                    </h2>
+                    <p className="mt-2 mb-6 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                      نخصص المسار الاستشاري والتنفيذي بحسب الطبيعة النظامية
+                      لكيانكم لضمان أعلى معايير الامتثال.
+                    </p>
+
+                    <div className="space-y-3">
+                      {ENTITY_OPTIONS.map((opt) => {
+                        const isSelected = entityType === opt.id;
+                        return (
+                          <button
+                            type="button"
+                            key={opt.id}
+                            onClick={() => setEntityType(opt.id)}
+                            aria-pressed={isSelected}
+                            className={cn(
+                              "flex w-full items-center justify-between gap-4 rounded-2xl border p-5 text-right transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4] md:p-6",
+                              isSelected
+                                ? "border-[#2360A5] bg-[#F2F8FC] ring-1 ring-[#2360A5]/30"
+                                : "border-[#E2ECF5] bg-white hover:border-[#3488C4] hover:bg-[#F2F8FC]/40"
+                            )}
+                          >
+                            <div className="flex items-center gap-4">
+                              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2ECF5] bg-white">
+                                {opt.icon}
+                              </div>
+                              <div>
+                                <h3 className="text-base font-semibold text-[#1E293B] md:text-lg">
+                                  {opt.title}
+                                </h3>
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                                  {opt.subtitle}
+                                </p>
+                              </div>
+                            </div>
+
+                            <span
+                              className={cn(
+                                "flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+                                isSelected
+                                  ? "border-[#2360A5] bg-[#2360A5] text-white"
+                                  : "border-[#CBD5E1] bg-white"
+                              )}
+                            >
+                              {isSelected && <Check className="size-3.5 stroke-[3]" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-6">
+                      <label
+                        htmlFor="entity-name"
+                        className="mb-2 block text-sm font-semibold text-[#163063]"
+                      >
+                        اسم الجمعية أو الوقف أو الشركة{" "}
+                        <span className="text-xs font-normal text-[#475569]">
+                          (اختياري)
+                        </span>
+                      </label>
+                      <input
+                        id="entity-name"
+                        type="text"
+                        value={entityName}
+                        onChange={(e) => setEntityName(e.target.value)}
+                        placeholder="مثال: جمعية رواسي الخيرية، وقف عبد الله العمر، شركة..."
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 2 */}
+                {currentStep === 2 && (
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#2360A5] sm:text-sm">
+                        الخطوة{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono"
+                        >
+                          02 / 04
+                        </span>{" "}
+                        — متطلبات المشروع
+                      </span>
+                      <Badge
+                        variant="secondary"
+                        className="border border-[#3488C4]/20 bg-[#F2F8FC] font-mono text-xs font-semibold text-[#2360A5]"
+                      >
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap tabular-nums"
+                        >
+                          {completionMap[2]}
+                        </span>
+                      </Badge>
+                    </div>
+
+                    <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                      ما هي الخدمات المعتمدة التي تحتاجها منظمتكم؟
+                    </h2>
+                    <p className="mt-2 mb-6 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                      يمكنكم تحديد خدمة واحدة أو أكثر من خدماتنا الست المعتمدة
+                      لتنفيذ مشروع متكامل تحت إشراف موحد.
+                    </p>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      {SERVICES_LIST.map((srv) => {
+                        const isSelected = selectedServices.includes(srv.id);
+                        return (
+                          <button
+                            type="button"
+                            key={srv.id}
+                            onClick={() => toggleService(srv.id)}
+                            aria-pressed={isSelected}
+                            className={cn(
+                              "flex h-full flex-col justify-between rounded-2xl border p-6 text-right transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]",
+                              isSelected
+                                ? "border-[#2360A5] bg-[#F2F8FC] ring-1 ring-[#2360A5]/30"
+                                : "border-[#E2ECF5] bg-white hover:border-[#3488C4] hover:bg-[#F2F8FC]/40"
+                            )}
+                          >
+                            <div>
+                              <div className="mb-4 flex items-center justify-between">
+                                <span
+                                  className={cn(
+                                    "flex size-6 items-center justify-center rounded-md border transition-colors",
+                                    isSelected
+                                      ? "border-[#2360A5] bg-[#2360A5] text-white"
+                                      : "border-[#CBD5E1] bg-white text-transparent"
+                                  )}
+                                >
+                                  <Check className="size-3.5 stroke-[3]" />
+                                </span>
+                                <Badge
+                                  variant="secondary"
+                                  className="border border-[#3488C4]/20 bg-white px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
+                                >
+                                  {srv.badge}
+                                </Badge>
+                              </div>
+
+                              <h3 className="text-lg font-semibold text-[#1E293B]">
+                                {srv.title}
+                              </h3>
+                              <p
+                                dir="ltr"
+                                className="mt-0.5 text-right text-xs font-medium text-[#475569]/80"
+                              >
+                                {srv.enTitle}
+                              </p>
+                              <p className="mt-2.5 text-sm font-normal leading-[1.65] text-[#475569]">
+                                {srv.description}
+                              </p>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#E2ECF5] pt-3">
+                              {srv.tags.slice(0, 3).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="rounded-md border border-[#3488C4]/20 bg-white px-2 py-0.5 text-[11px] font-medium text-[#2360A5]"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-6">
+                      <label
+                        htmlFor="project-notes"
+                        className="mb-2 block text-sm font-semibold text-[#163063]"
+                      >
+                        ملاحظات إضافية أو وصف موجز للمشروع{" "}
+                        <span className="text-xs font-normal text-[#475569]">
+                          (اختياري)
+                        </span>
+                      </label>
+                      <textarea
+                        id="project-notes"
+                        value={projectNotes}
+                        onChange={(e) => setProjectNotes(e.target.value)}
+                        placeholder="اكتب هنا أية تفاصيل خاصة، موقع المشروع المستهدف، أو اشتراطات تود إبلاغ الفريق بها..."
+                        rows={3}
+                        className={cn(INPUT_CLASS, "resize-none")}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 3 */}
+                {currentStep === 3 && (
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#2360A5] sm:text-sm">
+                        الخطوة{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono"
+                        >
+                          03 / 04
+                        </span>{" "}
+                        — الإطار الجغرافي والمالي
+                      </span>
+                      <Badge
+                        variant="secondary"
+                        className="border border-[#3488C4]/20 bg-[#F2F8FC] font-mono text-xs font-semibold text-[#2360A5]"
+                      >
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap tabular-nums"
+                        >
+                          {completionMap[3]}
+                        </span>
+                      </Badge>
+                    </div>
+
+                    <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                      نطاق المشروع، النطاق الجغرافي، والميزانية
+                    </h2>
+                    <p className="mt-2 mb-6 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                      تساعدنا هذه البيانات على تحديد الكوادر الاستشارية
+                      والميدانية الأنسب لمشروعكم.
+                    </p>
+
+                    <div className="space-y-6">
+                      <div>
+                        <label
+                          htmlFor="project-name"
+                          className="mb-2 block text-sm font-semibold text-[#163063]"
+                        >
+                          اسم المشروع أو المبادرة (اسم تقديري)
+                        </label>
+                        <input
+                          id="project-name"
+                          type="text"
+                          value={projectName}
+                          onChange={(e) => setProjectName(e.target.value)}
+                          placeholder="مثال: مشروع تهيئة مقر الجمعية الرئيسي، تطوير حوكمة الوقف..."
+                          className={INPUT_CLASS}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="project-city"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <MapPin className="size-4 text-[#2360A5]" />
+                            <span>المدينة / المنطقة بالمملكة</span>
+                          </label>
+                          <select
+                            id="project-city"
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            <option value="الرياض">الرياض (المقر الرئيسي)</option>
+                            <option value="جدة">جدة</option>
+                            <option value="مكة المكرمة">مكة المكرمة</option>
+                            <option value="المدينة المنورة">المدينة المنورة</option>
+                            <option value="الدمام والخبر">
+                              المنطقة الشرقية (الدمام / الخبر)
+                            </option>
+                            <option value="القصيم">القصيم (بريدة / عنيزة)</option>
+                            <option value="عسير وأبها">
+                              عسير (أبها / خميس مشيط)
+                            </option>
+                            <option value="تبوك">تبوك</option>
+                            <option value="حائل">حائل</option>
+                            <option value="أخرى">مدينة / منطقة أخرى</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="project-timeline"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <Calendar className="size-4 text-[#2360A5]" />
+                            <span>الجدول الزمني المستهدف</span>
+                          </label>
+                          <select
+                            id="project-timeline"
+                            value={timeline}
+                            onChange={(e) => setTimeline(e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            <option value="فوري (خلال 30 يوماً)">
+                              فوري (خلال 30 يوماً عمل)
+                            </option>
+                            <option value="خلال الربع الحالي">
+                              خلال الربع الحالي (1-3 أشهر)
+                            </option>
+                            <option value="تخطيط استراتيجي للعام القادم">
+                              تخطيط مستقبلي (أكثر من 3 أشهر)
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="project-budget"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <Wallet className="size-4 text-[#47A3B8]" />
+                            <span>الميزانية التقديرية المرصودة</span>
+                          </label>
+                          <select
+                            id="project-budget"
+                            value={budgetRange}
+                            onChange={(e) => setBudgetRange(e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            <option value="أقل من 200,000 ريال">
+                              أقل من 200,000 ريال
+                            </option>
+                            <option value="200,000 - 500,000 ريال">
+                              200,000 - 500,000 ريال
+                            </option>
+                            <option value="500,000 - 1,500,000 ريال">
+                              500,000 - 1,500,000 ريال
+                            </option>
+                            <option value="أكثر من 1,500,000 ريال">
+                              أكثر من 1,500,000 ريال
+                            </option>
+                            <option value="لم تحدد بعد">
+                              لم تحدد الميزانية بعد
+                            </option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="project-need-type"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <Layers className="size-4 text-[#2360A5]" />
+                            <span>طبيعة ونموذج الإسناد المطلوب</span>
+                          </label>
+                          <select
+                            id="project-need-type"
+                            value={needType}
+                            onChange={(e) => setNeedType(e.target.value)}
+                            className={INPUT_CLASS}
+                          >
+                            <option value="تنفيذ تسليم مفتاح متكامل">
+                              تنفيذ تسليم مفتاح متكامل (استشارة + تنفيذ ميداني)
+                            </option>
+                            <option value="دراسة وتخطيط وحوكمة فقط">
+                              دراسة وتخطيط وحوكمة استشارية فقط
+                            </option>
+                            <option value="تشغيل وصيانة وإسناد دوري">
+                              تشغيل وصيانة وإسناد تنفيذي مرحلي
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 4 */}
+                {currentStep === 4 && (
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#2360A5] sm:text-sm">
+                        الخطوة{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono"
+                        >
+                          04 / 04
+                        </span>{" "}
+                        — بيانات التواصل والاعتماد
+                      </span>
+                      <Badge
+                        variant="secondary"
+                        className="border border-[#47A3B8]/30 bg-[#47A3B8]/10 font-mono text-xs font-semibold text-[#163063]"
+                      >
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap tabular-nums"
+                        >
+                          {completionMap[4]}
+                        </span>
+                      </Badge>
+                    </div>
+
+                    <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                      بيانات التواصل ومسؤول المشروع المعتمد
+                    </h2>
+                    <p className="mt-2 mb-6 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                      يرجى إدخال بيانات ضابط الاتصال أو صاحب القرار ليتمكن فريق
+                      رواسي العمر من عقد جلسة المواءمة المبدئية.
+                    </p>
+
+                    <div className="space-y-5">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="contact-name"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <User className="size-4 text-[#2360A5]" />
+                            <span>اسم ممثل الجهة / صاحب الطلب *</span>
+                          </label>
+                          <input
+                            id="contact-name"
+                            type="text"
+                            required
+                            value={contactName}
+                            onChange={(e) => setContactName(e.target.value)}
+                            placeholder="مثال: أ. عبد العزيز الدوسري"
+                            className={INPUT_CLASS}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="contact-role"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <Briefcase className="size-4 text-[#2360A5]" />
+                            <span>المسمى الوظيفي</span>
+                          </label>
+                          <input
+                            id="contact-role"
+                            type="text"
+                            value={contactRole}
+                            onChange={(e) => setContactRole(e.target.value)}
+                            placeholder="مثال: الرئيس التنفيذي، ناظر الوقف، مدير المشاريع..."
+                            className={INPUT_CLASS}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="contact-phone"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <Phone className="size-4 text-[#47A3B8]" />
+                            <span>رقم الجوال للتواصل المباشر *</span>
+                          </label>
+                          <input
+                            id="contact-phone"
+                            type="tel"
+                            required
+                            dir="ltr"
+                            value={contactPhone}
+                            onChange={(e) => setContactPhone(e.target.value)}
+                            placeholder="+966 53 888 1885"
+                            className={cn(INPUT_CLASS, "font-mono text-right")}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="contact-email"
+                            className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#163063]"
+                          >
+                            <Mail className="size-4 text-[#2360A5]" />
+                            <span>البريد الإلكتروني الرسمي</span>
+                          </label>
+                          <input
+                            id="contact-email"
+                            type="email"
+                            dir="ltr"
+                            value={contactEmail}
+                            onChange={(e) => setContactEmail(e.target.value)}
+                            placeholder="info@rawasialomar.sa"
+                            className={cn(INPUT_CLASS, "text-right")}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="mb-2 block text-sm font-semibold text-[#163063]">
+                          الأسلوب المفضل لعقد جلسة المواءمة الأولية
+                        </span>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          {[
+                            "عن بُعد عبر Teams / Zoom",
+                            "اتصال هاتفي مباشر",
+                            "زيارة لمقرنا في الرياض",
+                          ].map((pref) => {
+                            const active = meetingPreference === pref;
+                            return (
+                              <button
+                                type="button"
+                                key={pref}
+                                onClick={() => setMeetingPreference(pref)}
+                                aria-pressed={active}
+                                className={cn(
+                                  "rounded-xl border px-3 py-3 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]",
+                                  active
+                                    ? "border-[#2360A5] bg-[#163063] text-white"
+                                    : "border-[#E2ECF5] bg-white text-[#475569] hover:border-[#3488C4] hover:bg-[#F2F8FC]"
+                                )}
+                              >
+                                {pref}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3 pt-2">
+                        <input
+                          id="terms"
+                          type="checkbox"
+                          checked={agreeTerms}
+                          onChange={(e) => setAgreeTerms(e.target.checked)}
+                          className="mt-1 size-4 rounded border-[#CBD5E1] text-[#163063] focus-visible:ring-2 focus-visible:ring-[#3488C4]"
+                        />
+                        <label
+                          htmlFor="terms"
+                          className="cursor-pointer text-xs leading-relaxed text-[#475569] sm:text-sm"
+                        >
+                          أوافق على قيام فريق رواسي العمر بدراسة متطلبات المشروع
+                          المقدم والتواصل الرسمي لمناقشة خطة العمل وفق سياسة
+                          الخصوصية وسرية البيانات.
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Navigation Toolbar (Safe Bottom Clearance for Mobile Chat Widget) */}
+                <div className="mt-10 flex flex-col-reverse items-center justify-between gap-4 border-t border-[#E2ECF5] pt-6 sm:flex-row">
+                  {currentStep > 1 ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xl"
+                      onClick={() => setCurrentStep((prev) => prev - 1)}
+                      className="w-full border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC] sm:w-auto"
+                    >
+                      <ArrowRight className="size-4" />
+                      <span>السابق</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="xl"
+                      className="w-full border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063] sm:w-auto"
+                    >
+                      <Link href="/">إلغاء والعودة</Link>
+                    </Button>
+                  )}
+
+                  <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
+                    {currentStep === 2 && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569]">
+                        <span className="size-2 rounded-full bg-[#47A3B8]" />
+                        <span>
+                          تم اختيار{" "}
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap font-mono font-semibold text-[#163063]"
+                          >
+                            {selectedServices.length}
+                          </span>{" "}
+                          خدمات
+                        </span>
+                      </span>
+                    )}
+
+                    {currentStep === 1 && (
+                      <Button
+                        type="button"
+                        size="xl"
+                        onClick={proceedToStep2}
+                        className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
+                      >
+                        <span>التالي: اختيار الخدمات</span>
+                        <ArrowLeft className="size-4" />
+                      </Button>
+                    )}
+
+                    {currentStep === 2 && (
+                      <Button
+                        type="button"
+                        size="xl"
+                        onClick={proceedToStep3}
+                        className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
+                      >
+                        <span>التالي: نطاق المشروع</span>
+                        <ArrowLeft className="size-4" />
+                      </Button>
+                    )}
+
+                    {currentStep === 3 && (
+                      <Button
+                        type="button"
+                        size="xl"
+                        onClick={proceedToStep4}
+                        className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
+                      >
+                        <span>التالي: بيانات التواصل</span>
+                        <ArrowLeft className="size-4" />
+                      </Button>
+                    )}
+
+                    {currentStep === 4 && (
+                      <Button
+                        type="submit"
+                        size="xl"
+                        disabled={isSubmitting || !agreeTerms}
+                        className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
+                      >
+                        {isSubmitting ? (
+                          <span>جاري تسجيل الطلب...</span>
+                        ) : (
+                          <>
+                            <span>إرسال الطلب واعتماد الرقم المرجعي</span>
+                            <ArrowLeft className="size-4" />
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
       </main>
     </div>
   );

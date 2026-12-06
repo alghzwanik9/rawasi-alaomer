@@ -13,10 +13,12 @@ import {
   Database,
   Sliders,
   CheckCircle,
-  Sparkles,
   Lock,
 } from "lucide-react";
 import { TURNKEY_BLUEPRINTS, STRUCTURAL_METRICS } from "@/data/siteContent";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 export const metadata: Metadata = {
   title: "منهجية قياس الأثر ونماذج التنفيذ | رواسي العمر",
@@ -24,42 +26,100 @@ export const metadata: Metadata = {
     "منهجية قياس الأثر ونماذج التنفيذ الجاهزة للانطلاق (Turnkey Blueprints) في رواسي العمر، وحوكمة قياس العائد الاجتماعي على الاستثمار (SROI) المهيأة للربط المباشر مع لوحة الإدارة.",
 };
 
+const SROI_PHASES = [
+  {
+    step: "01",
+    title: "تحديد خط الأساس (Baseline)",
+    desc: "رصد الوضع الراهن ودراسة الفجوة التنموية أو التشغيلية والاحتياج الفعلي قبل البدء الميداني.",
+    icon: Compass,
+  },
+  {
+    step: "02",
+    title: "ضبط المدخلات والموارد",
+    desc: "حوكمة التكلفة وساعات العمل والموارد المخصصة لكل بند من بنود المشروع دون هدر أو تكاليف خفية.",
+    icon: FileSpreadsheet,
+  },
+  {
+    step: "03",
+    title: "تحقق المخرجات والجودة",
+    desc: "الفحص الفني الدقيق والمطابقة الهندسية والنظامية عند التسليم لضمان الجاهزية بنسبة 100%.",
+    icon: ShieldCheck,
+  },
+  {
+    step: "04",
+    title: "قياس الأثر المستدام (SROI)",
+    desc: "تقييم العائد الاجتماعي والاقتصادي المتحقق للمستفيدين والجهة بعد 6 و12 شهراً من استقرار التشغيل.",
+    icon: BarChart3,
+  },
+];
+
+const PIPELINE_STAGES = [
+  {
+    num: "01",
+    label: "المرحلة الأولى",
+    title: "تأهيل واستقبال الطلب",
+    desc: "يصل الطلب عبر معالج التأهيل التفاعلي برقم مرجعي رسمي ومسارات واضحة مباشرة إلى نظام إدارة الطلبات.",
+    icon: Sliders,
+  },
+  {
+    num: "02",
+    label: "المرحلة الثانية",
+    title: "الإشراف والحوكمة في لوحة الإدارة",
+    desc: "يتابع مديرو القطاعات وفريق الحوكمة مراحل الإنجاز الميداني ونسب التنفيذ المعتمدة خطوة بخطوة.",
+    icon: Database,
+  },
+  {
+    num: "03",
+    label: "المرحلة الثالثة",
+    title: "التوثيق ونشر الأثر المعتمد",
+    desc: "عند اكتمال التسليم النهائي وقياس مؤشرات العائد الاجتماعي، تُنشر دراسة الحالة المحققة بالأرقام والوثائق الرسمية في هذا السجل.",
+    icon: CheckCircle,
+  },
+];
+
 export default function ImpactPage() {
   return (
-    <div className="w-full bg-white font-arabic">
+    <div dir="rtl" className="w-full bg-white">
       {/* Hero */}
-      <section className="hero-pattern border-b border-[#E2ECF5] py-16 lg:py-22">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E2ECF5] shadow-xs mb-6">
-            <TrendingUp className="w-4 h-4 text-[#47A3B8]" />
-            <span className="text-xs font-bold text-[#163063]">
-              منهجية قياس الأثر ونماذج التنفيذ
-            </span>
-          </div>
+      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <Badge
+            variant="secondary"
+            className="mb-6 gap-2 border border-[#3488C4]/20 bg-[#F2F8FC] px-3.5 py-1 text-xs font-semibold text-[#2360A5]"
+          >
+            <TrendingUp className="size-3.5 text-[#47A3B8]" />
+            منهجية قياس الأثر ونماذج التنفيذ
+          </Badge>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[#163063] mb-4 tracking-tight">
+          <h1 className="mx-auto max-w-3xl text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] md:text-[42px]">
             منهجية قياس الأثر ونماذج التنفيذ الجاهزة للانطلاق
           </h1>
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-[#526071] leading-relaxed">
-            في رواسي العمر، نعتمد نموذجاً علمياً منضبطاً لقياس العائد الاجتماعي على
-            الاستثمار (SROI) ونماذج تنفيذية معيارية (Turnkey Blueprints) مهيأة بالكامل للربط
-            الرقمي الحي مع لوحة التحكم الإدارية، بما يضمن الشفافية والامتثال بنسبة 100%
-            دون أي ادعاءات غير موثقة.
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+            نعتمد نموذجاً علمياً منضبطاً لقياس العائد الاجتماعي على الاستثمار{" "}
+            <span dir="ltr" className="inline-block whitespace-nowrap">
+              (SROI)
+            </span>{" "}
+            ونماذج تنفيذية معيارية مهيأة للربط الرقمي مع لوحة التحكم الإدارية،
+            بما يضمن الشفافية والامتثال بنسبة{" "}
+            <span
+              dir="ltr"
+              className="inline-block whitespace-nowrap font-mono font-semibold text-[#163063]"
+            >
+              100%
+            </span>
+            {"\u200F"}.
           </p>
 
-          {/* Structural Metrics Pill Bar */}
-          <div className="mt-8 flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+          {/* Structural Metrics Bar */}
+          <div className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-3">
             {STRUCTURAL_METRICS.map((metric) => (
               <div
                 key={metric.label}
-                className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-[#E2ECF5] shadow-xs text-xs font-bold text-[#163063]"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-[#E2ECF5] bg-white px-4 py-2 text-xs font-semibold text-[#1E293B]"
               >
                 <span
-                  className="px-2 py-0.5 rounded text-[11px] font-black"
-                  style={{
-                    backgroundColor: `${metric.accent}15`,
-                    color: metric.accent,
-                  }}
+                  dir="ltr"
+                  className="inline-block whitespace-nowrap rounded-md border border-[#3488C4]/20 bg-[#F2F8FC] px-2 py-0.5 font-mono text-xs font-bold text-[#2360A5] tabular-nums"
                 >
                   {metric.num}
                 </span>
@@ -71,270 +131,257 @@ export default function ImpactPage() {
       </section>
 
       {/* SROI & Post-Handover Measurement Framework */}
-      <section className="py-16 lg:py-22 border-b border-[#E2ECF5] bg-white">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div>
-              <span className="text-xs font-bold text-[#2360A5]">
+      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="text-right">
+              <Badge
+                variant="secondary"
+                className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+              >
                 إطار القياس المعتمد
-              </span>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-[#163063] mt-1">
-                منهجية قياس العائد الاجتماعي والأثر بعد التسليم (SROI)
+              </Badge>
+              <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+                منهجية قياس العائد الاجتماعي والأثر بعد التسليم{" "}
+                <span dir="ltr" className="inline-block whitespace-nowrap">
+                  (SROI)
+                </span>
               </h2>
             </div>
-            <span className="text-xs font-bold text-[#47A3B8] bg-[#F2F8FC] px-4 py-2 rounded-full border border-[#E2ECF5]">
+            <Badge
+              variant="secondary"
+              className="w-fit border border-[#3488C4]/20 bg-[#F2F8FC] px-3.5 py-1.5 text-xs font-semibold text-[#2360A5]"
+            >
               مؤشرات كمية ونوعية موثقة
-            </span>
+            </Badge>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-            {[
-              {
-                step: "01",
-                title: "تحديد خط الأساس (Baseline)",
-                desc: "رصد الوضع الراهن ودراسة الفجوة التنموية أو التشغيلية والاحتياج الفعلي قبل البدء الميداني.",
-                icon: <Compass className="w-5 h-5 text-[#163063]" />,
-                color: "#163063",
-              },
-              {
-                step: "02",
-                title: "ضبط المدخلات والموارد",
-                desc: "حوكمة التكلفة وساعات العمل والموارد المخصصة لكل بند من بنود المشروع دون هدر أو تكاليف خفية.",
-                icon: <FileSpreadsheet className="w-5 h-5 text-[#2360A5]" />,
-                color: "#2360A5",
-              },
-              {
-                step: "03",
-                title: "تحقق المخرجات والجودة",
-                desc: "الفحص الفني الدقيق والمطابقة الهندسية والنظامية عند التسليم لضمان الجاهزية بنسبة 100%.",
-                icon: <ShieldCheck className="w-5 h-5 text-[#3488C4]" />,
-                color: "#3488C4",
-              },
-              {
-                step: "04",
-                title: "قياس الأثر المستدام (SROI)",
-                desc: "تقييم العائد الاجتماعي والاقتصادي المتحقق للمستفيدين والجهة بعد 6 و12 شهراً من استقرار التشغيل.",
-                icon: <BarChart3 className="w-5 h-5 text-[#47A3B8]" />,
-                color: "#47A3B8",
-              },
-            ].map((phase) => (
-              <div
-                key={phase.step}
-                className="bg-[#F2F8FC] rounded-2xl p-6 border border-[#E2ECF5] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#E2ECF5] flex items-center justify-center">
-                      {phase.icon}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {SROI_PHASES.map((phase) => {
+              const Icon = phase.icon;
+              return (
+                <article
+                  key={phase.step}
+                  className="flex flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] md:p-8"
+                >
+                  <div>
+                    <div className="mb-5 flex items-center justify-between">
+                      <div className="flex size-10 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] text-[#2360A5]">
+                        <Icon className="size-5" />
+                      </div>
+                      <span
+                        dir="ltr"
+                        className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#475569] tabular-nums"
+                      >
+                        {phase.step}
+                      </span>
                     </div>
-                    <span
-                      className="text-xl font-bold"
-                      style={{ color: phase.color }}
-                    >
-                      {phase.step}
-                    </span>
+                    <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
+                      {phase.title}
+                    </h3>
+                    <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569]">
+                      {phase.desc}
+                    </p>
                   </div>
-                  <h3 className="text-base font-bold text-[#163063] mb-2">
-                    {phase.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#526071] leading-relaxed">
-                    {phase.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* 3 Ready-to-Deploy Turnkey Blueprints */}
-      <section className="py-16 lg:py-24 bg-[#F2F8FC] border-b border-[#E2ECF5]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="text-xs font-bold text-[#2360A5]">
-              نماذج تنفيذية جاهزة للانطلاق (Turnkey Blueprints)
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-[#163063] mt-2">
+      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 max-w-2xl text-right">
+            <Badge
+              variant="secondary"
+              className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
+              نماذج تنفيذية جاهزة للانطلاق
+            </Badge>
+            <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
               ثلاث باقات معيارية تبدأ التنفيذ من اليوم الأول
             </h2>
-            <p className="text-sm sm:text-base text-[#526071] mt-3 leading-relaxed">
+            <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
               صممنا نماذج تشغيلية متكاملة تختصر مرحلة التخطيط وتجمع القطاعات
               المطلوبة في جدول زمني محدد ومخرجات تعاقدية واضحة.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
             {TURNKEY_BLUEPRINTS.map((bp) => (
-              <div
+              <article
                 key={bp.code}
-                className="bg-white rounded-3xl border border-[#E2ECF5] p-8 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between relative overflow-hidden"
+                className="flex flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] md:p-8"
               >
-                <div
-                  className="absolute top-0 right-0 left-0 h-2"
-                  style={{ backgroundColor: bp.accentColor }}
-                />
-
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-semibold text-[#526071] tracking-wide">
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#475569]"
+                    >
                       {bp.code}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2360A5] bg-[#F2F8FC] px-3 py-1 rounded-full border border-[#E2ECF5]">
-                      <Clock className="w-3.5 h-3.5" />
+                    <Badge
+                      variant="secondary"
+                      className="gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-semibold text-[#2360A5]"
+                    >
+                      <Clock className="size-3.5" />
                       {bp.duration}
-                    </span>
+                    </Badge>
                   </div>
 
-                  <h3 className="text-xl font-semibold text-[#163063] mb-3 leading-snug">
+                  <h3 className="text-lg font-semibold leading-snug text-[#1E293B] md:text-xl">
                     {bp.title}
                   </h3>
-                  <p className="text-sm text-[#526071] leading-relaxed mb-5">
+                  <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
                     {bp.summary}
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 mb-6">
+                  <div className="mt-5 flex flex-wrap gap-2">
                     {bp.sectors.map((sec) => (
-                      <span
+                      <Badge
                         key={sec}
-                        className="text-[11px] font-bold bg-[#F2F8FC] text-[#163063] px-2.5 py-1 rounded-lg border border-[#E2ECF5]"
+                        variant="secondary"
+                        className="rounded-md border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
                       >
                         {sec}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-[#E2ECF5] space-y-2.5 mb-8">
-                    <span className="text-xs font-bold text-[#163063] block">
+                  <Separator className="my-5 bg-[#E2ECF5]" />
+
+                  <div className="space-y-2.5">
+                    <span className="block text-xs font-semibold text-[#163063]">
                       أبرز المخرجات المعتمدة:
                     </span>
                     {bp.deliverables.map((del) => (
-                      <div key={del} className="flex items-start gap-2 text-xs">
-                        <CheckCircle2 className="w-4 h-4 text-[#47A3B8] shrink-0 mt-0.5" />
-                        <span className="text-[#526071] leading-relaxed">
-                          {del}
-                        </span>
+                      <div
+                        key={del}
+                        className="flex items-start gap-2.5 text-[15px] leading-[1.65] text-[#475569]"
+                      >
+                        <CheckCircle2 className="mt-1 size-4 shrink-0 text-[#47A3B8]" />
+                        <span>{del}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <Link
-                  href={`/start-project?blueprint=${bp.code}`}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-xs sm:text-sm font-bold transition-all group"
-                >
-                  <span>تفعيل هذا النموذج لمشروعك</span>
-                  <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                </Link>
-              </div>
+                <div className="mt-8 border-t border-[#E2ECF5] pt-5">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="w-full justify-center gap-2 bg-[#163063] text-white hover:bg-[#2360A5]"
+                  >
+                    <Link href={`/start-project?blueprint=${bp.code}`}>
+                      <span>تفعيل هذا النموذج لمشروعك</span>
+                      <ArrowLeft className="size-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
       {/* Live Projects Registry & Dashboard Readiness */}
-      <section className="py-16 lg:py-24 bg-white">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#F2F8FC] border border-[#E2ECF5] p-8 sm:p-12">
-            <div className="text-center max-w-3xl mx-auto mb-10">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-[#E2ECF5] text-xs font-bold text-[#2360A5] mb-3 shadow-xs">
-                <Database className="w-3.5 h-3.5 text-[#47A3B8]" />
-                <span>سجل المشاريع الحية ودراسات الحالة (Live Impact Registry)</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-[#163063]">
-                منظومة جاهزة لاستقبال ونشر المشاريع الحقيقية المعتمدة
-              </h2>
-              <p className="text-sm sm:text-base text-[#526071] mt-3 leading-relaxed">
-                يرتبط هذا السجل مباشرة بقاعدة بيانات المنصة ولوحة التحكم الإدارية
-                (Admin Dashboard)، لتوثيق ونشر دراسات الحالة الحقيقية فور اعتماد تسليمها
-                الميداني وقياس أثرها التنموي الفعلي.
-              </p>
-            </div>
+      <section className="w-full scroll-mt-24 bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 max-w-2xl text-right">
+            <Badge
+              variant="secondary"
+              className="gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+            >
+              <Database className="size-3.5 text-[#47A3B8]" />
+              سجل المشاريع الحية ودراسات الحالة
+            </Badge>
+            <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
+              منظومة جاهزة لاستقبال ونشر المشاريع الحقيقية المعتمدة
+            </h2>
+            <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+              يرتبط هذا السجل مباشرة بقاعدة بيانات المنصة ولوحة التحكم الإدارية،
+              لتوثيق ونشر دراسات الحالة الحقيقية فور اعتماد تسليمها الميداني
+              وقياس أثرها التنموي الفعلي.
+            </p>
+          </div>
 
-            {/* Live Pipeline Architecture (3 Stages) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-              <div className="bg-white rounded-2xl p-6 border border-[#E2ECF5] shadow-xs">
-                <div className="w-10 h-10 rounded-xl bg-[#F2F8FC] border border-[#E2ECF5] flex items-center justify-center mb-4">
-                  <Sliders className="w-5 h-5 text-[#163063]" />
-                </div>
-                <span className="text-xs font-bold text-[#163063] block mb-1">
-                  المرحلة الأولى
-                </span>
-                <h3 className="text-base font-bold text-[#163063] mb-2">
-                  تأهيل واستقبال الطلب
-                </h3>
-                <p className="text-xs sm:text-sm text-[#526071] leading-relaxed">
-                  يصل الطلب عبر معالج التأهيل التفاعلي برقم مرجعي رسمي ومسارات واضحة
-                  مباشرة إلى نظام إدارة الطلبات.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-2xl p-6 border border-[#E2ECF5] shadow-xs">
-                <div className="w-10 h-10 rounded-xl bg-[#F2F8FC] border border-[#E2ECF5] flex items-center justify-center mb-4">
-                  <Database className="w-5 h-5 text-[#2360A5]" />
-                </div>
-                <span className="text-xs font-bold text-[#2360A5] block mb-1">
-                  المرحلة الثانية
-                </span>
-                <h3 className="text-base font-bold text-[#163063] mb-2">
-                  الإشراف والحوكمة في لوحة الإدارة
-                </h3>
-                <p className="text-xs sm:text-sm text-[#526071] leading-relaxed">
-                  يتابع مديرو القطاعات وفريق الحوكمة مراحل الإنجاز الميداني ونسب
-                  التنفيذ المعتمدة خطوة بخطوة.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-2xl p-6 border border-[#E2ECF5] shadow-xs">
-                <div className="w-10 h-10 rounded-xl bg-[#F2F8FC] border border-[#E2ECF5] flex items-center justify-center mb-4">
-                  <CheckCircle className="w-5 h-5 text-[#47A3B8]" />
-                </div>
-                <span className="text-xs font-bold text-[#47A3B8] block mb-1">
-                  المرحلة الثالثة
-                </span>
-                <h3 className="text-base font-bold text-[#163063] mb-2">
-                  التوثيق ونشر الأثر المعتمد
-                </h3>
-                <p className="text-xs sm:text-sm text-[#526071] leading-relaxed">
-                  عند اكتمال التسليم النهائي وقياس مؤشرات SROI، تُنشر دراسة الحالة
-                  المحققة بالأرقام والوثائق الرسمية في هذا السجل.
-                </p>
-              </div>
-            </div>
-
-            {/* Credibility & Zero Slop Pledge Banner */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E2ECF5] shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex items-start gap-4 text-right">
-                <div className="w-12 h-12 rounded-xl bg-[#163063] text-white flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-6 h-6 text-[#47A3B8]" />
-                </div>
-                <div>
-                  <h4 className="text-base font-bold text-[#163063] mb-1">
-                    ميثاق الشفافية والمصداقية المهنية
-                  </h4>
-                  <p className="text-xs sm:text-sm text-[#526071] leading-relaxed max-w-2xl">
-                    تلتزم رواسي العمر بالمصداقية المؤسسية التامة؛ لذا نتجنب تماماً نشر أي أرقام
-                    مشاريع وهمية سابقة، أو آراء عملاء مصطنعة، أو تقييمات نجوم دعائية.
-                    المشاريع المنشورة ستكون دائماً موثقة ومبنية على وقائع تسليم فعلية.
+          {/* 3-Stage Pipeline */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+            {PIPELINE_STAGES.map((stage) => {
+              const Icon = stage.icon;
+              return (
+                <article
+                  key={stage.num}
+                  className="rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] md:p-8"
+                >
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="flex size-10 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] text-[#2360A5]">
+                      <Icon className="size-5" />
+                    </div>
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#475569] tabular-nums"
+                    >
+                      {stage.num}
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold text-[#2360A5]">
+                    {stage.label}
+                  </span>
+                  <h3 className="mt-1 text-lg font-semibold text-[#1E293B] md:text-xl">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569]">
+                    {stage.desc}
                   </p>
-                </div>
-              </div>
+                </article>
+              );
+            })}
+          </div>
 
-              <div className="shrink-0 flex flex-wrap gap-3 w-full md:w-auto">
-                <Link
-                  href="/start-project"
-                  className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#163063] hover:bg-[#2360A5] text-white text-xs sm:text-sm font-bold shadow-sm transition-all"
-                >
-                  <span>ابدأ تأهيل مشروعك</span>
-                  <ArrowLeft className="w-4 h-4" />
+          {/* Credibility & Zero Slop Pledge Banner */}
+          <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-6 md:flex-row md:items-center md:p-8">
+            <div className="flex items-start gap-4 text-right">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2ECF5] bg-white text-[#2360A5]">
+                <ShieldCheck className="size-5 text-[#47A3B8]" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
+                  ميثاق الشفافية والمصداقية المهنية
+                </h3>
+                <p className="mt-1.5 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                  تلتزم رواسي العمر بالمصداقية المؤسسية التامة؛ لذا نتجنب تماماً
+                  نشر أي أرقام مشاريع وهمية سابقة أو آراء عملاء مصطنعة. المشاريع
+                  المنشورة ستكون دائماً موثقة ومبنية على وقائع تسليم فعلية.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex w-full shrink-0 flex-wrap gap-3 md:w-auto">
+              <Button
+                asChild
+                size="lg"
+                className="w-full bg-[#163063] text-white hover:bg-[#2360A5] md:w-auto"
+              >
+                <Link href="/start-project">
+                  <span>ابدأ مشروعك</span>
+                  <ArrowLeft className="size-4" />
                 </Link>
-                <Link
-                  href="/login"
-                  className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#F2F8FC] hover:bg-[#E2ECF5] text-[#2360A5] text-xs sm:text-sm font-bold border border-[#E2ECF5] transition-all"
-                >
-                  <Lock className="w-4 h-4 text-[#2360A5]" />
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="w-full border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC] md:w-auto"
+              >
+                <Link href="/login">
+                  <Lock className="size-4 text-[#2360A5]" />
                   <span>دخول لوحة التحكم</span>
                 </Link>
-              </div>
+              </Button>
             </div>
           </div>
         </div>

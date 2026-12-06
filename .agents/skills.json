@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "path": ".agents/design" },
+    { "path": ".agents/planning" },
+    { "path": ".agents/backend-security" },
+    { "path": ".agents/devops" }
+  ]
+}

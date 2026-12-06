@@ -10,49 +10,37 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ---
 
-# Rawasi Al-Omar (رواسي العمر) — Agent Engineering Guidelines & Skills Framework
+# Rawasi Al-Omar (رواسي العمر) — Admin Router & Engineering Standards
 
-This workspace is powered by three specialized Agent Skill Suites located in `.agents/skills/`:
-1. **Google Stitch Design Skills (`stitch-*`, `design-md`, `code-to-design`, `react-components`)**: Bridging Google Stitch UI designs and design tokens into production code.
-2. **Superpowers Engineering Methodology (`writing-plans`, `executing-plans`, `systematic-debugging`, `verification-before-completion`, `test-driven-development`)**: Ensuring disciplined, plan-first, verified software delivery.
-3. **Agentic Awesome Skills (`nextjs-app-router-patterns`, `react-best-practices`, `ui-ux-pro-max`, `anti-ui-slop`, `ui-motion`, `tailwind-design-system`)**: Delivering enterprise-grade UI/UX, accessibility, and high performance.
+## 1. Admin Coordinator & Subagent Routing Map
+The primary agent acts as the **Admin Coordinator**: it receives every user prompt, assesses scope, and routes specialized or multi-file tasks to the dedicated department subagent inside `.agents/plugins/rawasi-team/agents/` (trivial 1–2 edit requests may be handled directly without delegation overhead).
 
----
+| Department | Subagent (`invoke_subagent`) | Skills Folder (`.agents/skills.json`) | Owns |
+| :--- | :--- | :--- | :--- |
+| **Design & Frontend** | `design-lead` | `.agents/design/` (`shadcn-ui`, `tailwind-patterns`, `anti-ui-slop`) | UI/UX, layout, Tailwind v4, shadcn/ui, typography, 8px grid, RTL |
+| **Planning & QA** | `planning-architect` | `.agents/planning/` (`writing-plans`, `systematic-debugging`, `verification-before-completion`) | Scoping, `PROJECT_PLAN.md` alignment, root-cause plans, QA gates |
+| **Backend & Security** | `backend-security` | `.agents/backend-security/` (`nextjs-best-practices`, `zod-validation-expert`) + global `supabase` | Route Handlers, `src/proxy.ts`, Supabase/RLS, RBAC, Zod validation |
+| **DevOps & Release** | `devops-engineer` | `.agents/devops/` (`release-devops`) | `pnpm build`, ESLint, Windows preview server, Git `origin`/`upstream` & Vercel |
 
-## 1. Project Standards & Brand System
-- **Client & Identity**: Rawasi Al-Omar (رواسي العمر) — Enterprise consulting and turnkey execution startup.
-- **Aesthetic Direction**: Crisp, bright, airy light-mode architectural look with generous whitespace. Strictly avoid dark moody themes, browns, or golds.
-- **Brand Palette**:
-  - Dominant Background: Crisp White (`#FFFFFF`)
-  - Architectural Soft Tint: Pale Ice Blue (`#F2F8FC`)
-  - Border Accents: Cool Border (`#E2ECF5`)
-  - Primary Brand / Headings: Deep Royal Navy (`#163063`)
-  - Secondary Accents: Corporate Blue (`#2360A5`), Bright Sky Cerulean (`#3488C4`), Soft Turquoise Teal (`#47A3B8`)
-- **Typography & Direction**:
-  - Default direction: RTL (`dir="rtl"`, Arabic first).
-  - Primary Arabic Font: `IBM Plex Sans Arabic`
-  - English Font: `IBM Plex Sans`
+- For cross-domain tasks (e.g., new feature = API + UI), run `planning-architect` first if complex, then dispatch `backend-security` and `design-lead` in parallel, followed by `devops-engineer` verification.
 
 ---
 
-## 2. Google Stitch UI Integration Protocol
-When consuming or integrating designs created in Google Stitch:
-- **Design Tokens**: Read tokens and typography from `DESIGN.md` or Stitch exports and map them directly to Tailwind classes and CSS variables.
-- **Component Translation**: Use the `stitch-ui-design` and `react-components` skill guidelines to break down full-page layouts into modular, reusable components inside `src/components/`.
-- **Responsive Architecture**: Ensure every Stitch screen translates seamlessly across mobile (375px+), tablet (768px+), and desktop (1280px+).
+## 2. Brand Identity, Typography & RTL System
+- **Client & Aesthetic:** Rawasi Al-Omar (رواسي العمر) — crisp, bright, airy light-mode architectural UI with generous whitespace. Strictly avoid dark moody themes, browns, or golds.
+- **Palette:**
+  - Background Surface: `#FFFFFF` | Soft Tint: `#F2F8FC` | Border: `#E2ECF5`
+  - Primary / Headings: `#163063` | Secondary: `#2360A5`, `#3488C4`, `#47A3B8`
+  - Body Copy: `#475569` (`leading-[1.65]`) | Subheadings: `#1E293B`
+- **Typography & Direction (`dir="rtl"`):**
+  - Primary Arabic: `IBM Plex Sans Arabic` (`font-sans`) | English: `IBM Plex Sans`
+  - Metrics, Reference IDs (`RAO-2026-XXX`), step indices (`01`), phones, emails, dates, SROI: `JetBrains Mono` (`font-mono`).
+  - Wrap all LTR tokens in `<span dir="ltr" className="inline-block whitespace-nowrap">` so they never flip or break awkwardly in RTL.
+- **8px Spacing Grid:** Sections `py-16 md:py-24` (`scroll-mt-24`), container `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`, cards `p-6 md:p-8 rounded-2xl`, gaps `gap-6`/`gap-8`, table rows `min-h-12`.
 
 ---
 
-## 3. Superpowers Execution Workflow
-Follow the disciplined software engineering lifecycle:
-1. **Plan First**: Before executing multi-step changes, structure clear work items aligned with [PROJECT_PLAN.md](file:///d:/DEV/ACTIVE/rawasialomar/PROJECT_PLAN.md).
-2. **Systematic Implementation**: Build iteratively; avoid massive monolithic edits.
-3. **Verification Before Completion**: Run automated checks (`pnpm run build`, linting, route checks) to verify that zero errors or regressions exist before reporting completion.
-
----
-
-## 4. Next.js 15/16 & React 19 Core Engineering Rules
-- **Server Components by Default**: All components in `src/app/` are Server Components unless interactivity (`useState`, `useEffect`, `framer-motion`) requires `"use client"`.
-- **Client Islands**: Keep `"use client"` boundaries as small as possible at the leaf component level.
-- **No UI Slop**: Maintain pixel-perfect alignments, intentional micro-interactions (Framer Motion), clean accessible interactive states (`hover`, `focus-visible`, `active`), and zero placeholder lorem-ipsum content.
-
+## 3. Core Engineering & Deployment Rules
+- **Next.js 16 & React 19:** Server Components by default in `src/app/`; keep `"use client"` leaf boundaries minimal; avoid synchronous `setState` inside `useEffect`.
+- **Verification Gate:** Run `pnpm exec eslint <changed-files>` and `pnpm build` (exit `0`) before declaring completion.
+- **Windows & Remotes:** Use PowerShell 5.1 `; if ($LASTEXITCODE -eq 0) { ... }` (never `&&`). Stop any active `next start` task before `pnpm build`. Push releases to both `origin main` and `upstream main` (Vercel live deployment) only when requested.

@@ -13,10 +13,9 @@ import {
 import { OFFICIAL_SERVICES } from "@/data/siteContent";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 
 function getServiceIcon(slug: string) {
-  const iconClass = "size-5 text-[#2360A5]";
+  const iconClass = "size-5 text-[#2360A5] transition-colors group-hover:text-[#163063]";
   switch (slug) {
     case "project-design":
       return <FileSpreadsheet className={iconClass} />;
@@ -40,22 +39,22 @@ export function HomeSectors() {
     <section
       id="sectors"
       dir="rtl"
-      className="w-full scroll-mt-24 border-y border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24"
+      className="w-full scroll-mt-24 border-y border-[#E2ECF5] bg-[#F2F8FC]/60 py-12 sm:py-16 md:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-5 md:mb-12 md:flex-row md:items-end">
           <div className="max-w-2xl text-right">
             <Badge
               variant="secondary"
-              className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
+              className="border border-[#3488C4]/20 bg-white px-3 py-1 text-xs font-semibold text-[#2360A5]"
             >
               منظومة الخدمات الرسمية المعتمدة
             </Badge>
             <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
               خدماتنا الست الأساسية
             </h2>
-            <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+            <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:mt-3 md:text-base">
               حلول استشارية وتنفيذية متكاملة تغطي دورة حياة المشاريع والتطوير
               المؤسسي وفق اشتراطات الجهات المانحة والمشرفة بالمملكة.
             </p>
@@ -65,7 +64,7 @@ export function HomeSectors() {
             asChild
             variant="outline"
             size="lg"
-            className="w-fit border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+            className="w-fit border-[#CBD5E1] bg-white text-[#163063] hover:border-[#3488C4] hover:bg-[#F2F8FC]"
           >
             <Link href="/sectors">
               <span>كافة تفاصيل الخدمات</span>
@@ -74,82 +73,49 @@ export function HomeSectors() {
           </Button>
         </div>
 
-        {/* Clean 6-Card Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        {/* Calm Executive 6-Card Grid */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {OFFICIAL_SERVICES.map((srv) => (
-            <article
+            <Link
               key={srv.slug}
-              className="flex h-full flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] md:p-8"
+              href={`/sectors/${srv.slug}`}
+              className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white p-5 text-right transition-all duration-200 hover:border-[#3488C4] hover:shadow-[0_8px_24px_rgba(22,48,99,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4] md:p-8"
             >
+              {/* Subtle Top Architectural Accent Hairline on Hover */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l from-[#163063] via-[#3488C4] to-[#47A3B8] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
+
               <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex size-10 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] transition-colors duration-200 group-hover:border-[#3488C4]/30 group-hover:bg-[#E2ECF5]/60">
                     {getServiceIcon(srv.slug)}
                   </div>
                   <span
                     dir="ltr"
-                    className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#475569] tabular-nums"
+                    className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#475569]/80 tabular-nums transition-colors duration-200 group-hover:text-[#2360A5]"
                   >
                     {srv.number}
                   </span>
                 </div>
 
-                <div className="mt-5 space-y-1">
-                  <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
-                    {srv.title}
-                  </h3>
-                  {srv.enTitle && (
-                    <p
-                      dir="ltr"
-                      className="text-right font-sans text-xs font-medium text-[#475569]/80"
-                    >
-                      {srv.enTitle}
-                    </p>
-                  )}
-                </div>
+                <h3 className="mt-5 text-lg font-bold leading-snug text-[#163063] transition-colors duration-200 group-hover:text-[#2360A5] md:text-xl">
+                  {srv.title}
+                </h3>
 
-                <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+                <p className="mt-2.5 line-clamp-3 text-[15px] font-normal leading-[1.65] text-[#475569]">
                   {srv.summary}
                 </p>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {srv.tags.slice(0, 3).map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="rounded-md border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
               </div>
 
-              <div className="mt-6">
-                <Separator className="mb-4 bg-[#E2ECF5]" />
-                <div className="flex items-center justify-between gap-2">
-                  <Button
-                    asChild
-                    size="sm"
-                    className="bg-[#163063] font-semibold text-white hover:bg-[#2360A5]"
-                  >
-                    <Link href={`/start-project?service=${srv.slug}`}>
-                      <span>اطلب الخدمة</span>
-                      <ArrowLeft className="size-3.5" />
-                    </Link>
-                  </Button>
-
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
-                  >
-                    <Link href={`/sectors/${srv.slug}`}>التفاصيل والمخرجات</Link>
-                  </Button>
-                </div>
+              <div className="mt-5 border-t border-[#E2ECF5] pt-4 md:mt-6">
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#2360A5] transition-colors duration-200 group-hover:text-[#163063]">
+                  <span>استعراض التفاصيل والمخرجات</span>
+                  <ArrowLeft className="size-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </div>

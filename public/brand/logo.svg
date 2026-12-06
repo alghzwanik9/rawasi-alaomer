@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" fill="none">
-  <!-- Architectural 4-Bar Pillar / Arch Symbol -->
-  <g transform="translate(10, 8)">
-    <!-- Pillar 1: Deep Royal Navy -->
-    <rect x="0" y="16" width="7" height="32" rx="3.5" fill="#163063"/>
-    <!-- Pillar 2: Corporate Blue -->
-    <rect x="12" y="8" width="7" height="40" rx="3.5" fill="#2360A5"/>
-    <!-- Pillar 3: Bright Sky Cerulean -->
-    <rect x="24" y="0" width="7" height="48" rx="3.5" fill="#3488C4"/>
-    <!-- Pillar 4: Turquoise Teal -->
-    <rect x="36" y="12" width="7" height="36" rx="3.5" fill="#47A3B8"/>
-    <!-- Overarching Connecting Arch Wave -->
-    <path d="M-2 48 C 12 44, 30 44, 46 48" stroke="#163063" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <!-- Signature 4-Pillar Slanted Architectural Emblem + Teal Horizon Arc -->
+  <g transform="translate(8, 8)">
+    <!-- Pillar 1: Deep Royal Navy (Foundation Tower) -->
+    <polygon points="6,41.2 8.9,23 15.7,19.5 12.5,39.6" fill="#163063"/>
+    <!-- Pillar 2: Corporate Blue (Rising Tower) -->
+    <polygon points="16.5,38.9 20.4,14.5 27.4,11 23,38.2" fill="#2360A5"/>
+    <!-- Pillar 3: Sky Cerulean (Apex Spire) -->
+    <polygon points="27,38.2 32.1,6.5 39.2,3 33.5,38.6" fill="#3488C4"/>
+    <!-- Pillar 4: Turquoise Teal (Sustainability Tower) -->
+    <polygon points="37.5,39.4 41,17.5 48.3,14 44,40.9" fill="#47A3B8"/>
+    <!-- Curved Turquoise-Teal Architectural Horizon Arc -->
+    <path d="M3 45.2 C 16.5 39.6, 39.5 39.6, 53 45.2" stroke="#47A3B8" stroke-width="2.6" stroke-linecap="round"/>
   </g>
-  
+
   <!-- Arabic Brand Typography -->
-  <text x="68" y="34" font-family="'IBM Plex Sans Arabic', sans-serif" font-size="24" font-weight="700" fill="#163063" letter-spacing="-0.5">رواسي العمر</text>
+  <text x="74" y="34" font-family="'IBM Plex Sans Arabic', sans-serif" font-size="24" font-weight="700" fill="#163063" letter-spacing="-0.5">رواسي العمر</text>
   <!-- Institutional Subtitle -->
-  <text x="70" y="49" font-family="'IBM Plex Sans Arabic', sans-serif" font-size="10.5" font-weight="500" fill="#526071" letter-spacing="0.2">للتطوير والاستدامة المؤسسية</text>
+  <text x="76" y="49" font-family="'IBM Plex Sans Arabic', sans-serif" font-size="10.5" font-weight="500" fill="#475569" letter-spacing="0.2">للتطوير والاستدامة المؤسسية</text>
 </svg>

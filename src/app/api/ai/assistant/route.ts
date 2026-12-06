@@ -112,7 +112,7 @@ function buildExecutiveWhatsappUrl(params: {
 ${params.entityName ? `*الجهة:* ${params.entityName}\n` : ""}${params.sectorName ? `*القطاع المطلوب:* ${params.sectorName}\n` : ""}${params.cityName ? `*المدينة:* ${params.cityName}\n` : ""}${params.projectSummary ? `*ملخص الاحتياج:* ${params.projectSummary}\n` : ""}
 نأمل التنسيق لبدء الدراسة الهندسية وتحديد موعد للنقاش. شكراً لكم.`;
 
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966538881885";
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
@@ -252,7 +252,7 @@ function getSmartFallbackResponse(userPrompt: string): {
     p.includes("رقم") ||
     p.includes("هاتف")
   ) {
-    const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966538881885";
+    const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
     const directUrl =
       `https://wa.me/${whatsappNumber}?text=` +
       encodeURIComponent(

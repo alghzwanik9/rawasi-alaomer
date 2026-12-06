@@ -47,11 +47,11 @@ export default function SectorsOverviewPage() {
   return (
     <div dir="rtl" className="w-full bg-white">
       {/* Hero Section */}
-      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24">
+      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-12 sm:py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <Badge
             variant="secondary"
-            className="mb-6 gap-2 border border-[#3488C4]/20 bg-[#F2F8FC] px-3.5 py-1 text-xs font-semibold text-[#2360A5]"
+            className="mb-4 gap-2 border border-[#3488C4]/20 bg-white px-3.5 py-1 text-xs font-semibold text-[#2360A5] md:mb-6"
           >
             <Layers className="size-3.5 text-[#2360A5]" />
             المنظومة التنفيذية والاستشارية المعتمدة
@@ -60,7 +60,7 @@ export default function SectorsOverviewPage() {
           <h1 className="mx-auto max-w-3xl text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] md:text-[42px]">
             خدماتنا الست المعتمدة
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:mt-4 md:text-base">
             منظومة خدمات مهنية موثقة من واقع الدليل الرسمي لشركة رواسي العمر،
             تغطي دورة حياة المشاريع كاملة من بلورة الفكرة وبناء الميزانيات حتى
             المتابعة الميدانية والإغلاق المعتمد وقياس الأثر المستدام.
@@ -68,11 +68,8 @@ export default function SectorsOverviewPage() {
         </div>
       </section>
 
-      {/* Strategic Partnership Trust Ribbon */}
-      <StrategicPartnershipBanner variant="compact" />
-
-      {/* Services List */}
-      <section className="w-full scroll-mt-24 border-t border-[#E2ECF5] bg-[#F2F8FC]/60 py-16 md:py-24">
+      {/* Services List — Prioritized Immediately Above the Fold */}
+      <section className="w-full scroll-mt-24 bg-[#F2F8FC]/40 py-12 sm:py-16 md:py-20">
         <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 md:space-y-8 lg:px-8">
           {OFFICIAL_SERVICES.map((sector) => (
             <article
@@ -195,6 +192,12 @@ export default function SectorsOverviewPage() {
           ))}
         </div>
       </section>
+
+      {/* Strategic Partnership Trust Ribbon */}
+      <StrategicPartnershipBanner
+        variant="compact"
+        className="border-t border-[#E2ECF5]"
+      />
     </div>
   );
 }

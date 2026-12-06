@@ -29,6 +29,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface ServiceOption {
@@ -409,7 +410,7 @@ export function ProjectWizard() {
 
           <div className="hidden items-center gap-4 text-[#475569] sm:flex">
             <a
-              href="tel:+966538881885"
+              href={OFFICIAL_CONTACT.telUrl}
               className="inline-flex items-center gap-1.5 font-medium text-[#2360A5] transition-colors hover:text-[#163063]"
             >
               <Phone className="size-3.5" />
@@ -417,17 +418,17 @@ export function ProjectWizard() {
                 dir="ltr"
                 className="inline-block whitespace-nowrap font-mono tabular-nums"
               >
-                +966 53 888 1885
+                {OFFICIAL_CONTACT.display}
               </span>
             </a>
             <span className="text-[#CBD5E1]">|</span>
             <a
-              href="mailto:info@rawasialomar.sa"
+              href={`mailto:${OFFICIAL_CONTACT.email}`}
               className="inline-flex items-center gap-1.5 text-[#475569] transition-colors hover:text-[#163063]"
             >
               <Mail className="size-3.5 text-[#2360A5]" />
               <span dir="ltr" className="inline-block whitespace-nowrap">
-                info@rawasialomar.sa
+                {OFFICIAL_CONTACT.email}
               </span>
             </a>
           </div>
@@ -671,7 +672,7 @@ export function ProjectWizard() {
                       dir="ltr"
                       className="inline-block whitespace-nowrap font-mono font-medium text-[#163063]"
                     >
-                      +966 53 888 1885
+                      {OFFICIAL_CONTACT.display}
                     </span>
                     {"\u200F"}.
                   </p>
@@ -721,9 +722,16 @@ export function ProjectWizard() {
                         الخطوة{" "}
                         <span
                           dir="ltr"
-                          className="inline-block whitespace-nowrap font-mono"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
                         >
-                          01 / 04
+                          01
+                        </span>{" "}
+                        من{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
+                        >
+                          04
                         </span>{" "}
                         — تصنيف الكيان
                       </span>
@@ -823,9 +831,16 @@ export function ProjectWizard() {
                         الخطوة{" "}
                         <span
                           dir="ltr"
-                          className="inline-block whitespace-nowrap font-mono"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
                         >
-                          02 / 04
+                          02
+                        </span>{" "}
+                        من{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
+                        >
+                          04
                         </span>{" "}
                         — متطلبات المشروع
                       </span>
@@ -945,9 +960,16 @@ export function ProjectWizard() {
                         الخطوة{" "}
                         <span
                           dir="ltr"
-                          className="inline-block whitespace-nowrap font-mono"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
                         >
-                          03 / 04
+                          03
+                        </span>{" "}
+                        من{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
+                        >
+                          04
                         </span>{" "}
                         — الإطار الجغرافي والمالي
                       </span>
@@ -1120,9 +1142,16 @@ export function ProjectWizard() {
                         الخطوة{" "}
                         <span
                           dir="ltr"
-                          className="inline-block whitespace-nowrap font-mono"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
                         >
-                          04 / 04
+                          04
+                        </span>{" "}
+                        من{" "}
+                        <span
+                          dir="ltr"
+                          className="inline-block whitespace-nowrap font-mono tabular-nums"
+                        >
+                          04
                         </span>{" "}
                         — بيانات التواصل والاعتماد
                       </span>
@@ -1203,7 +1232,7 @@ export function ProjectWizard() {
                             dir="ltr"
                             value={contactPhone}
                             onChange={(e) => setContactPhone(e.target.value)}
-                            placeholder="+966 53 888 1885"
+                            placeholder={OFFICIAL_CONTACT.display}
                             className={cn(INPUT_CLASS, "font-mono text-right")}
                           />
                         </div>

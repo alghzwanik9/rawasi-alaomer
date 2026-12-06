@@ -6,15 +6,11 @@ import {
   X,
   Send,
   Sparkles,
-  ExternalLink,
   ChevronDown,
   RefreshCw,
-  Building2,
-  FileCheck2,
-  ShieldCheck,
-  CheckCircle2,
   ArrowUpRight,
 } from "lucide-react";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 
 interface Message {
   id: string;
@@ -56,21 +52,30 @@ export function AIAssistantWidget() {
   const [hasUnread, setHasUnread] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const hasHydratedSessionRef = useRef(false);
+  const msgCounterRef = useRef(0);
 
-  // Load chat session from sessionStorage
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed);
+  const handleToggleOpen = () => {
+    const nextOpen = !isOpen;
+    if (nextOpen) {
+      setHasUnread(false);
+      if (!hasHydratedSessionRef.current) {
+        hasHydratedSessionRef.current = true;
+        try {
+          const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setMessages(parsed);
+            }
+          }
+        } catch {
+          // sessionStorage unavailable
         }
       }
-    } catch {
-      // sessionStorage unavailable
     }
-  }, []);
+    setIsOpen(nextOpen);
+  };
 
   // Save chat session to sessionStorage
   useEffect(() => {
@@ -92,18 +97,18 @@ export function AIAssistantWidget() {
 
   // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
-      setHasUnread(false);
-      setTimeout(() => inputRef.current?.focus(), 200);
-    }
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 200);
+    return () => window.clearTimeout(timer);
   }, [isOpen]);
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputValue).trim();
     if (!text || isLoading) return;
 
+    msgCounterRef.current += 1;
     const userMessage: Message = {
-      id: `usr_${Date.now()}`,
+      id: `usr_${msgCounterRef.current}`,
       role: "user",
       content: text,
       createdAt: new Date().toISOString(),
@@ -132,8 +137,9 @@ export function AIAssistantWidget() {
 
       const data = await res.json();
 
+      msgCounterRef.current += 1;
       const assistantMessage: Message = {
-        id: `ast_${Date.now()}`,
+        id: `ast_${msgCounterRef.current}`,
         role: "assistant",
         content:
           data.reply ||
@@ -148,11 +154,11 @@ export function AIAssistantWidget() {
         setHasUnread(true);
       }
     } catch {
+      msgCounterRef.current += 1;
       const fallbackMessage: Message = {
-        id: `err_${Date.now()}`,
+        id: `err_${msgCounterRef.current}`,
         role: "assistant",
-        content:
-          "نعتذر، تعذر الاتصال المباشر بالخادم في هذه اللحظة. يسعدنا تواصلكم المباشر مع إدارة رواسي العمر عبر واتساب على الرقم: **+966 57 599 9956**.",
+        content: `نعتذر، تعذر الاتصال المباشر بالخادم في هذه اللحظة. يسعدنا تواصلكم المباشر مع إدارة رواسي العمر عبر واتساب على الرقم: **${OFFICIAL_CONTACT.display}**.`,
         suggestions: ["المتابعة عبر واتساب", "أدلة مرجع الجمعيات"],
         createdAt: new Date().toISOString(),
       };
@@ -169,31 +175,33 @@ export function AIAssistantWidget() {
 
   return (
     <div dir="rtl" className="relative font-sans text-right">
-      {/* Floating Launcher Button */}
-      <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 group/fab">
-        {!isOpen && (
-          <button
-            onClick={() => setIsOpen(true)}
-            className="pointer-events-none hidden items-center gap-2 rounded-full border border-[#E2ECF5] bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#163063] opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover/fab:pointer-events-auto group-hover/fab:opacity-100 sm:flex"
-          >
-            <span className="size-1.5 rounded-full bg-[#47A3B8]" />
-            <span>استشر مساعد رواسي الذكي</span>
-            <Sparkles className="size-3.5 text-[#47A3B8]" />
-          </button>
-        )}
-
+      {/* Single Accessible Floating Launcher Button */}
+      <div className="fixed bottom-5 left-5 z-50 sm:bottom-6 sm:left-6">
         <button
-          onClick={() => setIsOpen(!isOpen)}
+          type="button"
+          onClick={handleToggleOpen}
           aria-label={isOpen ? "إغلاق المساعد الذكي" : "استشر مساعد رواسي الذكي"}
-          title="استشر مساعد رواسي الذكي"
-          className={`relative flex w-12 h-12 items-center justify-center rounded-full shadow-md transition-all duration-200 ${
+          aria-expanded={isOpen}
+          title={isOpen ? "إغلاق المساعد الذكي" : "استشر مساعد رواسي الذكي"}
+          className={`group relative flex size-12 items-center justify-center rounded-full shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4] focus-visible:ring-offset-2 ${
             isOpen
-              ? "bg-[#163063] text-white rotate-90"
+              ? "bg-[#163063] text-white"
               : "bg-[#163063] text-white hover:bg-[#2360A5]"
           }`}
         >
+          {!isOpen && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-14 top-1/2 hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#E2ECF5] bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#163063] opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:flex"
+            >
+              <span className="size-1.5 rounded-full bg-[#47A3B8]" />
+              <span>استشر مساعد رواسي الذكي</span>
+              <Sparkles className="size-3.5 text-[#47A3B8]" />
+            </span>
+          )}
+
           {isOpen ? (
-            <X className="size-5" />
+            <X className="size-5 transition-transform duration-200" />
           ) : (
             <>
               <MessageSquare className="size-5" />
@@ -371,7 +379,7 @@ export function AIAssistantWidget() {
             <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
               <span>رواسي العمر — جهة واحدة، مسار واضح</span>
               <span dir="ltr" className="inline-block whitespace-nowrap font-mono">
-                +966 53 888 1885
+                {OFFICIAL_CONTACT.display}
               </span>
             </div>
           </div>

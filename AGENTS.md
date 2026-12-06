@@ -10,19 +10,21 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ---
 
-# Rawasi Al-Omar (رواسي العمر) — Admin Router & Engineering Standards
+# Rawasi Al-Omar (رواسي العمر) — Engineering Standards & Skills Map
 
-## 1. Admin Coordinator & Subagent Routing Map
-The primary agent acts as the **Admin Coordinator**: it receives every user prompt, assesses scope, and routes specialized or multi-file tasks to the dedicated department subagent inside `.agents/plugins/rawasi-team/agents/` (trivial 1–2 edit requests may be handled directly without delegation overhead).
+## 1. Direct Execution Mode & Categorized Skills Map
+The primary agent executes all tasks **directly** in a single unified context — do **not** spawn subagents automatically (subagents like `browser` or `research` are only used when explicitly requested by the user or strictly necessary for external web inspection).
 
-| Department | Subagent (`invoke_subagent`) | Skills Folder (`.agents/skills.json`) | Owns |
+Before executing a specialized task, read only the relevant `SKILL.md` file(s) from the matching category in `.agents/skills.json`:
+
+| Category | Skills Folder (`.agents/skills.json`) | Included Skills | Scope |
 | :--- | :--- | :--- | :--- |
-| **Design & Frontend** | `design-lead` | `.agents/design/` (`shadcn-ui`, `tailwind-patterns`, `anti-ui-slop`) | UI/UX, layout, Tailwind v4, shadcn/ui, typography, 8px grid, RTL |
-| **Planning & QA** | `planning-architect` | `.agents/planning/` (`writing-plans`, `systematic-debugging`, `verification-before-completion`) | Scoping, `PROJECT_PLAN.md` alignment, root-cause plans, QA gates |
-| **Backend & Security** | `backend-security` | `.agents/backend-security/` (`nextjs-best-practices`, `zod-validation-expert`) + global `supabase` | Route Handlers, `src/proxy.ts`, Supabase/RLS, RBAC, Zod validation |
-| **DevOps & Release** | `devops-engineer` | `.agents/devops/` (`release-devops`) | `pnpm build`, ESLint, Windows preview server, Git `origin`/`upstream` & Vercel |
+| **Design & Frontend** | `.agents/design/` | `shadcn-ui`, `tailwind-patterns`, `anti-ui-slop` | UI/UX, layout, Tailwind v4, shadcn/ui, typography, 8px grid, RTL |
+| **Planning & QA** | `.agents/planning/` | `writing-plans`, `systematic-debugging`, `verification-before-completion` | Scoping, `PROJECT_PLAN.md` alignment, root-cause debugging, QA gates |
+| **Backend & Security** | `.agents/backend-security/` | `nextjs-best-practices`, `zod-validation-expert` (+ global `supabase`) | Route Handlers, `src/proxy.ts`, Supabase/RLS, RBAC, Zod validation |
+| **DevOps & Release** | `.agents/devops/` | `release-devops` | `pnpm build`, ESLint, Windows preview server, Git `origin`/`upstream` & Vercel |
 
-- For cross-domain tasks (e.g., new feature = API + UI), run `planning-architect` first if complex, then dispatch `backend-security` and `design-lead` in parallel, followed by `devops-engineer` verification.
+- Execute cross-domain work sequentially in the main session (plan/scope → backend & UI edits → verify with ESLint & `pnpm build`), loading only the skills relevant to the active step to keep context lean and token usage low.
 
 ---
 

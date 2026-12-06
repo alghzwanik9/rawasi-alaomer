@@ -19,6 +19,7 @@ import { Procedure } from "@/data/marjeaSeed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface UnifiedProcedureCardProps {
@@ -86,7 +87,7 @@ ${procedure.steps
 
 ================================================================================
 لطلب مساندة تنفيذية متكاملة:
-هاتف / واتساب: +966538881885 | المنصة: https://rawasialomar.sa/start-project
+هاتف / واتساب: ${OFFICIAL_CONTACT.display} | المنصة: https://rawasialomar.sa/start-project
 ================================================================================`;
 
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });

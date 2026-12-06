@@ -49,11 +49,11 @@ export function HomeTracks() {
   return (
     <section
       dir="rtl"
-      className="w-full scroll-mt-24 bg-white py-16 md:py-24"
+      className="w-full scroll-mt-24 bg-white py-12 sm:py-16 md:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="mb-12 max-w-2xl text-right">
+        <div className="mb-8 max-w-2xl text-right md:mb-12">
           <Badge
             variant="secondary"
             className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
@@ -63,24 +63,24 @@ export function HomeTracks() {
           <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
             وجهتان متكاملتان تلبيان تطلعات شركاء النجاح
           </h2>
-          <p className="mt-3 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
+          <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:mt-3 md:text-base">
             صممت رواسي العمر مساراتها لتقديم حلول تنفيذية دقيقة تلائم الاحتياجات
             المؤسسية للجهات غير الربحية والأهداف التوسعية للشركات الاستثمارية.
           </p>
         </div>
 
         {/* Balanced Symmetrical Dual-Track Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:gap-8">
           {TRACKS.map((track) => {
             const Icon = track.icon;
             return (
               <article
                 key={track.id}
-                className="flex h-full flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-6 text-right transition-all duration-200 hover:border-[#3488C4] hover:shadow-xs md:p-8"
+                className="flex h-full flex-col justify-between rounded-2xl border border-[#E2ECF5] bg-white p-5 text-right transition-all duration-200 hover:border-[#3488C4] hover:shadow-xs md:p-8"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-11 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] text-[#2360A5]">
+                    <div className="flex size-10 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC] text-[#2360A5] md:size-11">
                       <Icon className="size-5" />
                     </div>
                     <Badge
@@ -91,7 +91,7 @@ export function HomeTracks() {
                     </Badge>
                   </div>
 
-                  <div className="mt-5 space-y-2">
+                  <div className="mt-4 space-y-2 md:mt-5">
                     <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
                       {track.title}
                     </h3>
@@ -100,13 +100,13 @@ export function HomeTracks() {
                     </p>
                   </div>
 
-                  <Separator className="my-6 bg-[#E2ECF5]" />
+                  <Separator className="my-5 bg-[#E2ECF5] md:my-6" />
 
-                  <ul className="space-y-3">
+                  <ul className="space-y-2.5 md:space-y-3">
                     {track.points.map((point) => (
                       <li
                         key={point}
-                        className="flex items-start gap-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base"
+                        className="flex items-start gap-2.5 text-sm font-normal leading-[1.65] text-[#475569] md:text-base"
                       >
                         <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-[#3488C4]/20 bg-[#F2F8FC] text-[#2360A5]">
                           <Check className="size-3" />
@@ -117,7 +117,7 @@ export function HomeTracks() {
                   </ul>
                 </div>
 
-                <div className="mt-8 border-t border-[#E2ECF5] pt-5">
+                <div className="mt-6 border-t border-[#E2ECF5] pt-4 md:mt-8 md:pt-5">
                   <Button
                     asChild
                     variant="outline"

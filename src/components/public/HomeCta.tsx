@@ -12,7 +12,7 @@ export function HomeCta() {
   return (
     <section
       dir="rtl"
-      className="relative w-full scroll-mt-24 overflow-hidden bg-gradient-to-bl from-[#163063] via-[#132B59] to-[#0F244D] py-14 text-center text-white sm:py-16 md:py-24"
+      className="relative w-full scroll-mt-24 overflow-hidden bg-gradient-to-bl from-[#163063] via-[#132B59] to-[#0F244D] py-10 text-center text-white sm:py-12 md:py-14"
     >
       {/* Subtle Architectural Grid & Horizon Arc Overlay */}
       <svg
@@ -42,7 +42,7 @@ export function HomeCta() {
         viewBox="0 0 1200 220"
         fill="none"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-20 md:h-40"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-20 md:h-28"
       >
         <path
           d="M0 190 C 320 70, 880 70, 1200 190"
@@ -57,7 +57,7 @@ export function HomeCta() {
       </svg>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto max-w-3xl">
             <Badge
               variant="secondary"
               className="gap-2 border border-[#47A3B8]/35 bg-[#47A3B8]/15 px-3.5 py-1 text-xs font-semibold text-[#E2ECF5]"
@@ -66,7 +66,7 @@ export function HomeCta() {
               ابدأ خطوتك الأولى بثقة
             </Badge>
 
-            <h2 className="mt-4 text-2xl font-bold leading-snug text-white sm:text-3xl md:text-[34px]">
+            <h2 className="mt-3 text-2xl font-bold leading-snug text-white sm:text-3xl md:text-[32px]">
               هل أنت مستعد لبدء مشروعك القادم بثقة واستدامة؟
             </h2>
 
@@ -76,7 +76,7 @@ export function HomeCta() {
             </p>
 
             {/* Primary & Secondary CTAs */}
-            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-5 flex flex-col items-stretch justify-center gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 asChild
                 size="xl"
@@ -106,7 +106,7 @@ export function HomeCta() {
             </div>
 
             {/* Trust & Direct Executive Phone Strip */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 border-t border-white/15 pt-6 text-xs text-[#E2ECF5]/85 sm:mt-8 sm:text-sm">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-xs text-[#E2ECF5]/85 sm:mt-6 sm:text-sm">
               <a
                 href={OFFICIAL_CONTACT.telUrl}
                 className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-[#47A3B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47A3B8] rounded"

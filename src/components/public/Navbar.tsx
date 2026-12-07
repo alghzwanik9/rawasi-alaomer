@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ArrowLeft, User } from "lucide-react";
+import { Menu, ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -82,18 +82,6 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Button
             asChild
-            variant="ghost"
-            size="sm"
-            className="hidden text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063] sm:inline-flex"
-          >
-            <Link href="/login">
-              <User className="size-4 text-[#2360A5]" />
-              <span>بوابة الموظفين</span>
-            </Link>
-          </Button>
-
-          <Button
-            asChild
             size="default"
             className="rounded-lg bg-[#163063] px-4 font-semibold text-white hover:bg-[#2360A5]"
           >
@@ -166,23 +154,6 @@ export function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <span>ابدأ مشروعك</span>
-                    <ArrowLeft className="size-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="w-full justify-between border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
-                >
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <span className="flex items-center gap-2">
-                      <User className="size-4 text-[#2360A5]" />
-                      بوابة الموظفين
-                    </span>
                     <ArrowLeft className="size-4" />
                   </Link>
                 </Button>

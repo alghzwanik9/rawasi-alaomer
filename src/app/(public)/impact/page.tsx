@@ -13,7 +13,6 @@ import {
   Database,
   Sliders,
   CheckCircle,
-  Lock,
 } from "lucide-react";
 import { TURNKEY_BLUEPRINTS, STRUCTURAL_METRICS } from "@/data/siteContent";
 import { Badge } from "@/components/ui/badge";
@@ -369,17 +368,6 @@ export default function ImpactPage() {
                 <Link href="/start-project">
                   <span>ابدأ مشروعك</span>
                   <ArrowLeft className="size-4" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="w-full border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC] md:w-auto"
-              >
-                <Link href="/login">
-                  <Lock className="size-4 text-[#2360A5]" />
-                  <span>دخول لوحة التحكم</span>
                 </Link>
               </Button>
             </div>

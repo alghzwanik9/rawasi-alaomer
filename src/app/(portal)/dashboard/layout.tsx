@@ -19,6 +19,7 @@ import {
   Briefcase,
   Target,
   ShieldCheck,
+  LayoutTemplate,
 } from "lucide-react";
 import {
   DEMO_USERS,
@@ -63,6 +64,11 @@ const NAV_LINKS = [
     label: "إدارة مرجع الجمعيات (CMS)",
     href: "/dashboard/marjea-cms",
     icon: BookOpenCheck,
+  },
+  {
+    label: "تزيين وإدارة الواجهة",
+    href: "/dashboard/site-cms",
+    icon: LayoutTemplate,
   },
   {
     label: "الحوكمة والرقابة",

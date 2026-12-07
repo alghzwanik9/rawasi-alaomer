@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { SEEDED_PORTFOLIO_PROJECTS, PortfolioProject } from "@/data/portalEnterpriseSeed";
+import { revalidatePath } from "next/cache";
+import { PortfolioProject } from "@/data/portalEnterpriseSeed";
 import { getAuthenticatedStaffUser, getSupabaseAdminClient } from "@/lib/supabase/server";
-
-let memoryProjects: PortfolioProject[] = [...SEEDED_PORTFOLIO_PROJECTS];
+import {
+  getMemoryPortfolioProjects,
+  setMemoryPortfolioProjects,
+} from "@/lib/siteCmsStore";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -24,7 +27,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  let filtered = [...memoryProjects];
+  let filtered = [...getMemoryPortfolioProjects()];
   if (sector && sector !== "all") {
     filtered = filtered.filter((p) => p.sectorSlug === sector);
   }
@@ -68,7 +71,9 @@ export async function POST(req: NextRequest) {
     completionDate: body.completionDate || new Date().toISOString().split("T")[0],
   };
 
-  memoryProjects.unshift(newProject);
+  const current = getMemoryPortfolioProjects();
+  setMemoryPortfolioProjects([newProject, ...current]);
+  revalidatePath("/");
 
   const supabase = getSupabaseAdminClient();
   if (supabase) {
@@ -108,16 +113,19 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Project ID required" }, { status: 400 });
   }
 
-  const idx = memoryProjects.findIndex((p) => p.id === id);
+  const current = getMemoryPortfolioProjects();
+  const idx = current.findIndex((p) => p.id === id);
   if (idx >= 0) {
-    if (isPublished !== undefined) memoryProjects[idx].isPublished = isPublished;
-    if (status) memoryProjects[idx].status = status;
+    if (isPublished !== undefined) current[idx].isPublished = isPublished;
+    if (status) current[idx].status = status;
+    setMemoryPortfolioProjects([...current]);
+    revalidatePath("/");
   }
 
   const supabase = getSupabaseAdminClient();
   if (supabase) {
     try {
-      const updates: any = {};
+      const updates: Record<string, unknown> = {};
       if (isPublished !== undefined) updates.is_published = isPublished;
       if (status) updates.status = status;
       await supabase.from("portfolio_projects").update(updates).eq("id", id);
@@ -126,5 +134,5 @@ export async function PATCH(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ success: true, updated: memoryProjects[idx] });
+  return NextResponse.json({ success: true, updated: current[idx] });
 }

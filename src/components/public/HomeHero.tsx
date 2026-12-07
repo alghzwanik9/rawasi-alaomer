@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { DEFAULT_SITE_CMS_CONFIG, HeroCmsConfig } from "@/data/siteCms";
 
 const TRUST_SIGNALS = [
   { icon: CheckCircle2, label: "ترخيص واعتماد رسمي" },
@@ -18,7 +19,13 @@ const TRUST_SIGNALS = [
   { icon: Handshake, label: "شراكات استراتيجية رصينة" },
 ];
 
-export function HomeHero() {
+export function HomeHero({
+  cms = DEFAULT_SITE_CMS_CONFIG.hero,
+}: {
+  cms?: HeroCmsConfig;
+}) {
+  const isLocalAsset = cms.imageUrl.startsWith("/");
+
   return (
     <section
       dir="rtl"
@@ -33,16 +40,16 @@ export function HomeHero() {
               className="mb-4 gap-2 border border-[#47A3B8]/30 bg-[#F2F8FC] px-3.5 py-1 text-xs font-semibold text-[#163063] md:mb-6"
             >
               <span className="size-1.5 rounded-full bg-[#47A3B8]" />
-              كيان سعودي متكامل للتطوير والتنفيذ
+              {cms.badgeText}
             </Badge>
 
             <h1 className="text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] sm:text-4xl md:text-[42px]">
-              نصنع المشاريع...{" "}
+              {cms.titleLine1}{" "}
               <span className="text-[#2360A5]">
-                ونبني لها{" "}
+                {cms.titleLine2Prefix}{" "}
                 <span className="relative inline-block text-[#163063]">
                   <span className="relative z-10 text-[#2360A5]">
-                    عمراً من الأثر.
+                    {cms.highlightWord}
                   </span>
                   <span
                     aria-hidden="true"
@@ -53,8 +60,7 @@ export function HomeHero() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:mt-5 md:text-base">
-              شريككم الاستشاري والتنفيذي لتأسيس وتطوير وتشغيل المشاريع للقطاع غير
-              الربحي والأعمال تحت مظلة واحدة وبمعايير حوكمة موثقة.
+              {cms.subtitle}
             </p>
 
             {/* Primary & Secondary CTAs */}
@@ -65,7 +71,7 @@ export function HomeHero() {
                 className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
               >
                 <Link href="/start-project">
-                  <span>ابدأ مشروعك</span>
+                  <span>{cms.primaryCtaLabel}</span>
                   <ArrowLeft className="size-4" />
                 </Link>
               </Button>
@@ -78,7 +84,7 @@ export function HomeHero() {
               >
                 <a href="#sectors">
                   <Layers className="size-4 text-[#47A3B8]" />
-                  <span>استكشف خدماتنا</span>
+                  <span>{cms.secondaryCtaLabel}</span>
                 </a>
               </Button>
             </div>
@@ -117,14 +123,23 @@ export function HomeHero() {
           <div className="lg:col-span-5">
             <div className="relative overflow-hidden rounded-2xl border border-[#E2ECF5] bg-[#F2F8FC]">
               <div className="relative aspect-[4/4.3] w-full sm:aspect-[4/5]">
-                <Image
-                  src="/images/hero-architecture.jpg"
-                  alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الرياض"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
+                {isLocalAsset ? (
+                  <Image
+                    src={cms.imageUrl}
+                    alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الرياض"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cms.imageUrl}
+                    alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الرياض"
+                    className="size-full object-cover"
+                  />
+                )}
               </div>
 
               {/* Minimal Floating Spec Caption */}
@@ -132,10 +147,10 @@ export function HomeHero() {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold text-[#2360A5]">
-                      نموذج التسليم المتكامل
+                      {cms.captionLabel}
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-[#1E293B]">
-                      جهة واحدة، مسار واضح للتطوير والتنفيذ
+                      {cms.captionTitle}
                     </p>
                   </div>
                   <Badge

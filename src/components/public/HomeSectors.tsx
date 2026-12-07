@@ -49,14 +49,14 @@ export function HomeSectors() {
               variant="secondary"
               className="border border-[#3488C4]/20 bg-white px-3 py-1 text-xs font-semibold text-[#2360A5]"
             >
-              منظومة الخدمات الرسمية المعتمدة
+              منظومة الحلول الاستشارية والتنفيذية
             </Badge>
             <h2 className="mt-3 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
-              خدماتنا الست الأساسية
+              خدماتنا
             </h2>
             <p className="mt-2.5 text-[15px] font-normal leading-[1.65] text-[#475569] md:mt-3 md:text-base">
-              حلول استشارية وتنفيذية متكاملة تغطي دورة حياة المشاريع والتطوير
-              المؤسسي وفق اشتراطات الجهات المانحة والمشرفة بالمملكة.
+              نصمم وننفذ مشاريع القطاع غير الربحي والأعمال بمنهجية مؤسسية
+              متكاملة، من التأسيس والدراسة وحتى التشغيل وقياس الأثر.
             </p>
           </div>
 
@@ -67,7 +67,7 @@ export function HomeSectors() {
             className="w-fit border-[#CBD5E1] bg-white text-[#163063] hover:border-[#3488C4] hover:bg-[#F2F8FC]"
           >
             <Link href="/sectors">
-              <span>كافة تفاصيل الخدمات</span>
+              <span>استعراض كافة الخدمات</span>
               <ArrowLeft className="size-4" />
             </Link>
           </Button>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Navbar } from "@/components/public/Navbar";
+import { PublicHeader } from "@/components/public/PublicHeader";
 import { Footer } from "@/components/public/Footer";
 import { AIAssistantWidget } from "@/components/public/AIAssistantWidget";
 
@@ -10,8 +10,8 @@ export default function PublicLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Navbar />
-      <div className="flex-1 pt-[72px]">{children}</div>
+      <PublicHeader />
+      <div className="flex-1">{children}</div>
       <AIAssistantWidget />
       <Footer />
     </div>

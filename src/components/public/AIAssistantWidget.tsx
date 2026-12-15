@@ -29,15 +29,15 @@ interface Message {
 const INITIAL_WELCOME_MESSAGE: Message = {
   id: "msg_welcome",
   role: "assistant",
-  content: `مرحباً بك في **منصة رواسي العمر للاستشارات والتنفيذ المتكامل** 🏛️
-أنا مساعدك الاستشاري الذكي، جاهز للإجابة عن خدمات قطاعاتنا الخمسة (المقاولات، التوريد، التقنية، التشغيل، وتمكين القطاع غير الربحي)، أو مساعدتك في أدلة ونماذج **مرجع الجمعيات**، وقيد طلب مشروعك لإحالته مباشرة للإدارة التنفيذية.
+  content: `مرحباً بك في **رواسي العمر — شريكك التنفيذي** 🏛️
+نحن متخصصون في تطوير وتنفيذ المشاريع عبر مساري **التقنية والحلول الرقمية** و**المشاريع المجتمعية**، بالشراكة التنفيذية مع **حاضنة الجمعيات** لتنمية المنظمات غير الربحية.
 
 كيف يمكنني خدمتك اليوم؟`,
   suggestions: [
-    "📋 استفسار عن ترخيص وتأسيس جمعية",
-    "🏗️ طلب دراسة مشروع مقاولات وتأهيل",
-    "📥 ما هي النماذج المتوفرة في مرجع الجمعيات؟",
-    "💬 أرغب في التواصل مع الإدارة التنفيذية",
+    "💻 استفسار عن مسار التقنية والحلول الرقمية",
+    "🤝 طلب تطوير وتنفيذ مشروع مجتمعي",
+    "🏛️ كيف تعمل الشراكة مع حاضنة الجمعيات؟",
+    "💬 أرغب في التواصل مع فريق المشاريع",
   ],
   createdAt: new Date().toISOString(),
 };
@@ -159,7 +159,7 @@ export function AIAssistantWidget() {
         id: `err_${msgCounterRef.current}`,
         role: "assistant",
         content: `نعتذر، تعذر الاتصال المباشر بالخادم في هذه اللحظة. يسعدنا تواصلكم المباشر مع إدارة رواسي العمر عبر واتساب على الرقم: **${OFFICIAL_CONTACT.display}**.`,
-        suggestions: ["المتابعة عبر واتساب", "أدلة مرجع الجمعيات"],
+        suggestions: ["المتابعة عبر واتساب", "التعريف بمسارات التنفيذ"],
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, fallbackMessage]);
@@ -176,7 +176,7 @@ export function AIAssistantWidget() {
   return (
     <div dir="rtl" className="relative font-sans text-right">
       {/* Single Accessible Floating Launcher Button */}
-      <div className="fixed bottom-5 left-5 z-50 sm:bottom-6 sm:left-6">
+      <div className="fixed bottom-6 left-6 z-50">
         <button
           type="button"
           onClick={handleToggleOpen}
@@ -234,7 +234,7 @@ export function AIAssistantWidget() {
                     نشط 24/7
                   </span>
                 </div>
-                <p className="text-[11px] text-blue-100/80">استشارات المشاريع وأدلة مرجع الجمعيات</p>
+                <p className="text-[11px] text-blue-100/80">استشارات تطوير وتنفيذ المشاريع</p>
               </div>
             </div>
 

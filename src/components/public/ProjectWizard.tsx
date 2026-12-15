@@ -62,39 +62,39 @@ const SERVICES_LIST: ServiceOption[] = [
   },
   {
     id: "documentation-opportunities",
-    badge: "حوكمة وتوثيق",
-    title: "إدارة فرص التوثيق",
-    enTitle: "Documentation Opportunities Management",
+    badge: "التقنية والحلول الرقمية",
+    title: "التقنية والحلول الرقمية",
+    enTitle: "Technology & Digital Solutions",
     description:
-      "تنظيم وحوكمة توثيق المخرجات والشواهد والفرص التنموية لضمان حفظ الحقوق والأثر.",
-    tags: ["توثيق المخرجات", "إدارة الشواهد", "حفظ الحقوق", "رصد الفرص"],
+      "تصميم وبناء المنصات الرقمية وأنظمة المتابعة والتوثيق ولوحات قياس الأثر الداعمة لتنفيذ المشاريع.",
+    tags: ["منصات رقمية", "أتمتة المتابعة", "توثيق الشواهد", "لوحات الأثر"],
   },
   {
     id: "monitoring-evaluation",
-    badge: "متابعة وتقييم",
-    title: "المتابعة والتقييم (M&E)",
-    enTitle: "Monitoring & Evaluation",
+    badge: "المتابعة والتوثيق",
+    title: "المتابعة والتوثيق وقياس الأثر",
+    enTitle: "Monitoring, Documentation & Impact",
     description:
-      "متابعة تنفيذ المشاريع ميدانياً ومؤسسياً، وقياس مؤشرات الأداء والأثر المتحقق (KPIs & SROI) لضمان الجودة.",
-    tags: ["متابعة ميدانية", "مؤشرات الأداء", "قياس الأثر", "ضمان الجودة"],
+      "متابعة تنفيذ المشاريع ميدانياً ومؤسسياً، وقياس مؤشرات الأداء والأثر المتحقق لضمان الجودة.",
+    tags: ["متابعة التنفيذ", "مؤشرات الأداء", "قياس الأثر", "ضمان الجودة"],
   },
   {
     id: "project-closure",
-    badge: "إغلاق واعتماد",
-    title: "إغلاق المشاريع والتوثيق",
-    enTitle: "Project Closure & Final Documentation",
+    badge: "الإغلاق والأثر",
+    title: "الإغلاق والأثر المستدام",
+    enTitle: "Closure & Sustainable Impact",
     description:
-      "إعداد التقارير الختامية، تسوية المخرجات، وإغلاق ملفات المشاريع بصيغة احترافية معتمدة لدى المانحين والجهات الإشرافية.",
-    tags: ["تقارير ختامية", "تسوية المخرجات", "إغلاق معتمد", "اعتماد المانحين"],
+      "إعداد التقارير الختامية، توثيق المخرجات، وإغلاق ملفات المشاريع بصيغة واضحة تعكس الأثر المتحقق.",
+    tags: ["تقارير ختامية", "توثيق المخرجات", "إغلاق منظم", "أثر مستدام"],
   },
   {
     id: "association-services",
-    badge: "خدمات الجمعيات",
-    title: "خدمات متخصصة للجمعيات",
-    enTitle: "Specialized Services for Associations",
+    badge: "المشاريع المجتمعية",
+    title: "المشاريع المجتمعية وبرامج الأثر",
+    enTitle: "Community & Impact Programs",
     description:
-      "حلول التأسيس، الحوكمة، الاستدامة المالية، وبناء القدرات المؤسسية للمنظمات غير الربحية.",
-    tags: ["تأسيس وترخيص", "معايير الحوكمة", "استدامة مالية", "بناء القدرات"],
+      "تطوير وتنفيذ المبادرات المجتمعية وبرامج القطاع غير الربحي بالشراكة المساندة مع حاضنة الجمعيات.",
+    tags: ["الاستراتيجية وبرامج الأثر", "بناء القدرات والتطوع", "قياس الأثر"],
   },
 ];
 
@@ -127,7 +127,7 @@ const ENTITY_OPTIONS: EntityOption[] = [
   {
     id: "private",
     title: "شركة أو قطاع خاص",
-    subtitle: "شركات استثمار وتطوير عقاري، مقاولات، وخدمات عامة",
+    subtitle: "شركات ومؤسسات تطوير ومبادرات مسؤولية اجتماعية",
     icon: <Building className="size-5 text-[#47A3B8]" />,
   },
   {
@@ -205,7 +205,7 @@ function resolveInitialWizardState(searchParams: ReadonlyURLSearchParams | null)
       selectedServices = [...selectedServices, "association-services"];
     }
     if (!projectNotes) {
-      projectNotes = `طلب تنفيذ إجرائي رسمي عبر مرجع الجمعيات: رمز الإجراء (${procParam}).`;
+      projectNotes = `طلب تنفيذ مشروع تنموي (${procParam}).`;
     }
   }
 
@@ -427,7 +427,10 @@ export function ProjectWizard() {
               className="inline-flex items-center gap-1.5 text-[#475569] transition-colors hover:text-[#163063]"
             >
               <Mail className="size-3.5 text-[#2360A5]" />
-              <span dir="ltr" className="inline-block whitespace-nowrap">
+              <span
+                dir="ltr"
+                className="inline-block whitespace-nowrap font-mono"
+              >
                 {OFFICIAL_CONTACT.email}
               </span>
             </a>
@@ -695,8 +698,8 @@ export function ProjectWizard() {
                     size="lg"
                     className="border border-[#3488C4]/20 bg-[#F2F8FC] text-[#2360A5] hover:bg-[#E2ECF5]/60"
                   >
-                    <Link href="/marjea">
-                      <span>استكشاف مرجع الجمعيات</span>
+                    <Link href="/sectors">
+                      <span>استكشاف مسارات التنفيذ</span>
                       <ArrowLeft className="size-4" />
                     </Link>
                   </Button>

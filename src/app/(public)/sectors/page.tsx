@@ -1,191 +1,130 @@
 import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import {
-  FileSpreadsheet,
-  Calculator,
-  FolderCheck,
-  Activity,
-  CheckCircle2,
-  HeartHandshake,
-  Layers,
-  ArrowLeft,
-} from "lucide-react";
-import { OFFICIAL_SERVICES } from "@/data/siteContent";
-import { StrategicPartnershipBanner } from "@/components/public/StrategicPartnershipBanner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "خدماتنا الست المعتمدة | المنظومة الاستشارية والتنفيذية - رواسي العمر",
+  title: "القطاعات | مساران. أثر واحد - رواسي العمر",
   description:
-    "استعرض الخدمات الست الرسمية لشركة رواسي العمر: إعداد وتصميم المشاريع، إعداد الدراسات والميزانيات، إدارة فرص التوثيق، المتابعة والتقييم (M&E)، إغلاق المشاريع والتوثيق، وخدمات متخصصة للجمعيات.",
+    "مسارا التنفيذ في رواسي العمر: التقنية والحلول الرقمية، والمشاريع المجتمعية، عبر منهجية منضبطة من خمس مراحل.",
 };
 
-function getServiceIcon(slug: string) {
-  const iconClass = "size-5 text-[#2360A5]";
-  switch (slug) {
-    case "project-design":
-      return <FileSpreadsheet className={iconClass} />;
-    case "studies-budgets":
-      return <Calculator className={iconClass} />;
-    case "documentation-opportunities":
-      return <FolderCheck className={iconClass} />;
-    case "monitoring-evaluation":
-      return <Activity className={iconClass} />;
-    case "project-closure":
-      return <CheckCircle2 className={iconClass} />;
-    case "association-services":
-      return <HeartHandshake className={iconClass} />;
-    default:
-      return <Layers className={iconClass} />;
-  }
-}
+const SECTORS = [
+  {
+    index: "01",
+    title: "التقنية والحلول الرقمية",
+    image: "/images/sector-tech.jpg",
+    alt: "التقنية والحلول الرقمية — رواسي العمر",
+    desc: "تصميم وتطوير المنصات الرقمية والأنظمة التشغيلية ولوحات المتابعة التي تدعم كفاءة تنفيذ المشاريع وقياس أثرها.",
+    highlights: [
+      "بناء المنصات والتطبيقات التشغيلية للمشاريع",
+      "أتمتة إجراءات المتابعة والتوثيق والتقارير",
+      "تطوير لوحات مؤشرات الأداء وقياس الأثر",
+    ],
+  },
+  {
+    index: "02",
+    title: "المشاريع المجتمعية",
+    image: "/images/sector-community.jpg",
+    alt: "المشاريع المجتمعية — رواسي العمر",
+    desc: "تطوير وتنفيذ المبادرات والبرامج المجتمعية والتنموية من مرحلة دراسة الاحتياج وحتى الإغلاق الموثق وقياس الأثر.",
+    highlights: [
+      "إعداد وتصميم المبادرات وبرامج الأثر المجتمعي",
+      "إدارة التنفيذ الميداني وضبط الجودة والميزانيات",
+      "التوثيق الشامل وتقارير الإغلاق المعتمدة",
+    ],
+  },
+];
+
+const METHODOLOGY_STEPS = [
+  { index: "01", title: "دراسة الاحتياج" },
+  { index: "02", title: "التخطيط والتصميم" },
+  { index: "03", title: "التنفيذ والإنجاز" },
+  { index: "04", title: "المتابعة والتوثيق" },
+  { index: "05", title: "الإغلاق والأثر" },
+];
 
 export default function SectorsOverviewPage() {
   return (
-    <div dir="rtl" className="w-full bg-white">
-      {/* Hero Section */}
-      <section className="w-full scroll-mt-24 border-b border-[#E2ECF5] bg-[#F2F8FC]/60 py-12 sm:py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <Badge
-            variant="secondary"
-            className="mb-4 gap-2 border border-[#3488C4]/20 bg-white px-3.5 py-1 text-xs font-semibold text-[#2360A5] md:mb-6"
-          >
-            <Layers className="size-3.5 text-[#2360A5]" />
-            المنظومة التنفيذية والاستشارية المعتمدة
-          </Badge>
-
-          <h1 className="mx-auto max-w-3xl text-3xl font-bold leading-[1.25] tracking-tight text-[#163063] md:text-[42px]">
-            خدماتنا الست المعتمدة
+    <div dir="rtl" className="w-full bg-white text-[#163063]">
+      {/* Header */}
+      <section className="bg-white py-20 md:py-28">
+        <div className="mx-auto max-w-7xl px-6">
+          <p className="text-xs font-semibold text-[#47A3B8]">
+            قطاعات التنفيذ
+          </p>
+          <h1 className="mt-4 text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
+            مساران. أثر <span className="text-[#47A3B8]">واحد.</span>
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[15px] font-normal leading-[1.65] text-[#475569] md:mt-4 md:text-base">
-            منظومة خدمات مهنية موثقة من واقع الدليل الرسمي لشركة رواسي العمر،
-            تغطي دورة حياة المشاريع كاملة من بلورة الفكرة وبناء الميزانيات حتى
-            المتابعة الميدانية والإغلاق المعتمد وقياس الأثر المستدام.
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#526071]">
+            نركّز قدراتنا التنفيذية في مسارين متكاملين يصنعان قيمة حقيقية تمتد
+            لما بعد التسليم، وفق منهجية موحدة من الفكرة حتى استقرار الأثر.
           </p>
         </div>
       </section>
 
-      {/* Services List — Prioritized Immediately Above the Fold */}
-      <section className="w-full scroll-mt-24 bg-[#F2F8FC]/40 py-12 sm:py-16 md:py-20">
-        <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 md:space-y-8 lg:px-8">
-          {OFFICIAL_SERVICES.map((sector) => (
+      {/* Two Sectors Editorial Showcase */}
+      <section className="border-t border-[#E2ECF5] bg-white py-20 md:py-24">
+        <div className="mx-auto max-w-7xl space-y-20 px-6">
+          {SECTORS.map((sector, idx) => (
             <article
-              key={sector.slug}
-              id={sector.slug}
-              className="scroll-mt-24 overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white transition-all duration-200 hover:border-[#3488C4]"
+              key={sector.index}
+              className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* Details Column */}
-                <div className="space-y-5 p-6 text-right md:p-8 lg:col-span-8">
-                  <div className="flex flex-wrap items-start gap-4">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]">
-                      {getServiceIcon(sector.slug)}
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant="secondary"
-                          className="border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-semibold text-[#2360A5]"
-                        >
-                          <span>الخدمة</span>{" "}
-                          <span
-                            dir="ltr"
-                            className="inline-block whitespace-nowrap font-mono"
-                          >
-                            {sector.number}
-                          </span>
-                        </Badge>
-                        <span className="text-xs font-medium text-[#475569]">
-                          {sector.badgeText}
-                        </span>
-                      </div>
-                      <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
-                        {sector.title}
-                      </h2>
-                      {sector.enTitle && (
-                        <p
-                          dir="ltr"
-                          className="text-right font-sans text-xs font-medium text-[#475569]/80"
-                        >
-                          {sector.enTitle}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
-                    {sector.fullDescription}
-                  </p>
-
-                  {/* Scope Preview */}
-                  <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                    {sector.scope.slice(0, 4).map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-start gap-2.5 text-[15px] leading-[1.65] text-[#475569]"
-                      >
-                        <CheckCircle2 className="mt-1 size-4 shrink-0 text-[#47A3B8]" />
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Separator className="bg-[#E2ECF5]" />
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-2">
-                    {sector.tags.map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="secondary"
-                        className="rounded-md border border-[#3488C4]/20 bg-[#F2F8FC] px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
+              <div
+                className={
+                  idx % 2 === 1 ? "lg:order-2 lg:col-span-6" : "lg:col-span-6"
+                }
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F2F8FC]">
+                  <Image
+                    src={sector.image}
+                    alt={sector.alt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
                 </div>
+              </div>
 
-                {/* Action Box Column */}
-                <div className="flex flex-col justify-between gap-6 border-t border-[#E2ECF5] bg-[#F2F8FC]/60 p-6 text-right md:p-8 lg:col-span-4 lg:border-s lg:border-t-0">
-                  <div className="space-y-2">
-                    <span className="block text-xs font-semibold text-[#2360A5]">
-                      التزام مستوى الخدمة{" "}
-                      <span dir="ltr" className="inline-block whitespace-nowrap">
-                        (SLA)
-                      </span>
-                    </span>
-                    <h3 className="text-lg font-semibold text-[#1E293B] md:text-xl">
-                      {sector.slaHighlight}
-                    </h3>
-                  </div>
+              <div
+                className={
+                  idx % 2 === 1
+                    ? "text-right lg:order-1 lg:col-span-6"
+                    : "text-right lg:col-span-6"
+                }
+              >
+                <span
+                  dir="ltr"
+                  className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#47A3B8]"
+                >
+                  {sector.index}
+                </span>
+                <h2 className="mt-2 text-2xl font-bold text-[#163063] md:text-3xl">
+                  {sector.title}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-[#526071]">
+                  {sector.desc}
+                </p>
 
-                  <div className="flex flex-col gap-3">
-                    <Button
-                      asChild
-                      size="lg"
-                      className="w-full justify-center gap-2 bg-[#163063] text-white hover:bg-[#2360A5]"
-                    >
-                      <Link href={`/start-project?service=${sector.slug}`}>
-                        <span>اطلب هذه الخدمة</span>
-                        <ArrowLeft className="size-4" />
-                      </Link>
-                    </Button>
+                <ul className="mt-6 space-y-2.5 border-t border-[#E2ECF5] pt-6 text-sm text-[#163063]">
+                  {sector.highlights.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <span className="size-1.5 shrink-0 rounded-full bg-[#47A3B8]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
 
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="lg"
-                      className="w-full justify-center border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
-                    >
-                      <Link href={`/sectors/${sector.slug}`}>
-                        مخرجات ونطاق الخدمة
-                      </Link>
-                    </Button>
-                  </div>
+                <div className="mt-8">
+                  <Link
+                    href="/start-project"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#163063] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2360A5]"
+                  >
+                    <span>حدثنا عن مشروعك</span>
+                    <ArrowLeft className="size-4" />
+                  </Link>
                 </div>
               </div>
             </article>
@@ -193,11 +132,47 @@ export default function SectorsOverviewPage() {
         </div>
       </section>
 
-      {/* Strategic Partnership Trust Ribbon */}
-      <StrategicPartnershipBanner
-        variant="compact"
-        className="border-t border-[#E2ECF5]"
-      />
+      {/* 5-Step Methodology */}
+      <section className="border-t border-[#E2ECF5] bg-[#F2F8FC] py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-6">
+          <h2 className="text-2xl font-bold text-[#163063] md:text-3xl">
+            جهة واحدة… مسار <span className="text-[#47A3B8]">واضح.</span>
+          </h2>
+
+          <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-5">
+            {METHODOLOGY_STEPS.map((step) => (
+              <div key={step.index} className="border-t border-[#E2ECF5] pt-5">
+                <span
+                  dir="ltr"
+                  className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#47A3B8]"
+                >
+                  {step.index}
+                </span>
+                <h3 className="mt-2.5 text-base font-bold text-[#163063]">
+                  {step.title}
+                </h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Navy CTA */}
+      <section className="bg-[#163063] py-20 text-center md:py-24">
+        <div className="mx-auto max-w-7xl px-6">
+          <h2 className="text-3xl font-bold text-white md:text-4xl">
+            حدثنا عن <span className="text-[#47A3B8]">مشروعك.</span>
+          </h2>
+          <div className="mt-8">
+            <Link
+              href="/start-project"
+              className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3 font-bold text-[#163063] transition-colors hover:bg-[#F2F8FC]"
+            >
+              تواصل معنا
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

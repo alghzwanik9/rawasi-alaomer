@@ -17,7 +17,7 @@ export function BrandLogo({
   const primaryColor = inverted ? "#FFFFFF" : "#163063";
   const subtitleColor = inverted ? "#E2ECF5" : "#475569";
 
-  // 4 rising diagonally-slanted architectural towers
+  // 4 rising upright/straight architectural towers
   const pillarColors = inverted
     ? ["#FFFFFF", "#D8E9FA", "#8CC8EB", "#5AC4D8"]
     : ["#163063", "#2360A5", "#3488C4", "#47A3B8"];
@@ -29,7 +29,7 @@ export function BrandLogo({
       className={`inline-flex items-center gap-3 select-none group transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4] rounded-lg ${className}`}
       aria-label="رواسي العمر"
     >
-      {/* Signature 4-Pillar Slanted Architectural Emblem + Teal Horizon Arc */}
+      {/* Signature 4-Pillar Upright Architectural Emblem + Teal Horizon Arc */}
       <svg
         className="h-full w-auto shrink-0"
         viewBox="0 0 56 48"
@@ -39,22 +39,22 @@ export function BrandLogo({
       >
         {/* Pillar 1: Deep Royal Navy (Foundation Tower) */}
         <polygon
-          points="6,41.2 8.9,23 15.7,19.5 12.5,39.6"
+          points="7,41.0 7,23.0 13.5,19.5 13.5,39.6"
           fill={pillarColors[0]}
         />
         {/* Pillar 2: Corporate Blue (Rising Tower) */}
         <polygon
-          points="16.5,38.9 20.4,14.5 27.4,11 23,38.2"
+          points="17.5,38.9 17.5,14.5 24.2,11.0 24.2,38.2"
           fill={pillarColors[1]}
         />
         {/* Pillar 3: Sky Cerulean (Apex Spire) */}
         <polygon
-          points="27,38.2 32.1,6.5 39.2,3 33.5,38.6"
+          points="28.2,38.2 28.2,6.5 35.0,3.0 35.0,38.6"
           fill={pillarColors[2]}
         />
         {/* Pillar 4: Turquoise Teal (Sustainability Tower) */}
         <polygon
-          points="37.5,39.4 41,17.5 48.3,14 44,40.9"
+          points="39.0,39.4 39.0,17.5 45.8,14.0 45.8,40.9"
           fill={pillarColors[3]}
         />
         {/* Curved Turquoise-Teal Architectural Horizon Arc */}

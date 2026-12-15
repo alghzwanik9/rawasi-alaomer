@@ -56,9 +56,9 @@ export default function HomePage() {
       <PublicHeader />
 
       <main className="flex-1">
-        {/* 2. Section 1 — Signature 3-Pillar Hero */}
-        <section className="bg-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        {/* 2. Section 1 — Signature 4-Pillar Architectural Hero */}
+        <section className="bg-gradient-to-b from-white via-[#FCFDFE] to-[#F4F9FD]">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pt-10 pb-6 sm:px-6 md:gap-12 md:pt-20 md:pb-14 lg:grid-cols-12 lg:gap-14 lg:px-8">
             <div className="text-right lg:col-span-6">
               <p className="text-xs font-semibold text-[#47A3B8]">
                 رواسي العمر — شريكك التنفيذي
@@ -74,7 +74,7 @@ export default function HomePage() {
                 مظلة واحدة لنصنع قيمة حقيقية تمتد لما بعد التسليم.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-5">
+              <div className="mt-7 flex flex-wrap items-center gap-5 md:mt-8">
                 <Link
                   href="/start-project"
                   className="inline-flex items-center gap-2.5 rounded-xl bg-[#163063] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#2360A5]"
@@ -94,49 +94,219 @@ export default function HomePage() {
             </div>
 
             <div className="flex justify-center lg:col-span-6 lg:justify-end">
-              <div className="w-full max-w-[440px]">
+              <div className="w-full max-w-[330px] sm:max-w-[420px] lg:max-w-[465px]">
                 <svg
-                  viewBox="0 0 420 420"
+                  viewBox="0 0 460 460"
                   className="h-auto w-full"
                   role="img"
-                  aria-label="العمارة المؤسسية — رواسي العمر"
+                  aria-label="العمارة المؤسسية المدمجة بشعار رواسي العمر القائم"
                 >
                   <defs>
-                    <clipPath id="rawasi-three-pillars">
-                      <rect x="48" y="138" width="96" height="232" rx="14" />
-                      <rect x="162" y="88" width="96" height="282" rx="14" />
-                      <rect x="276" y="42" width="96" height="328" rx="14" />
+                    {/* Soft Atmospheric Radial Halo Feathering Seamlessly into Hero Surface */}
+                    <radialGradient
+                      id="rawasi-backdrop-halo"
+                      cx="50%"
+                      cy="50%"
+                      r="50%"
+                    >
+                      <stop offset="0%" stopColor="#E6F2FC" stopOpacity="0.95" />
+                      <stop offset="68%" stopColor="#EFF7FD" stopOpacity="0.65" />
+                      <stop offset="88%" stopColor="#F5FAFE" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#F4F9FD" stopOpacity="0" />
+                    </radialGradient>
+
+                    {/* Crisp Architectural Inner Disc */}
+                    <linearGradient
+                      id="rawasi-inner-disc"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#FFFFFF" />
+                      <stop offset="100%" stopColor="#EBF5FC" />
+                    </linearGradient>
+
+                    {/* Soft Dimensional Elevation Shadow for Pillars & Arc */}
+                    <filter
+                      id="rawasi-emblem-shadow"
+                      x="-12%"
+                      y="-10%"
+                      width="124%"
+                      height="128%"
+                    >
+                      <feDropShadow
+                        dx="0"
+                        dy="10"
+                        stdDeviation="9"
+                        floodColor="#163063"
+                        floodOpacity="0.12"
+                      />
+                    </filter>
+
+                    {/* Exact Upright 4-Pillar Emblem Mask with Parallel Curved Base */}
+                    <clipPath id="rawasi-upright-pillars">
+                      {/* Pillar 1 (Left — Deep Royal Navy) */}
+                      <path d="M106 320 L106 212 L159 190 L159 310 Q132.5 314.5 106 320 Z" />
+                      {/* Pillar 2 (Mid-Left — Corporate Blue) */}
+                      <path d="M171 308 L171 155 L224 133 L224 304 Q197.5 305.5 171 308 Z" />
+                      {/* Pillar 3 (Apex Spire — Sky Cerulean) */}
+                      <path d="M236 304 L236 106 L289 84 L289 308 Q262.5 305.5 236 304 Z" />
+                      {/* Pillar 4 (Right — Turquoise Teal) */}
+                      <path d="M301 310 L301 177 L354 155 L354 320 Q327.5 314.5 301 310 Z" />
                     </clipPath>
+
+                    {/* Subtle Luminous Daylight Glaze Across Building Facade */}
+                    <linearGradient
+                      id="rawasi-hero-glaze"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.10" />
+                      <stop offset="55%" stopColor="#3488C4" stopOpacity="0.04" />
+                      <stop offset="100%" stopColor="#163063" stopOpacity="0.16" />
+                    </linearGradient>
+
+                    {/* Signature Horizon Arc Brand Gradient */}
+                    <linearGradient
+                      id="rawasi-arc-gradient"
+                      x1="94"
+                      y1="342"
+                      x2="366"
+                      y2="342"
+                      gradientUnits="userSpaceOnUse"
+                    >
+                      <stop offset="0%" stopColor="#163063" />
+                      <stop offset="35%" stopColor="#2360A5" />
+                      <stop offset="70%" stopColor="#3488C4" />
+                      <stop offset="100%" stopColor="#47A3B8" />
+                    </linearGradient>
                   </defs>
-                  <circle cx="210" cy="210" r="176" fill="#F2F8FC" />
-                  <image
-                    href="/images/hero-architecture.jpg"
-                    x="30"
-                    y="30"
-                    width="360"
-                    height="360"
-                    preserveAspectRatio="xMidYMid slice"
-                    clipPath="url(#rawasi-three-pillars)"
+
+                  {/* Layered Feathered Architectural Backdrop */}
+                  <circle cx="230" cy="230" r="228" fill="url(#rawasi-backdrop-halo)" />
+                  <circle
+                    cx="230"
+                    cy="230"
+                    r="196"
+                    fill="url(#rawasi-inner-disc)"
+                    stroke="#DCEAF6"
+                    strokeWidth="1"
                   />
+                  <circle
+                    cx="230"
+                    cy="230"
+                    r="210"
+                    fill="none"
+                    stroke="#3488C4"
+                    strokeOpacity="0.16"
+                    strokeWidth="1"
+                    strokeDasharray="3 7"
+                  />
+
+                  {/* Optically Centered Elevation Group (Pillars + Flush Crowns + Contained Arc) */}
+                  <g filter="url(#rawasi-emblem-shadow)">
+                    {/* Masked Modern Architectural Towers + Flush Colored Roof Crowns */}
+                    <g clipPath="url(#rawasi-upright-pillars)">
+                      <image
+                        href="/images/hero-architecture.jpg"
+                        x="94"
+                        y="74"
+                        width="272"
+                        height="262"
+                        preserveAspectRatio="xMidYMid slice"
+                      />
+                      <rect
+                        x="94"
+                        y="74"
+                        width="272"
+                        height="262"
+                        fill="url(#rawasi-hero-glaze)"
+                      />
+
+                      {/* Flush Brand-Colored Top Bevels Clipped Cleanly Inside Each Pillar */}
+                      <polygon
+                        points="106,212 159,190 159,196.5 106,218.5"
+                        fill="#163063"
+                      />
+                      <polygon
+                        points="171,155 224,133 224,139.5 171,161.5"
+                        fill="#2360A5"
+                      />
+                      <polygon
+                        points="236,106 289,84 289,90.5 236,112.5"
+                        fill="#3488C4"
+                      />
+                      <polygon
+                        points="301,177 354,155 354,161.5 301,183.5"
+                        fill="#47A3B8"
+                      />
+                    </g>
+
+                    {/* Crisp Hairline Architectural Framing Around Each Pillar */}
+                    <path
+                      d="M106 320 L106 212 L159 190 L159 310 Q132.5 314.5 106 320 Z"
+                      fill="none"
+                      stroke="#163063"
+                      strokeOpacity="0.18"
+                      strokeWidth="1"
+                    />
+                    <path
+                      d="M171 308 L171 155 L224 133 L224 304 Q197.5 305.5 171 308 Z"
+                      fill="none"
+                      stroke="#2360A5"
+                      strokeOpacity="0.2"
+                      strokeWidth="1"
+                    />
+                    <path
+                      d="M236 304 L236 106 L289 84 L289 308 Q262.5 305.5 236 304 Z"
+                      fill="none"
+                      stroke="#3488C4"
+                      strokeOpacity="0.22"
+                      strokeWidth="1"
+                    />
+                    <path
+                      d="M301 310 L301 177 L354 155 L354 320 Q327.5 314.5 301 310 Z"
+                      fill="none"
+                      stroke="#47A3B8"
+                      strokeOpacity="0.24"
+                      strokeWidth="1"
+                    />
+
+                    {/* Signature Curved Horizon Arc with Generous Margin Inside Disc */}
+                    <path
+                      d="M94 342 Q 230 300 366 342"
+                      fill="none"
+                      stroke="url(#rawasi-arc-gradient)"
+                      strokeWidth="7.5"
+                      strokeLinecap="round"
+                    />
+                  </g>
                 </svg>
               </div>
             </div>
           </div>
 
-          {/* Subtle Curved Teal Wave Divider */}
-          <div aria-hidden="true" className="w-full overflow-hidden leading-none">
+          {/* Subtle Curved Teal Wave Divider Transitioning Seamlessly to White */}
+          <div aria-hidden="true" className="w-full overflow-hidden leading-none bg-white">
             <svg
-              viewBox="0 0 1440 56"
+              viewBox="0 0 1440 64"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="h-8 w-full sm:h-12 md:h-14"
+              className="h-9 w-full sm:h-12 md:h-16"
               preserveAspectRatio="none"
             >
               <path
-                d="M0 36C240 6 480 6 720 28C960 50 1200 50 1440 20"
+                d="M0 40C260 8 500 8 720 30C940 52 1180 52 1440 20L1440 0L0 0Z"
+                fill="#F4F9FD"
+              />
+              <path
+                d="M0 40C260 8 500 8 720 30C940 52 1180 52 1440 20"
                 stroke="#47A3B8"
                 strokeWidth="1.5"
-                strokeOpacity="0.75"
+                strokeOpacity="0.65"
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
@@ -145,7 +315,7 @@ export default function HomePage() {
 
         {/* 3. Section 2 — Interactive Sectors & Connected 5-Step Timeline */}
         <section id="sectors" className="scroll-mt-24 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 pt-20 pb-16 sm:px-6 md:pt-28 md:pb-24 lg:px-8">
             {/* Part A: Sectors */}
             <div>
               <h2 className="text-2xl font-bold text-[#163063] md:text-3xl">

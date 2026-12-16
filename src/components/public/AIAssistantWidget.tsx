@@ -29,15 +29,15 @@ interface Message {
 const INITIAL_WELCOME_MESSAGE: Message = {
   id: "msg_welcome",
   role: "assistant",
-  content: `مرحباً بك في **رواسي العمر — شريكك التنفيذي** 🏛️
-نحن متخصصون في تطوير وتنفيذ المشاريع عبر مساري **التقنية والحلول الرقمية** و**المشاريع المجتمعية**، بالشراكة التنفيذية مع **حاضنة الجمعيات** لتنمية المنظمات غير الربحية.
+  content: `مرحباً بك في **رواسي العمر — الشريك الاستراتيجي والتنفيذي**
+نقود تنفيذ الحلول التقنية والتحول الرقمي، ودعم وتنفيذ المشاريع والمبادرات، وبناء المعززات المستقبلية، والتمكين التقني والتشغيلي للجمعيات بالتكامل مع **حاضنة الجمعيات**.
 
 كيف يمكنني خدمتك اليوم؟`,
   suggestions: [
-    "💻 استفسار عن مسار التقنية والحلول الرقمية",
-    "🤝 طلب تطوير وتنفيذ مشروع مجتمعي",
-    "🏛️ كيف تعمل الشراكة مع حاضنة الجمعيات؟",
-    "💬 أرغب في التواصل مع فريق المشاريع",
+    "تنفيذ الحلول التقنية والتحول الرقمي",
+    "دعم وتنفيذ المشاريع والمبادرات",
+    "كيف يتم التكامل مع حاضنة الجمعيات؟",
+    "أرغب في التواصل مع فريق المشاريع",
   ],
   createdAt: new Date().toISOString(),
 };
@@ -176,7 +176,7 @@ export function AIAssistantWidget() {
   return (
     <div dir="rtl" className="relative font-sans text-right">
       {/* Single Accessible Floating Launcher Button */}
-      <div className="fixed bottom-6 left-6 z-50">
+      <div className="fixed bottom-6 left-6 z-40">
         <button
           type="button"
           onClick={handleToggleOpen}
@@ -218,7 +218,7 @@ export function AIAssistantWidget() {
         <div
           role="dialog"
           aria-label="مساعد رواسي العمر الاستشاري الذكي"
-          className="fixed bottom-24 left-4 sm:left-6 z-50 w-[calc(100vw-2rem)] sm:w-[410px] h-[580px] max-h-[calc(100vh-7rem)] bg-white rounded-2xl shadow-2xl border border-[#E2ECF5] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300"
+          className="fixed bottom-24 left-4 sm:left-6 z-40 w-[calc(100vw-2rem)] sm:w-[410px] h-[580px] max-h-[calc(100vh-7rem)] bg-white rounded-2xl shadow-2xl border border-[#E2ECF5] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300"
         >
           {/* Header */}
           <div className="bg-gradient-to-r from-[#163063] via-[#1B3B73] to-[#2360A5] p-4 text-white flex items-center justify-between select-none border-b border-white/10">

@@ -3,14 +3,15 @@ import Link from "next/link";
 import { Phone, Mail, MapPin } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LegalModals } from "@/components/public/LegalModals";
+import { CORE_PILLARS } from "@/data/siteContent";
 
 export function Footer() {
   return (
     <footer
       dir="rtl"
-      className="mt-auto w-full border-t border-[#E2ECF5] bg-white pt-16 pb-20 md:py-16"
+      className="mt-auto w-full border-t border-[#E2ECF5] bg-white pt-16 pb-24 md:py-16"
     >
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex justify-center">
           <BrandLogo className="h-10 w-auto" showSubtitle={false} />
         </div>
@@ -38,18 +39,18 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h3 className="font-bold text-[#163063]">القطاعات</h3>
+            <h3 className="font-bold text-[#163063]">ركائز التنفيذ</h3>
             <ul className="space-y-2.5 text-[#526071]">
-              <li>
-                <Link href="/sectors" className="transition-colors hover:text-[#163063]">
-                  التقنية والحلول الرقمية
-                </Link>
-              </li>
-              <li>
-                <Link href="/sectors" className="transition-colors hover:text-[#163063]">
-                  المشاريع المجتمعية
-                </Link>
-              </li>
+              {CORE_PILLARS.map((pillar) => (
+                <li key={pillar.slug}>
+                  <Link
+                    href={`/sectors/${pillar.slug}`}
+                    className="transition-colors hover:text-[#163063]"
+                  >
+                    {pillar.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -58,7 +59,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[#526071]">
               <li>
                 <Link href="/non-profit" className="transition-colors hover:text-[#163063]">
-                  الشراكة مع حاضنة الجمعيات
+                  التكامل مع حاضنة الجمعيات
                 </Link>
               </li>
               <li>
@@ -78,7 +79,10 @@ export function Footer() {
                   className="inline-flex items-center gap-2 transition-colors hover:text-[#163063]"
                 >
                   <Phone className="size-4 shrink-0 text-[#47A3B8]" />
-                  <span dir="ltr" className="inline-block whitespace-nowrap font-mono">
+                  <span
+                    dir="ltr"
+                    className="inline-block whitespace-nowrap font-mono"
+                  >
                     +966 53 888 1885
                   </span>
                 </a>
@@ -89,7 +93,10 @@ export function Footer() {
                   className="inline-flex items-center gap-2 transition-colors hover:text-[#163063]"
                 >
                   <Mail className="size-4 shrink-0 text-[#47A3B8]" />
-                  <span dir="ltr" className="inline-block whitespace-nowrap">
+                  <span
+                    dir="ltr"
+                    className="inline-block whitespace-nowrap font-mono"
+                  >
                     info@rawasialomar.sa
                   </span>
                 </a>

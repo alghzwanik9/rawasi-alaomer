@@ -3,13 +3,11 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  FileSpreadsheet,
-  Calculator,
-  FolderCheck,
-  Activity,
+  Cpu,
   CheckCircle2,
   HeartHandshake,
   Layers,
+  Sparkles,
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
@@ -17,7 +15,7 @@ import {
   FileCheck2,
 } from "lucide-react";
 import {
-  OFFICIAL_SERVICES,
+  CORE_PILLARS,
   LEGACY_SECTORS_MAP,
   SectorDetail,
 } from "@/data/siteContent";
@@ -32,16 +30,16 @@ interface SectorPageProps {
 }
 
 export async function generateStaticParams() {
-  const primaryParams = OFFICIAL_SERVICES.map((s) => ({ slug: s.slug }));
+  const primaryParams = CORE_PILLARS.map((s) => ({ slug: s.slug }));
   const legacyParams = Object.keys(LEGACY_SECTORS_MAP).map((slug) => ({
     slug,
   }));
   return [...primaryParams, ...legacyParams];
 }
 
-function findService(slug: string): SectorDetail | undefined {
+function findPillar(slug: string): SectorDetail | undefined {
   return (
-    OFFICIAL_SERVICES.find((s) => s.slug === slug) || LEGACY_SECTORS_MAP[slug]
+    CORE_PILLARS.find((s) => s.slug === slug) || LEGACY_SECTORS_MAP[slug]
   );
 }
 
@@ -49,39 +47,30 @@ export async function generateMetadata({
   params,
 }: SectorPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const sector = findService(slug);
+  const sector = findPillar(slug);
 
   if (!sector) {
     return {
-      title: "الخدمة غير موجودة | رواسي العمر",
+      title: "الركيزة غير موجودة | رواسي العمر",
     };
   }
 
   return {
-    title: `${sector.title} | خدمات رواسي العمر المعتمدة`,
+    title: `${sector.title} | رواسي العمر`,
     description: sector.summary,
   };
 }
 
-function getServiceIcon(slug: string) {
+function getPillarIcon(slug: string) {
   const iconClass = "size-6 text-[#2360A5]";
   switch (slug) {
-    case "project-design":
-    case "contracting":
-      return <FileSpreadsheet className={iconClass} />;
-    case "studies-budgets":
-    case "supply":
-      return <Calculator className={iconClass} />;
-    case "documentation-opportunities":
-    case "tech":
-      return <FolderCheck className={iconClass} />;
-    case "monitoring-evaluation":
-    case "operations":
-      return <Activity className={iconClass} />;
-    case "project-closure":
-    case "community":
-      return <CheckCircle2 className={iconClass} />;
-    case "association-services":
+    case "digital-transformation":
+      return <Cpu className={iconClass} />;
+    case "project-execution":
+      return <Layers className={iconClass} />;
+    case "future-enablers":
+      return <Sparkles className={iconClass} />;
+    case "association-enablement":
       return <HeartHandshake className={iconClass} />;
     default:
       return <Layers className={iconClass} />;
@@ -90,13 +79,13 @@ function getServiceIcon(slug: string) {
 
 export default async function SectorDetailPage({ params }: SectorPageProps) {
   const { slug } = await params;
-  const sector = findService(slug);
+  const sector = findPillar(slug);
 
   if (!sector) {
     notFound();
   }
 
-  const otherServices = OFFICIAL_SERVICES.filter((s) => s.slug !== sector.slug);
+  const otherPillars = CORE_PILLARS.filter((s) => s.slug !== sector.slug);
 
   return (
     <div dir="rtl" className="w-full bg-white">
@@ -119,7 +108,7 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
                   href="/sectors"
                   className="transition-colors hover:text-[#163063]"
                 >
-                  خدماتنا الست المعتمدة
+                  ركائز التنفيذ المعتمدة
                 </Link>
               </li>
               <li className="text-[#CBD5E1]">/</li>
@@ -131,7 +120,7 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
               className="hidden items-center gap-1.5 font-semibold text-[#2360A5] transition-colors hover:text-[#163063] sm:inline-flex"
             >
               <ArrowRight className="size-4" />
-              <span>كافة الخدمات</span>
+              <span>كافة الركائز</span>
             </Link>
           </nav>
 
@@ -139,13 +128,13 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
             <div className="space-y-4 lg:col-span-8">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex size-12 items-center justify-center rounded-xl border border-[#E2ECF5] bg-white">
-                  {getServiceIcon(sector.slug)}
+                  {getPillarIcon(sector.slug)}
                 </div>
                 <Badge
                   variant="secondary"
                   className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
                 >
-                  <span>الخدمة</span>{" "}
+                  <span>الركيزة</span>{" "}
                   <span
                     dir="ltr"
                     className="inline-block whitespace-nowrap font-mono"
@@ -186,7 +175,7 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
                   className="gap-1.5 border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
                 >
                   <ShieldCheck className="size-3.5 text-[#47A3B8]" />
-                  التزام مستوى الخدمة المعتمد
+                  الالتزام التنفيذي المعتمد
                 </Badge>
                 <p className="text-[15px] font-medium leading-[1.65] text-[#1E293B] md:text-base">
                   {sector.slaHighlight}
@@ -215,7 +204,7 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
             <article className="rounded-2xl border border-[#E2ECF5] bg-white p-6 transition-all duration-200 hover:border-[#3488C4] md:p-8 lg:col-span-7">
               <h2 className="mb-6 flex items-center gap-2.5 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
                 <Layers className="size-6 shrink-0 text-[#2360A5]" />
-                <span>نطاق العمل والخدمات التفصيلية</span>
+                <span>نطاق العمل والتنفيذ</span>
               </h2>
               <ul className="space-y-3.5">
                 {sector.scope.map((item) => (
@@ -272,11 +261,11 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
                 variant="secondary"
                 className="border border-[#3488C4]/20 bg-[#F2F8FC] px-3 py-1 text-xs font-semibold text-[#2360A5]"
               >
-                الوضوح والالتزام قبل التنفيذ
+                وضوح المخرجات قبل الانطلاق
               </Badge>
               <h2 className="mt-3 flex items-center gap-2.5 text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
                 <FileCheck2 className="size-6 shrink-0 text-[#2360A5]" />
-                <span>المخرجات والوثائق المسلمة للشريك</span>
+                <span>المخرجات والممكنات المسلّمة</span>
               </h2>
             </div>
 
@@ -305,12 +294,12 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
         </div>
       </section>
 
-      {/* Other Services Navigation */}
+      {/* Other Pillars Navigation */}
       <section className="w-full scroll-mt-24 bg-[#F2F8FC]/60 py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 text-right sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
-              استكشف خدماتنا المعتمدة الأخرى
+              استكشف ركائز التنفيذ الأخرى
             </h2>
             <Button
               asChild
@@ -319,13 +308,13 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
               className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
             >
               <Link href={`/start-project?service=${sector.slug}`}>
-                <span>اطلب هذه الخدمة</span>
+                <span>اطلب هذا المسار</span>
                 <ArrowLeft className="size-4" />
               </Link>
             </Button>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-            {otherServices.map((other) => (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {otherPillars.map((other) => (
               <Link
                 key={other.slug}
                 href={`/sectors/${other.slug}`}
@@ -333,7 +322,7 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
               >
                 <div>
                   <span className="text-xs font-semibold text-[#2360A5]">
-                    الخدمة{" "}
+                    الركيزة{" "}
                     <span
                       dir="ltr"
                       className="inline-block whitespace-nowrap font-mono"
@@ -344,9 +333,12 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
                   <h3 className="mt-2 text-base font-semibold leading-snug text-[#1E293B] transition-colors group-hover:text-[#163063]">
                     {other.title}
                   </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#526071]">
+                    {other.summary}
+                  </p>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#2360A5]">
-                  <span>استعراض الخدمة</span>
+                  <span>استعراض الركيزة</span>
                   <ArrowLeft className="size-3.5" />
                 </span>
               </Link>

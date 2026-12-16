@@ -6,37 +6,37 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "من نحن | فلسفة الرواسي والعمر - رواسي العمر",
   description:
-    "تعرّف على قصة وفلسفة رواسي العمر: الرواسي، أصل ثابت. والعمر هو المسافة التي يمتد فيها الأثر بعد التسليم.",
+    "تعرّف على قصة وفلسفة رواسي العمر: الشريك الاستراتيجي والتنفيذي لتنفيذ الحلول التقنية، ودعم وتنفيذ المشاريع، وبناء المعززات المستقبلية.",
 };
 
 const PHILOSOPHY = [
   {
     index: "01",
     title: "الرواسي — أصل ثابت",
-    desc: "الأساس الذي يُبنى عليه كل مشروع بدراسة واضحة للاحتياج، وتخطيط محكم للموارد والنطاق قبل الانطلاق.",
+    desc: "الأساس الراسخ الذي تُهندس عليه الحلول التقنية ومسارات تنفيذ المشاريع انطلاقاً من احتياج مؤهل ونطاق واضح.",
   },
   {
     index: "02",
     title: "العمر — أثر يمتد بعد التسليم",
-    desc: "المسافة التي يمتد فيها الأثر الفعلي للمشروع عبر المتابعة والتوثيق والإغلاق المنضبط.",
+    desc: "المسافة التي يمتد فيها الأثر الفعلي للمشروع عبر التمكين، والمعززات المستقبلية، وقياس العائد المستدام.",
   },
 ];
 
 const EXECUTION_PILLARS = [
   {
     index: "01",
-    title: "مظلة تنفيذية واحدة",
-    desc: "نقطة مسؤولية واحدة تقود المشروع من دراسة الاحتياج وحتى الإغلاق الموثق دون تشتت.",
+    title: "هندسة وتنفيذ الحلول التقنية",
+    desc: "بناء المنصات والأنظمة الرقمية الذكية التي ترفع كفاءة العمل وتسرّع الإنجاز.",
   },
   {
     index: "02",
-    title: "وضوح قبل التنفيذ",
-    desc: "تحديد النطاق والجدول الزمني والميزانية ومؤشرات الإنجاز قبل بدء التنفيذ.",
+    title: "قيادة تنفيذ المشاريع والمبادرات",
+    desc: "تحويل الخطط والمبادرات المؤهلة إلى واقع ملموس عبر نقطة مسؤولية تنفيذية واضحة.",
   },
   {
     index: "03",
-    title: "التزام بالنتائج والأثر",
-    desc: "توثيق المخرجات والشواهد وإغلاق المشاريع بصيغة واضحة تقيس الأثر الفعلي.",
+    title: "بناء المعززات المستقبلية",
+    desc: "ابتكار ممكنات رقمية ومعرفية تعزز استدامة الجهات وتواكب تطلعات المستقبل.",
   },
 ];
 
@@ -44,24 +44,25 @@ export default function AboutPage() {
   return (
     <div dir="rtl" className="w-full bg-white text-[#163063]">
       {/* Hero */}
-      <section className="bg-white py-20 md:py-28">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="text-xs font-semibold text-[#47A3B8]">
-            من نحن — رواسي العمر
+      <section className="bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold text-[#47A3B8] sm:text-sm">
+            من نحن — الشريك الاستراتيجي والتنفيذي
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
             ما نبنيه يُفترض أن <span className="text-[#47A3B8]">يبقى.</span>
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#526071]">
-            شركة سعودية متخصصة في تطوير وتنفيذ المشاريع، نجمع الخبرات تحت مظلة
-            واحدة لنصنع قيمة حقيقية تمتد لما بعد التسليم.
+          <p className="mt-5 max-w-2xl text-base leading-[1.65] text-[#475569]">
+            تعمل رواسي العمر كشريك استراتيجي وتنفيذي متخصص في تنفيذ الحلول
+            التقنية، ودعم وتنفيذ المشاريع والمبادرات، والتطوير وبناء المعززات
+            المستقبلية، بالتكامل مع حاضنة الجمعيات.
           </p>
         </div>
       </section>
 
       {/* Philosophy */}
-      <section className="border-y border-[#E2ECF5] bg-[#F2F8FC] py-20 md:py-24">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="border-y border-[#E2ECF5] bg-[#F2F8FC] py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-[#163063] md:text-3xl">
             فلسفة «الرواسي» و<span className="text-[#47A3B8]">«العمر».</span>
           </h2>
@@ -91,15 +92,15 @@ export default function AboutPage() {
           <div className="mt-12 inline-flex items-center gap-2 rounded-full border border-[#E2ECF5] bg-white px-4 py-1.5 text-sm text-[#163063]">
             <span className="size-1.5 shrink-0 rounded-full bg-[#47A3B8]" />
             <span>
-              شريك تنفيذي ومساند لحاضنة الجمعيات لتنمية المنظمات غير الربحية
+              الشريك الاستراتيجي والتنفيذي بالتكامل مع حاضنة الجمعيات
             </span>
           </div>
         </div>
       </section>
 
       {/* Execution Pillars */}
-      <section className="bg-white py-20 md:py-28">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-[#163063] md:text-3xl">
             جهة واحدة… مسار <span className="text-[#47A3B8]">واضح.</span>
           </h2>
@@ -140,7 +141,7 @@ export default function AboutPage() {
 
       {/* Navy CTA */}
       <section className="bg-[#163063] py-20 text-center md:py-24">
-        <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-white md:text-4xl">
             حدثنا عن <span className="text-[#47A3B8]">مشروعك.</span>
           </h2>

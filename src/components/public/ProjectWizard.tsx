@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 
 interface ServiceOption {
   id: string;
+  number: string;
   badge: string;
   title: string;
   enTitle: string;
@@ -41,60 +42,53 @@ interface ServiceOption {
   tags: string[];
 }
 
+const PILLAR_IDS = {
+  DIGITAL: "تنفيذ الحلول التقنية والتحول الرقمي",
+  EXECUTION: "دعم وتنفيذ المشاريع والمبادرات",
+  ENABLERS: "التطوير وبناء المعززات المستقبلية",
+  ASSOCIATIONS: "التمكين التقني والتشغيلي للجمعيات",
+} as const;
+
 const SERVICES_LIST: ServiceOption[] = [
   {
-    id: "project-design",
-    badge: "إعداد وتصميم",
-    title: "إعداد وتصميم المشاريع",
-    enTitle: "Project Preparation & Design",
+    id: PILLAR_IDS.DIGITAL,
+    number: "01",
+    badge: "الحلول التقنية والتحول الرقمي",
+    title: PILLAR_IDS.DIGITAL,
+    enTitle: "Technical Solutions & Digital Transformation",
     description:
-      "صياغة المبادرات والمشاريع التنموية والمؤسسية وبناء وثائق المشاريع وفق معايير الجهات المانحة والمشرفة.",
-    tags: ["صياغة المبادرات", "وثائق المشاريع", "معايير المانحين", "إطار منطقي"],
+      "بناء المنصات والأنظمة الرقمية الذكية التي ترفع كفاءة العمل وتسرّع الإنجاز.",
+    tags: ["منصات رقمية", "تحول رقمي", "أتمتة العمليات", "أنظمة ذكية"],
   },
   {
-    id: "studies-budgets",
-    badge: "دراسات وميزانيات",
-    title: "إعداد الدراسات والميزانيات",
-    enTitle: "Studies & Budgets Preparation",
+    id: PILLAR_IDS.EXECUTION,
+    number: "02",
+    badge: "دعم وتنفيذ المشاريع",
+    title: PILLAR_IDS.EXECUTION,
+    enTitle: "Projects & Initiatives Support & Execution",
     description:
-      "إعداد دراسات الاحتياج، دراسات الجدوى الاقتصادية والاجتماعية، وبناء الميزانيات التقديرية والتشغيلية بدقة.",
-    tags: ["تقييم الاحتياج", "دراسات الجدوى", "ميزانيات تشغيلية", "ضبط التكاليف"],
+      "قيادة التنفيذ الفني والتشغيلي للمبادرات والمشاريع وتحويلها من خطط إلى واقع ملموس.",
+    tags: ["قيادة التنفيذ", "إدارة المبادرات", "تمكين تشغيلي", "قياس الأثر"],
   },
   {
-    id: "documentation-opportunities",
-    badge: "التقنية والحلول الرقمية",
-    title: "التقنية والحلول الرقمية",
-    enTitle: "Technology & Digital Solutions",
+    id: PILLAR_IDS.ENABLERS,
+    number: "03",
+    badge: "التطوير والمعززات المستقبلية",
+    title: PILLAR_IDS.ENABLERS,
+    enTitle: "Development & Future Enablers",
     description:
-      "تصميم وبناء المنصات الرقمية وأنظمة المتابعة والتوثيق ولوحات قياس الأثر الداعمة لتنفيذ المشاريع.",
-    tags: ["منصات رقمية", "أتمتة المتابعة", "توثيق الشواهد", "لوحات الأثر"],
+      "ابتكار حلول وممكنات رقمية ومعرفية تعزز استدامة الجهات وتواكب المستقبل.",
+    tags: ["معززات مستقبلية", "ابتكار رقمي", "ممكنات معرفية", "استدامة الأثر"],
   },
   {
-    id: "monitoring-evaluation",
-    badge: "المتابعة والتوثيق",
-    title: "المتابعة والتوثيق وقياس الأثر",
-    enTitle: "Monitoring, Documentation & Impact",
+    id: PILLAR_IDS.ASSOCIATIONS,
+    number: "04",
+    badge: "تمكين الجمعيات",
+    title: PILLAR_IDS.ASSOCIATIONS,
+    enTitle: "Technical & Operational Enablement for Associations",
     description:
-      "متابعة تنفيذ المشاريع ميدانياً ومؤسسياً، وقياس مؤشرات الأداء والأثر المتحقق لضمان الجودة.",
-    tags: ["متابعة التنفيذ", "مؤشرات الأداء", "قياس الأثر", "ضمان الجودة"],
-  },
-  {
-    id: "project-closure",
-    badge: "الإغلاق والأثر",
-    title: "الإغلاق والأثر المستدام",
-    enTitle: "Closure & Sustainable Impact",
-    description:
-      "إعداد التقارير الختامية، توثيق المخرجات، وإغلاق ملفات المشاريع بصيغة واضحة تعكس الأثر المتحقق.",
-    tags: ["تقارير ختامية", "توثيق المخرجات", "إغلاق منظم", "أثر مستدام"],
-  },
-  {
-    id: "association-services",
-    badge: "المشاريع المجتمعية",
-    title: "المشاريع المجتمعية وبرامج الأثر",
-    enTitle: "Community & Impact Programs",
-    description:
-      "تطوير وتنفيذ المبادرات المجتمعية وبرامج القطاع غير الربحي بالشراكة المساندة مع حاضنة الجمعيات.",
-    tags: ["الاستراتيجية وبرامج الأثر", "بناء القدرات والتطوع", "قياس الأثر"],
+      "مساندة الجمعيات والمؤسسات والأوقاف بالبنية التقنية والتنفيذية بالتكامل مع حاضنة الجمعيات.",
+    tags: ["تمكين الجمعيات", "بنية تقنية", "تكامل مع الحاضنة", "تمكين تشغيلي"],
   },
 ];
 
@@ -139,27 +133,28 @@ const ENTITY_OPTIONS: EntityOption[] = [
 ];
 
 const SERVICE_QUERY_MAP: Record<string, string> = {
-  "project-design": "project-design",
-  "studies-budgets": "studies-budgets",
-  "documentation-opportunities": "documentation-opportunities",
-  "monitoring-evaluation": "monitoring-evaluation",
-  "project-closure": "project-closure",
-  "association-services": "association-services",
-  governance: "association-services",
-  "non-profit": "association-services",
-  contracting: "project-design",
-  supply: "studies-budgets",
-  procurement: "studies-budgets",
-  tech: "documentation-opportunities",
-  "tech-solutions": "documentation-opportunities",
-  operations: "monitoring-evaluation",
-  community: "association-services",
-  "social-initiatives": "project-closure",
+  "digital-transformation": PILLAR_IDS.DIGITAL,
+  "project-execution": PILLAR_IDS.EXECUTION,
+  "future-enablers": PILLAR_IDS.ENABLERS,
+  "association-enablement": PILLAR_IDS.ASSOCIATIONS,
+  "project-design": PILLAR_IDS.EXECUTION,
+  "studies-budgets": PILLAR_IDS.EXECUTION,
+  "documentation-opportunities": PILLAR_IDS.DIGITAL,
+  "monitoring-evaluation": PILLAR_IDS.ENABLERS,
+  "project-closure": PILLAR_IDS.EXECUTION,
+  "association-services": PILLAR_IDS.ASSOCIATIONS,
+  governance: PILLAR_IDS.ASSOCIATIONS,
+  "non-profit": PILLAR_IDS.ASSOCIATIONS,
+  tech: PILLAR_IDS.DIGITAL,
+  "tech-solutions": PILLAR_IDS.DIGITAL,
+  operations: PILLAR_IDS.EXECUTION,
+  community: PILLAR_IDS.ASSOCIATIONS,
+  "social-initiatives": PILLAR_IDS.EXECUTION,
 };
 
 function resolveInitialWizardState(searchParams: ReadonlyURLSearchParams | null) {
   let entityType = "charity";
-  let selectedServices = ["project-design", "association-services"];
+  let selectedServices: string[] = [PILLAR_IDS.DIGITAL, PILLAR_IDS.ASSOCIATIONS];
   let projectNotes = "";
 
   if (!searchParams) {
@@ -176,20 +171,19 @@ function resolveInitialWizardState(searchParams: ReadonlyURLSearchParams | null)
 
   if (blueprintParam === "BP-NPO-01") {
     entityType = "charity";
-    selectedServices = ["association-services", "project-design", "studies-budgets"];
-    projectNotes = "طلب تنفيذ نموذج إطلاق وتشغيل مقر جمعية أهلية متكامل (BP-NPO-01).";
+    selectedServices = [PILLAR_IDS.DIGITAL, PILLAR_IDS.ASSOCIATIONS];
+    projectNotes =
+      "طلب تنفيذ نموذج التحول الرقمي والتمكين التقني للجمعيات (BP-NPO-01).";
   } else if (blueprintParam === "BP-WQF-02") {
     entityType = "waqf";
-    selectedServices = [
-      "studies-budgets",
-      "monitoring-evaluation",
-      "documentation-opportunities",
-    ];
-    projectNotes = "طلب تنفيذ نموذج تأهيل وتشغيل الأصل الوقفي المستدام (BP-WQF-02).";
+    selectedServices = [PILLAR_IDS.ENABLERS, PILLAR_IDS.EXECUTION];
+    projectNotes =
+      "طلب تنفيذ نموذج بناء المعززات الرقمية وقياس أثر البرامج الوقفية (BP-WQF-02).";
   } else if (blueprintParam === "BP-CSR-03") {
     entityType = "private";
-    selectedServices = ["project-design", "monitoring-evaluation", "project-closure"];
-    projectNotes = "طلب تنفيذ نموذج مبادرة مسؤولية اجتماعية للشركات (BP-CSR-03).";
+    selectedServices = [PILLAR_IDS.EXECUTION, PILLAR_IDS.ENABLERS];
+    projectNotes =
+      "طلب تنفيذ نموذج مبادرة تنموية متكاملة وقياس أثرها (BP-CSR-03).";
   }
 
   if (serviceParam && SERVICE_QUERY_MAP[serviceParam]) {
@@ -201,11 +195,11 @@ function resolveInitialWizardState(searchParams: ReadonlyURLSearchParams | null)
   }
 
   if (procParam) {
-    if (!selectedServices.includes("association-services")) {
-      selectedServices = [...selectedServices, "association-services"];
+    if (!selectedServices.includes(PILLAR_IDS.ASSOCIATIONS)) {
+      selectedServices = [...selectedServices, PILLAR_IDS.ASSOCIATIONS];
     }
     if (!projectNotes) {
-      projectNotes = `طلب تنفيذ مشروع تنموي (${procParam}).`;
+      projectNotes = `طلب تمكين وتنفيذ مشروع تنموي (${procParam}).`;
     }
   }
 
@@ -234,7 +228,7 @@ export function ProjectWizard() {
   const [city, setCity] = useState("الرياض");
   const [budgetRange, setBudgetRange] = useState("500,000 - 1,500,000 ريال");
   const [timeline, setTimeline] = useState("فوري (خلال 30 يوماً)");
-  const [needType, setNeedType] = useState("تنفيذ تسليم مفتاح متكامل");
+  const [needType, setNeedType] = useState("تنفيذ تقني وتشغيلي متكامل");
 
   // Step 4 State
   const [contactName, setContactName] = useState("");
@@ -274,7 +268,7 @@ export function ProjectWizard() {
 
   const proceedToStep3 = () => {
     if (selectedServices.length === 0) {
-      setErrorMsg("الرجاء تحديد خدمة واحدة على الأقل.");
+      setErrorMsg("الرجاء تحديد ركيزة تنفيذ واحدة على الأقل.");
       return;
     }
     setErrorMsg("");
@@ -366,11 +360,11 @@ export function ProjectWizard() {
     {
       step: 2,
       code: "02",
-      title: "الخدمات ومجالات العمل",
+      title: "ركائز التنفيذ المطلوبة",
       subtitle:
         selectedServices.length > 0
-          ? `${selectedServices.length} خدمات محددة`
-          : "تحديد خدمات المشروع المعتمدة",
+          ? `${selectedServices.length} ركائز محددة`
+          : "تحديد ركائز التنفيذ المعتمدة",
     },
     {
       step: 3,
@@ -455,8 +449,8 @@ export function ProjectWizard() {
               لنصنع معاً مشروعاً مستداماً
             </h1>
             <p className="mt-3 text-[15px] font-normal leading-[1.65] text-white/80">
-              منظومة تنفيذية وتطويرية واحدة تتولى فكرتك من دراسة المتطلبات
-              وتأطير الحوكمة حتى استقرار التشغيل الفعلي.
+              الشريك الاستراتيجي والتنفيذي لقيادة الحلول التقنية، ودعم وتنفيذ
+              المشاريع، وبناء المعززات المستقبلية من الاحتياج المؤهل حتى قياس الأثر.
             </p>
 
             <Separator className="my-6 bg-white/15" />
@@ -861,11 +855,11 @@ export function ProjectWizard() {
                     </div>
 
                     <h2 className="text-2xl font-bold leading-snug text-[#163063] md:text-3xl">
-                      ما هي الخدمات المعتمدة التي تحتاجها منظمتكم؟
+                      ما هي ركائز التنفيذ المعتمدة التي تحتاجها جهتكم؟
                     </h2>
                     <p className="mt-2 mb-6 text-[15px] font-normal leading-[1.65] text-[#475569] md:text-base">
-                      يمكنكم تحديد خدمة واحدة أو أكثر من خدماتنا الست المعتمدة
-                      لتنفيذ مشروع متكامل تحت إشراف موحد.
+                      يمكنكم تحديد ركيزة واحدة أو أكثر من ركائز التنفيذ الأربع
+                      المعتمدة في رواسي العمر تحت إشراف تنفيذي موحد.
                     </p>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -896,12 +890,20 @@ export function ProjectWizard() {
                                 >
                                   <Check className="size-3.5 stroke-[3]" />
                                 </span>
-                                <Badge
-                                  variant="secondary"
-                                  className="border border-[#3488C4]/20 bg-white px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
-                                >
-                                  {srv.badge}
-                                </Badge>
+                                <div className="flex items-center gap-2">
+                                  <Badge
+                                    variant="secondary"
+                                    className="border border-[#3488C4]/20 bg-white px-2.5 py-0.5 text-xs font-medium text-[#2360A5]"
+                                  >
+                                    {srv.badge}
+                                  </Badge>
+                                  <span
+                                    dir="ltr"
+                                    className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#47A3B8]"
+                                  >
+                                    {srv.number}
+                                  </span>
+                                </div>
                               </div>
 
                               <h3 className="text-lg font-semibold text-[#1E293B]">
@@ -1010,7 +1012,7 @@ export function ProjectWizard() {
                           type="text"
                           value={projectName}
                           onChange={(e) => setProjectName(e.target.value)}
-                          placeholder="مثال: مشروع تهيئة مقر الجمعية الرئيسي، تطوير حوكمة الوقف..."
+                          placeholder="مثال: منصة التحول الرقمي للجمعية، تنفيذ مبادرة تنموية، بناء ممكنات قياس الأثر..."
                           className={INPUT_CLASS}
                         />
                       </div>
@@ -1121,14 +1123,14 @@ export function ProjectWizard() {
                             onChange={(e) => setNeedType(e.target.value)}
                             className={INPUT_CLASS}
                           >
-                            <option value="تنفيذ تسليم مفتاح متكامل">
-                              تنفيذ تسليم مفتاح متكامل (استشارة + تنفيذ ميداني)
+                            <option value="تنفيذ تقني وتشغيلي متكامل">
+                              تنفيذ تقني وتشغيلي متكامل للمشروع
                             </option>
-                            <option value="دراسة وتخطيط وحوكمة فقط">
-                              دراسة وتخطيط وحوكمة استشارية فقط
+                            <option value="تطوير منصات وحلول رقمية">
+                              هندسة وتطوير منصات وأنظمة رقمية ذكية
                             </option>
-                            <option value="تشغيل وصيانة وإسناد دوري">
-                              تشغيل وصيانة وإسناد تنفيذي مرحلي
+                            <option value="بناء معززات وممكنات مستقبلية">
+                              تطوير وبناء معززات وممكنات مستقبلية
                             </option>
                           </select>
                         </div>
@@ -1348,7 +1350,7 @@ export function ProjectWizard() {
                           >
                             {selectedServices.length}
                           </span>{" "}
-                          خدمات
+                          ركائز
                         </span>
                       </span>
                     )}
@@ -1360,7 +1362,7 @@ export function ProjectWizard() {
                         onClick={proceedToStep2}
                         className="w-full bg-[#163063] text-white hover:bg-[#2360A5] sm:w-auto"
                       >
-                        <span>التالي: اختيار الخدمات</span>
+                        <span>التالي: ركائز التنفيذ</span>
                         <ArrowLeft className="size-4" />
                       </Button>
                     )}

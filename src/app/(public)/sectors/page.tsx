@@ -1,165 +1,180 @@
 import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Cpu,
+  HeartHandshake,
+  Layers,
+  Sparkles,
+} from "lucide-react";
+import { CORE_PILLARS, EXECUTION_STEPS } from "@/data/siteContent";
 
 export const metadata: Metadata = {
-  title: "القطاعات | مساران. أثر واحد - رواسي العمر",
+  title: "ركائز التنفيذ والتمكين | رواسي العمر",
   description:
-    "مسارا التنفيذ في رواسي العمر: التقنية والحلول الرقمية، والمشاريع المجتمعية، عبر منهجية منضبطة من خمس مراحل.",
+    "ركائز التنفيذ الأربع في رواسي العمر: تنفيذ الحلول التقنية والتحول الرقمي، دعم وتنفيذ المشاريع والمبادرات، التطوير وبناء المعززات المستقبلية، والتمكين التقني والتشغيلي للجمعيات.",
 };
 
-const SECTORS = [
-  {
-    index: "01",
-    title: "التقنية والحلول الرقمية",
-    image: "/images/sector-tech.jpg",
-    alt: "التقنية والحلول الرقمية — رواسي العمر",
-    desc: "تصميم وتطوير المنصات الرقمية والأنظمة التشغيلية ولوحات المتابعة التي تدعم كفاءة تنفيذ المشاريع وقياس أثرها.",
-    highlights: [
-      "بناء المنصات والتطبيقات التشغيلية للمشاريع",
-      "أتمتة إجراءات المتابعة والتوثيق والتقارير",
-      "تطوير لوحات مؤشرات الأداء وقياس الأثر",
-    ],
-  },
-  {
-    index: "02",
-    title: "المشاريع المجتمعية",
-    image: "/images/sector-community.jpg",
-    alt: "المشاريع المجتمعية — رواسي العمر",
-    desc: "تطوير وتنفيذ المبادرات والبرامج المجتمعية والتنموية من مرحلة دراسة الاحتياج وحتى الإغلاق الموثق وقياس الأثر.",
-    highlights: [
-      "إعداد وتصميم المبادرات وبرامج الأثر المجتمعي",
-      "إدارة التنفيذ الميداني وضبط الجودة والميزانيات",
-      "التوثيق الشامل وتقارير الإغلاق المعتمدة",
-    ],
-  },
-];
-
-const METHODOLOGY_STEPS = [
-  { index: "01", title: "دراسة الاحتياج" },
-  { index: "02", title: "التخطيط والتصميم" },
-  { index: "03", title: "التنفيذ والإنجاز" },
-  { index: "04", title: "المتابعة والتوثيق" },
-  { index: "05", title: "الإغلاق والأثر" },
-];
+function getPillarIcon(slug: string) {
+  const iconClass = "size-5 text-[#2360A5]";
+  switch (slug) {
+    case "digital-transformation":
+      return <Cpu className={iconClass} />;
+    case "project-execution":
+      return <Layers className={iconClass} />;
+    case "future-enablers":
+      return <Sparkles className={iconClass} />;
+    case "association-enablement":
+      return <HeartHandshake className={iconClass} />;
+    default:
+      return <Layers className={iconClass} />;
+  }
+}
 
 export default function SectorsOverviewPage() {
   return (
     <div dir="rtl" className="w-full bg-white text-[#163063]">
       {/* Header */}
-      <section className="bg-white py-20 md:py-28">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="text-xs font-semibold text-[#47A3B8]">
-            قطاعات التنفيذ
+      <section className="bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold text-[#47A3B8] sm:text-sm">
+            الشريك الاستراتيجي والتنفيذي
           </p>
           <h1 className="mt-4 text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
-            مساران. أثر <span className="text-[#47A3B8]">واحد.</span>
+            أربع ركائز. أثر <span className="text-[#47A3B8]">مستدام.</span>
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#526071]">
-            نركّز قدراتنا التنفيذية في مسارين متكاملين يصنعان قيمة حقيقية تمتد
-            لما بعد التسليم، وفق منهجية موحدة من الفكرة حتى استقرار الأثر.
+          <p className="mt-5 max-w-2xl text-base leading-[1.65] text-[#475569]">
+            نقود تنفيذ الحلول التقنية ودعم وتنفيذ المشاريع والمبادرات، ونبتكر
+            المعززات المستقبلية التي تمكّن الجهات والجمعيات من تحويل خططها إلى
+            نتائج ملموسة ومستدامة.
           </p>
         </div>
       </section>
 
-      {/* Two Sectors Editorial Showcase */}
-      <section className="border-t border-[#E2ECF5] bg-white py-20 md:py-24">
-        <div className="mx-auto max-w-7xl space-y-20 px-6">
-          {SECTORS.map((sector, idx) => (
-            <article
-              key={sector.index}
-              className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12"
-            >
-              <div
-                className={
-                  idx % 2 === 1 ? "lg:order-2 lg:col-span-6" : "lg:col-span-6"
-                }
+      {/* 4 Core Pillars 2x2 Grid */}
+      <section className="border-t border-[#E2ECF5] bg-white py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {CORE_PILLARS.map((pillar) => (
+              <article
+                key={pillar.slug}
+                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white p-6 transition-colors hover:border-[#3488C4] md:p-8"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F2F8FC]">
-                  <Image
-                    src={sector.image}
-                    alt={sector.alt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
-                  />
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-1 ${pillar.stripeClass}`}
+                />
+
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex size-11 items-center justify-center rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]">
+                      {getPillarIcon(pillar.slug)}
+                    </div>
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap font-mono text-sm font-semibold text-[#47A3B8]"
+                    >
+                      {pillar.number}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-5 text-2xl font-bold text-[#163063]">
+                    {pillar.title}
+                  </h2>
+
+                  <p className="mt-3 text-base leading-relaxed text-[#526071]">
+                    {pillar.summary}
+                  </p>
+
+                  <ul className="mt-6 space-y-2.5 border-t border-[#E2ECF5] pt-6 text-sm leading-relaxed text-[#475569]">
+                    {pillar.scope.slice(0, 3).map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#47A3B8]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
 
-              <div
-                className={
-                  idx % 2 === 1
-                    ? "text-right lg:order-1 lg:col-span-6"
-                    : "text-right lg:col-span-6"
-                }
-              >
-                <span
-                  dir="ltr"
-                  className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#47A3B8]"
-                >
-                  {sector.index}
-                </span>
-                <h2 className="mt-2 text-2xl font-bold text-[#163063] md:text-3xl">
-                  {sector.title}
-                </h2>
-                <p className="mt-4 text-base leading-relaxed text-[#526071]">
-                  {sector.desc}
-                </p>
-
-                <ul className="mt-6 space-y-2.5 border-t border-[#E2ECF5] pt-6 text-sm text-[#163063]">
-                  {sector.highlights.map((item) => (
-                    <li key={item} className="flex items-center gap-2.5">
-                      <span className="size-1.5 shrink-0 rounded-full bg-[#47A3B8]" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-8">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2ECF5] pt-5">
                   <Link
-                    href="/start-project"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#163063] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2360A5]"
+                    href={`/sectors/${pillar.slug}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2360A5] transition-colors hover:text-[#163063]"
                   >
-                    <span>حدثنا عن مشروعك</span>
+                    <span>تفاصيل الركيزة والمخرجات</span>
                     <ArrowLeft className="size-4" />
                   </Link>
+
+                  <Link
+                    href={`/start-project?service=${pillar.slug}`}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#163063] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2360A5]"
+                  >
+                    <span>ابدأ مشروعك</span>
+                    <ArrowLeft className="size-3.5" />
+                  </Link>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 5-Step Methodology */}
-      <section className="border-t border-[#E2ECF5] bg-[#F2F8FC] py-20 md:py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <h2 className="text-2xl font-bold text-[#163063] md:text-3xl">
-            جهة واحدة… مسار <span className="text-[#47A3B8]">واضح.</span>
-          </h2>
+      {/* 5-Step Connected Execution Timeline */}
+      <section className="border-t border-[#E2ECF5] bg-[#F2F8FC] py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div>
+            <p className="text-xs font-semibold text-[#47A3B8]">
+              منهجية العمل والتنفيذ
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-[#163063] md:text-3xl">
+              جهة واحدة… مسار <span className="text-[#47A3B8]">واضح.</span>
+            </h2>
+          </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-5">
-            {METHODOLOGY_STEPS.map((step) => (
-              <div key={step.index} className="border-t border-[#E2ECF5] pt-5">
-                <span
-                  dir="ltr"
-                  className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#47A3B8]"
+          <div className="relative mt-12">
+            {/* Desktop horizontal connector line */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[10%] right-[10%] top-5 hidden h-px bg-[#CBD5E1] md:block"
+            />
+            {/* Mobile vertical connector line */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-6 right-5 top-5 w-px bg-[#CBD5E1] md:hidden"
+            />
+
+            <ol className="relative grid grid-cols-1 gap-8 md:grid-cols-5 md:gap-4">
+              {EXECUTION_STEPS.map((step) => (
+                <li
+                  key={step.index}
+                  className="relative flex items-start gap-4 md:flex-col md:items-center md:gap-0 md:text-center"
                 >
-                  {step.index}
-                </span>
-                <h3 className="mt-2.5 text-base font-bold text-[#163063]">
-                  {step.title}
-                </h3>
-              </div>
-            ))}
+                  <span
+                    dir="ltr"
+                    className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#2360A5]/35 bg-white font-mono text-sm font-bold text-[#163063] ring-4 ring-[#F2F8FC]"
+                  >
+                    {step.index}
+                  </span>
+                  <div className="pt-1 md:mt-4 md:pt-0">
+                    <h3 className="text-base font-bold leading-snug text-[#163063]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#526071] sm:text-sm">
+                      {step.subtitle}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
       {/* Navy CTA */}
       <section className="bg-[#163063] py-20 text-center md:py-24">
-        <div className="mx-auto max-w-7xl px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-white md:text-4xl">
             حدثنا عن <span className="text-[#47A3B8]">مشروعك.</span>
           </h2>

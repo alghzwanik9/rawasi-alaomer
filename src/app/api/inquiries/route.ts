@@ -7,6 +7,7 @@ import {
   getSupabaseAdminClient,
 } from "@/lib/supabase/server";
 import { UserProfile } from "@/data/portalAuth";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 
 export interface InquiryRecord {
   id: string;
@@ -68,7 +69,7 @@ function readStoredInquiries(): InquiryRecord[] {
       JSON.stringify(SEEDED_INQUIRIES, null, 2),
       "utf-8"
     );
-  } catch (err) {
+  } catch {
     // Ignore in read-only environments
   }
 
@@ -121,30 +122,38 @@ const ENTITY_LABELS: Record<string, string> = {
   government: "جهة حكومية / شبه حكومية",
 };
 
-function mapSupabaseRowToInquiry(row: any): InquiryRecord {
+function mapSupabaseRowToInquiry(row: Record<string, unknown>): InquiryRecord {
+  const entityType = String(row.entity_type || "");
   return {
     id: String(row.id),
-    refId: row.ref_id,
-    createdAt: row.created_at,
-    entityType: row.entity_type,
-    entityTypeName: row.entity_type_name || ENTITY_LABELS[row.entity_type] || row.entity_type,
-    entityName: row.entity_name || "",
-    services: row.services || [],
-    serviceNames: row.service_names || [],
-    notes: row.notes || "",
-    projectName: row.project_name || "",
-    city: row.city || "الرياض",
-    budgetRange: row.budget_range || "لم تحدد بعد",
-    timeline: row.timeline || "فوري",
-    needType: row.need_type || "تنفيذ تسليم مفتاح متكامل",
-    contactName: row.contact_name,
-    contactRole: row.contact_role || "",
-    contactPhone: row.contact_phone,
-    contactEmail: row.contact_email || "",
-    meetingPreference: row.meeting_preference || "عن بُعد عبر Teams / Zoom",
-    assignedTo: row.assigned_to || undefined,
-    status: row.status || "new",
-    whatsappUrl: row.whatsapp_url || "",
+    refId: String(row.ref_id || ""),
+    createdAt: String(row.created_at || ""),
+    entityType,
+    entityTypeName:
+      String(row.entity_type_name || "") ||
+      ENTITY_LABELS[entityType] ||
+      entityType,
+    entityName: String(row.entity_name || ""),
+    services: Array.isArray(row.services) ? row.services.map(String) : [],
+    serviceNames: Array.isArray(row.service_names)
+      ? row.service_names.map(String)
+      : [],
+    notes: String(row.notes || ""),
+    projectName: String(row.project_name || ""),
+    city: String(row.city || "الرياض"),
+    budgetRange: String(row.budget_range || "لم تحدد بعد"),
+    timeline: String(row.timeline || "فوري"),
+    needType: String(row.need_type || "تنفيذ تسليم مفتاح متكامل"),
+    contactName: String(row.contact_name || ""),
+    contactRole: String(row.contact_role || ""),
+    contactPhone: String(row.contact_phone || ""),
+    contactEmail: String(row.contact_email || ""),
+    meetingPreference: String(
+      row.meeting_preference || "عن بُعد عبر Teams / Zoom"
+    ),
+    assignedTo: row.assigned_to ? String(row.assigned_to) : undefined,
+    status: (row.status as InquiryRecord["status"]) || "new",
+    whatsappUrl: String(row.whatsapp_url || ""),
   };
 }
 
@@ -271,8 +280,7 @@ function buildWhatsappUrl(r: Omit<InquiryRecord, "whatsappUrl">): string {
 *رقم الجوال:* ${r.contactPhone}
 ${r.notes ? `*ملاحظات:* ${r.notes}` : ""}`;
 
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return OFFICIAL_CONTACT.getWhatsappUrl(message);
 }
 
 function toSupabaseRow(r: InquiryRecord) {

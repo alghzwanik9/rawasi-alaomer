@@ -4,6 +4,7 @@ import { Phone, Mail, MapPin } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LegalModals } from "@/components/public/LegalModals";
 import { CORE_PILLARS } from "@/data/siteContent";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 
 export function Footer() {
   return (
@@ -75,7 +76,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[#526071]">
               <li>
                 <a
-                  href="tel:+966538881885"
+                  href={OFFICIAL_CONTACT.telUrl}
                   className="inline-flex items-center gap-2 transition-colors hover:text-[#163063]"
                 >
                   <Phone className="size-4 shrink-0 text-[#47A3B8]" />
@@ -83,7 +84,7 @@ export function Footer() {
                     dir="ltr"
                     className="inline-block whitespace-nowrap font-mono"
                   >
-                    +966 53 888 1885
+                    {OFFICIAL_CONTACT.display}
                   </span>
                 </a>
               </li>

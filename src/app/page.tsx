@@ -20,6 +20,7 @@ import {
   EXECUTION_STEPS,
   ROLE_COMPARISON,
 } from "@/data/siteContent";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 
 function getPillarIcon(slug: string) {
   const iconClass = "size-5 text-[#2360A5]";
@@ -597,7 +598,7 @@ export default function HomePage() {
               <ul className="space-y-2.5 text-[#475569]">
                 <li>
                   <a
-                    href="tel:+966538881885"
+                    href={OFFICIAL_CONTACT.telUrl}
                     className="inline-flex items-center gap-2 transition-colors hover:text-[#163063]"
                   >
                     <Phone className="size-4 shrink-0 text-[#47A3B8]" />
@@ -605,7 +606,7 @@ export default function HomePage() {
                       dir="ltr"
                       className="inline-block whitespace-nowrap font-mono"
                     >
-                      +966 53 888 1885
+                      {OFFICIAL_CONTACT.display}
                     </span>
                   </a>
                 </li>

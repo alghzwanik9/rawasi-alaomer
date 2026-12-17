@@ -1,4 +1,5 @@
 import { Type } from "@google/genai";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 
 /**
  * Grounded Domain Knowledge Base & Prompt Engineering for Rawasi Al-Omar AI Assistant.
@@ -11,7 +12,7 @@ export const RAWASI_KNOWLEDGE_CONTEXT = `
 - **الفلسفة المؤسسية:** "ما نبنيه يُفترض أن يبقى — الرواسي، أصل ثابت. والعمر هو المسافة التي يمتد فيها الأثر بعد التسليم."
 - **الشعار التنفيذي:** "جهة واحدة… مسار واضح."
 - **بيانات الاتصال المعتمدة:**
-  - هاتف وواتساب: +966 53 888 1885
+  - هاتف وواتساب: ${OFFICIAL_CONTACT.display}
   - البريد الإلكتروني الرسمي: info@rawasialomar.sa
   - الموقع الرسمي: https://rawasialomar.sa
   - المقر الرئيسي: الرياض، المملكة العربية السعودية.

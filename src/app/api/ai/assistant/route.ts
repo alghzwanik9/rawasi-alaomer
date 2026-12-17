@@ -6,6 +6,7 @@ import { buildSystemInstruction, AI_TOOLS_DECLARATION } from "@/lib/ai/knowledge
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { InquiryRecord } from "@/app/api/inquiries/route";
 import { SEEDED_INQUIRIES } from "@/data/portalSeed";
+import { OFFICIAL_CONTACT } from "@/lib/constants";
 
 // In-memory rate limiting map: sessionId/IP -> { count, expiresAt }
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
@@ -112,8 +113,7 @@ function buildExecutiveWhatsappUrl(params: {
 ${params.entityName ? `*الجهة:* ${params.entityName}\n` : ""}${params.sectorName ? `*القطاع المطلوب:* ${params.sectorName}\n` : ""}${params.cityName ? `*المدينة:* ${params.cityName}\n` : ""}${params.projectSummary ? `*ملخص الاحتياج:* ${params.projectSummary}\n` : ""}
 نأمل التنسيق لبدء الدراسة الهندسية وتحديد موعد للنقاش. شكراً لكم.`;
 
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return OFFICIAL_CONTACT.getWhatsappUrl(message);
 }
 
 const SECTOR_NAME_MAP: Record<string, string> = {
@@ -239,7 +239,12 @@ async function persistAssistantLead(args: {
  */
 function getSmartFallbackResponse(userPrompt: string): {
   reply: string;
-  leadCreated?: any;
+  leadCreated?: {
+    refId: string;
+    contactName: string;
+    contactPhone: string;
+    whatsappUrl: string;
+  };
   suggestions: string[];
 } {
   const p = userPrompt.toLowerCase();
@@ -252,24 +257,21 @@ function getSmartFallbackResponse(userPrompt: string): {
     p.includes("رقم") ||
     p.includes("هاتف")
   ) {
-    const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "966575999956";
-    const directUrl =
-      `https://wa.me/${whatsappNumber}?text=` +
-      encodeURIComponent(
-        "السلام عليكم ورحمة الله، تواصلت عبر منصة رواسي العمر وأرغب في استشارة الإدارة التنفيذية بخصوص مشروعي."
-      );
+    const directUrl = OFFICIAL_CONTACT.getWhatsappUrl(
+      "السلام عليكم ورحمة الله، تواصلت عبر منصة رواسي العمر وأرغب في استشارة الإدارة التنفيذية بخصوص مشروعي."
+    );
     return {
       reply: `يسعدنا تواصلكم المباشر مع **الإدارة التنفيذية لشركة رواسي العمر** 🏛️
 فريقنا الهندسي والاستشاري متاح لخدمتكم ومناقشة تفاصيل المشروع، أو تحديد موعد اجتماع عمل (حضوري أو عن بُعد).
 
 **رقم الاتصال والواتساب المباشر:**
-[+966 57 599 9956](${directUrl})
+[${OFFICIAL_CONTACT.display}](${directUrl})
 
 يمكنكم النقر على الزر أدناه للانتقال الفوري إلى المحادثة مع الإدارة.`,
       leadCreated: {
         refId: "RAO-DIRECT",
         contactName: "الإدارة التنفيذية",
-        contactPhone: "+966 57 599 9956",
+        contactPhone: OFFICIAL_CONTACT.display,
         whatsappUrl: directUrl,
       },
       suggestions: [
@@ -416,8 +418,7 @@ export async function POST(req: NextRequest) {
     if (!limit.allowed) {
       return NextResponse.json({
         success: true,
-        reply:
-          "وصلت إلى الحد الأقصى للمحادثات التلقائية في هذه الجلسة لحماية الموارد. يسعدنا وفريقنا التنفيذي خدمتكم ومتابعة طلبكم مباشرة عبر الواتساب على الرقم المباشر: +966 57 599 9956.",
+        reply: `وصلت إلى الحد الأقصى للمحادثات التلقائية في هذه الجلسة لحماية الموارد. يسعدنا وفريقنا التنفيذي خدمتكم ومتابعة طلبكم مباشرة عبر الواتساب على الرقم المباشر: ${OFFICIAL_CONTACT.display}.`,
         rateLimited: true,
         suggestions: ["المتابعة عبر واتساب", "استعراض القطاعات", "مرجع الجمعيات"],
       });
@@ -462,7 +463,9 @@ export async function POST(req: NextRequest) {
 
     // Attempt generation with primary model then fallbacks
     const candidateModels = [DEFAULT_AI_MODEL, ...BACKUP_AI_MODELS];
-    let geminiResponse: any = null;
+    let geminiResponse: Awaited<
+      ReturnType<typeof client.models.generateContent>
+    > | null = null;
     let selectedModel = DEFAULT_AI_MODEL;
 
     for (const model of candidateModels) {
@@ -478,8 +481,11 @@ export async function POST(req: NextRequest) {
         });
         selectedModel = model;
         break;
-      } catch (err: any) {
-        console.warn(`Model ${model} failed with:`, err.message || err);
+      } catch (err: unknown) {
+        console.warn(
+          `Model ${model} failed with:`,
+          err instanceof Error ? err.message : err
+        );
       }
     }
 
@@ -498,7 +504,7 @@ export async function POST(req: NextRequest) {
     const functionCalls = geminiResponse.functionCalls;
     if (functionCalls && functionCalls.length > 0) {
       const call = functionCalls.find(
-        (f: { name: string }) => f.name === "saveProjectInquiry"
+        (f) => f.name === "saveProjectInquiry"
       );
 
       if (call && call.args) {
@@ -553,14 +559,13 @@ export async function POST(req: NextRequest) {
         "ما هي نماذج مرجع الجمعيات المعتمدة؟",
       ],
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("AI Assistant API route error:", error);
     return NextResponse.json(
       {
         success: false,
-        reply:
-          "حدث خطأ غير متوقع أثناء معالجة استفسارك. يمكنك التواصل معنا مباشرة على واتساب الإدارة التنفيذية (+966 57 599 9956).",
-        error: error.message || "Internal server error",
+        reply: `حدث خطأ غير متوقع أثناء معالجة استفسارك. يمكنك التواصل معنا مباشرة على واتساب الإدارة التنفيذية (${OFFICIAL_CONTACT.display}).`,
+        error: error instanceof Error ? error.message : "Internal server error",
       },
       { status: 500 }
     );

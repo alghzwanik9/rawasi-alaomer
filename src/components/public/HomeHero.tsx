@@ -126,7 +126,7 @@ export function HomeHero({
                 {isLocalAsset ? (
                   <Image
                     src={cms.imageUrl}
-                    alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الرياض"
+                    alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الطائف"
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"
@@ -136,7 +136,7 @@ export function HomeHero({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={cms.imageUrl}
-                    alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الرياض"
+                    alt="العمارة المؤسسية الحديثة ومراكز التنفيذ لرواسي العمر في الطائف"
                     className="size-full object-cover"
                   />
                 )}

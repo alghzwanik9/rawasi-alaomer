@@ -225,7 +225,7 @@ export function ProjectWizard() {
 
   // Step 3 State
   const [projectName, setProjectName] = useState("");
-  const [city, setCity] = useState("الرياض");
+  const [city, setCity] = useState("الطائف");
   const [budgetRange, setBudgetRange] = useState("500,000 - 1,500,000 ريال");
   const [timeline, setTimeline] = useState("فوري (خلال 30 يوماً)");
   const [needType, setNeedType] = useState("تنفيذ تقني وتشغيلي متكامل");
@@ -1032,7 +1032,8 @@ export function ProjectWizard() {
                             onChange={(e) => setCity(e.target.value)}
                             className={INPUT_CLASS}
                           >
-                            <option value="الرياض">الرياض (المقر الرئيسي)</option>
+                            <option value="الطائف">الطائف (المقر الرئيسي)</option>
+                            <option value="الرياض">الرياض</option>
                             <option value="جدة">جدة</option>
                             <option value="مكة المكرمة">مكة المكرمة</option>
                             <option value="المدينة المنورة">المدينة المنورة</option>
@@ -1270,7 +1271,7 @@ export function ProjectWizard() {
                           {[
                             "عن بُعد عبر Teams / Zoom",
                             "اتصال هاتفي مباشر",
-                            "زيارة لمقرنا في الرياض",
+                            "زيارة لمقرنا في الطائف",
                           ].map((pref) => {
                             const active = meetingPreference === pref;
                             return (

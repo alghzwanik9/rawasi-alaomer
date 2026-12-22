@@ -104,7 +104,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="size-4 shrink-0 text-[#47A3B8]" />
-                <span>الرياض، المملكة العربية السعودية</span>
+                <span>{OFFICIAL_CONTACT.location}</span>
               </li>
             </ul>
           </div>

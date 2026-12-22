@@ -17,6 +17,8 @@ export const OFFICIAL_CONTACT = {
     ? `0${rawWhatsappNumber.slice(3)}`
     : "0575999956",
   email: "info@rawasialomar.sa",
+  hqCity: "الطائف",
+  location: "الطائف، المملكة العربية السعودية",
   telUrl: `tel:+${rawWhatsappNumber}`,
   whatsappBaseUrl: `https://wa.me/${rawWhatsappNumber}`,
   getWhatsappUrl: (text?: string) => {

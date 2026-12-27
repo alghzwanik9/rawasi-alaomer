@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Inbox,
   Search,
@@ -9,15 +11,41 @@ import {
   UserCheck,
   ExternalLink,
   X,
+  FolderPlus,
+  FolderKanban,
+  AlertCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { InquiryRecord } from "@/app/api/inquiries/route";
 import { DEMO_USERS, getCurrentUser, UserProfile } from "@/data/portalAuth";
+import {
+  ECOSYSTEM_PILLAR_OPTIONS,
+  EcosystemStaffOption,
+  mapInquiryServiceToPillar,
+} from "@/lib/ecosystem/schemas";
+import { PillarSlug } from "@/data/siteContent";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+interface ProjectLinkInfo {
+  projectId: string;
+  title: string;
+  status: string;
+}
+
+const INPUT_CLASS =
+  "h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#163063] placeholder:text-[#475569]/60 focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40";
+
+const ELIGIBLE_CONVERT_STATUSES = new Set(["closed_won", "proposal_sent"]);
+
 export default function LeadsCrmPage() {
+  const router = useRouter();
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [projectLinks, setProjectLinks] = useState<
+    Record<string, ProjectLinkInfo>
+  >({});
+  const [staffOptions, setStaffOptions] = useState<EcosystemStaffOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<UserProfile>(
     DEMO_USERS.super_admin
@@ -31,13 +59,36 @@ export default function LeadsCrmPage() {
   const [rbacBypass, setRbacBypass] = useState(false);
   const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
 
-  const fetchInquiries = async () => {
+  // Convert-to-project modal state
+  const [convertTarget, setConvertTarget] = useState<InquiryRecord | null>(
+    null
+  );
+  const [convertTitle, setConvertTitle] = useState("");
+  const [convertPillar, setConvertPillar] =
+    useState<PillarSlug>("project-execution");
+  const [convertOrgName, setConvertOrgName] = useState("");
+  const [convertOwnerId, setConvertOwnerId] = useState("");
+  const [convertSummary, setConvertSummary] = useState("");
+  const [convertStartDate, setConvertStartDate] = useState("");
+  const [convertEndDate, setConvertEndDate] = useState("");
+  const [convertIsPublic, setConvertIsPublic] = useState(false);
+  const [convertError, setConvertError] = useState("");
+  const [isConverting, setIsConverting] = useState(false);
+
+  const fetchData = async () => {
     setIsLoading(true);
     setAccessDeniedMsg(null);
     try {
-      const res = await fetch("/api/inquiries", { cache: "no-store" });
-      const data = await res.json();
-      if (res.status === 401 || res.status === 403) {
+      const [inqRes, linksRes, staffRes] = await Promise.all([
+        fetch("/api/inquiries", { cache: "no-store" }),
+        fetch("/api/ecosystem/projects?summary=links", { cache: "no-store" }).catch(
+          () => null
+        ),
+        fetch("/api/staff", { cache: "no-store" }).catch(() => null),
+      ]);
+
+      const data = await inqRes.json();
+      if (inqRes.status === 401 || inqRes.status === 403) {
         setInquiries([]);
         setAccessDeniedMsg(
           data.error ||
@@ -47,6 +98,36 @@ export default function LeadsCrmPage() {
       }
       if (data.success && Array.isArray(data.inquiries)) {
         setInquiries(data.inquiries);
+      }
+
+      if (linksRes && linksRes.ok) {
+        const linksData = await linksRes.json().catch(() => null);
+        if (linksData?.success && linksData.links) {
+          setProjectLinks(linksData.links);
+        }
+      }
+
+      if (staffRes && staffRes.ok) {
+        const staffData = await staffRes.json().catch(() => null);
+        if (staffData?.success && Array.isArray(staffData.members)) {
+          setStaffOptions(
+            staffData.members.map(
+              (m: {
+                id: string;
+                name: string;
+                email: string;
+                roleId: string;
+                role: string;
+              }) => ({
+                id: m.id,
+                name: m.name,
+                email: m.email,
+                roleId: m.roleId,
+                roleTitle: m.role,
+              })
+            )
+          );
+        }
       }
     } catch (e) {
       console.error("Error fetching inquiries:", e);
@@ -58,7 +139,7 @@ export default function LeadsCrmPage() {
   useEffect(() => {
     const onRoleChange = () => {
       setCurrentUser(getCurrentUser());
-      void fetchInquiries();
+      void fetchData();
     };
     queueMicrotask(onRoleChange);
     window.addEventListener("rao-role-changed", onRoleChange);
@@ -89,9 +170,12 @@ export default function LeadsCrmPage() {
               : null
           );
         }
+        toast.success("تم تحديث حالة الطلب بنجاح.");
+      } else {
+        toast.error(data.error || "تعذر تحديث حالة الطلب.");
       }
-    } catch (e) {
-      console.error("Failed to update status", e);
+    } catch {
+      toast.error("حدث خطأ أثناء الاتصال بالخادم.");
     } finally {
       setIsUpdating(false);
     }
@@ -117,11 +201,100 @@ export default function LeadsCrmPage() {
               : item
           )
         );
+        toast.success("تم تحديث إسناد الطلب.");
+      } else {
+        toast.error(data.error || "تعذر إسناد الطلب.");
       }
-    } catch (e) {
-      console.error("Failed to assign manager", e);
+    } catch {
+      toast.error("حدث خطأ أثناء الاتصال بالخادم.");
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const openConvertModal = (inq: InquiryRecord) => {
+    setConvertError("");
+    setConvertTarget(inq);
+    setConvertTitle(
+      inq.projectName?.trim() ||
+        `مشروع ${inq.entityName || inq.entityTypeName}`
+    );
+    setConvertPillar(mapInquiryServiceToPillar(inq.services));
+    setConvertOrgName(inq.entityName?.trim() || inq.entityTypeName);
+    setConvertOwnerId(currentUser.id);
+    setConvertSummary(inq.notes || "");
+    setConvertStartDate(new Date().toISOString().split("T")[0]);
+    setConvertEndDate("");
+    setConvertIsPublic(false);
+  };
+
+  const handleConvertSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!convertTarget) return;
+    setConvertError("");
+    setIsConverting(true);
+
+    try {
+      const res = await fetch("/api/ecosystem/projects/convert-lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          inquiryId: convertTarget.id,
+          title: convertTitle,
+          pillarSlug: convertPillar,
+          organizationName: convertOrgName,
+          ownerId: convertOwnerId || null,
+          summary: convertSummary,
+          startDate: convertStartDate || null,
+          targetEndDate: convertEndDate || null,
+          isPublic: convertIsPublic,
+        }),
+      });
+      const data = await res.json();
+
+      if (res.status === 409 && data.existingProjectId) {
+        setProjectLinks((prev) => ({
+          ...prev,
+          [convertTarget.id]: {
+            projectId: data.existingProjectId,
+            title: convertTitle,
+            status: "planning",
+          },
+        }));
+        setConvertError(data.error || "تم تحويل هذا الطلب إلى مشروع مسبقاً.");
+        return;
+      }
+
+      if (!res.ok || !data.success) {
+        setConvertError(data.error || "تعذر تحويل الطلب إلى مشروع.");
+        return;
+      }
+
+      setProjectLinks((prev) => ({
+        ...prev,
+        [convertTarget.id]: {
+          projectId: data.project.id,
+          title: data.project.title,
+          status: data.project.status,
+        },
+      }));
+      setConvertTarget(null);
+      setSelectedInquiry(null);
+      toast.success(
+        `تم تحويل الطلب ${convertTarget.refId} إلى مشروع بنجاح.`,
+        {
+          action: {
+            label: "فتح المشروع",
+            onClick: () => {
+              router.push(`/dashboard/projects?project=${data.project.id}`);
+            },
+          },
+        }
+      );
+    } catch {
+      setConvertError("تعذر الاتصال بالخادم أثناء التحويل.");
+    } finally {
+      setIsConverting(false);
     }
   };
 
@@ -176,6 +349,32 @@ export default function LeadsCrmPage() {
     }
   };
 
+  const canManageLeads =
+    currentUser.role === "super_admin" ||
+    currentUser.role === "sector_manager";
+
+  const assignOptions =
+    staffOptions.length > 0
+      ? staffOptions.filter(
+          (s) => s.roleId === "super_admin" || s.roleId === "sector_manager"
+        )
+      : [
+          {
+            id: DEMO_USERS.super_admin.id,
+            name: DEMO_USERS.super_admin.name,
+            email: DEMO_USERS.super_admin.email,
+            roleId: "super_admin",
+            roleTitle: "المدير العام",
+          },
+          {
+            id: DEMO_USERS.sector_manager.id,
+            name: DEMO_USERS.sector_manager.name,
+            email: DEMO_USERS.sector_manager.email,
+            roleId: "sector_manager",
+            roleTitle: "مدير قطاع المشاريع والتنفيذ",
+          },
+        ];
+
   return (
     <div className="space-y-6">
       {/* Header Bar */}
@@ -200,8 +399,8 @@ export default function LeadsCrmPage() {
             </Badge>
           </div>
           <p className="text-sm text-[#475569]">
-            ربط مباشر مع معالج بدء المشروع، الأرقام المرجعية المعتمدة، والمتابعة
-            التنفيذية.
+            ربط مباشر مع معالج بدء المشروع، الأرقام المرجعية المعتمدة، وتحويل
+            الطلبات المعتمدة إلى مشاريع تنفيذية.
           </p>
         </div>
 
@@ -209,7 +408,7 @@ export default function LeadsCrmPage() {
           type="button"
           variant="outline"
           size="default"
-          onClick={fetchInquiries}
+          onClick={fetchData}
           disabled={isLoading}
           className="w-fit border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
         >
@@ -238,12 +437,12 @@ export default function LeadsCrmPage() {
             {currentUser.role === "super_admin" ? (
               <span>
                 أنت مسجل بصلاحية <strong>المدير العام</strong> — تشاهد كافة
-                الطلبات وتملك حق الإسناد وتعديل الحالات.
+                الطلبات وتملك حق الإسناد والتحويل إلى مشاريع.
               </span>
             ) : currentUser.role === "sector_manager" ? (
               <span>
                 أنت مسجل بصلاحية <strong>مدير قطاع</strong> — تقتصر شاشتك على
-                الطلبات المسندة إليك أو المشمولة بقطاعك.
+                الطلبات المسندة إليك أو المشمولة بنطاقك.
               </span>
             ) : (
               <span>
@@ -262,7 +461,7 @@ export default function LeadsCrmPage() {
             className="shrink-0 text-xs font-semibold text-[#2360A5] underline hover:text-[#163063]"
           >
             {rbacBypass
-              ? "تفعيل العزل (عرض قطاعي فقط)"
+              ? "تفعيل العزل (عرض نطاقي فقط)"
               : "تعطيل العزل للتجربة (عرض الكل)"}
           </button>
         )}
@@ -307,7 +506,7 @@ export default function LeadsCrmPage() {
         </div>
       </div>
 
-      {/* Leads Table (h-12 rows, border-[#E2ECF5], hover:bg-[#F8FAFC]) */}
+      {/* Leads Table */}
       <div className="overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white">
         {isLoading ? (
           <div className="p-12 text-center text-sm text-[#475569]">
@@ -324,7 +523,7 @@ export default function LeadsCrmPage() {
                 <tr className="h-12">
                   <th className="px-4 py-3.5">الرقم المرجعي</th>
                   <th className="px-4 py-3.5">الكيان / الشريك</th>
-                  <th className="px-4 py-3.5">المسارات</th>
+                  <th className="px-4 py-3.5">الركائز المطلوبة</th>
                   <th className="px-4 py-3.5">المدينة والميزانية</th>
                   <th className="px-4 py-3.5">مسؤول التواصل</th>
                   <th className="px-4 py-3.5">الحالة</th>
@@ -334,13 +533,21 @@ export default function LeadsCrmPage() {
               </thead>
               <tbody>
                 {visibleInquiries.map((inq) => {
-                  const isAssignedToHarbi =
-                    inq.assignedTo === "f.harbi@rawasialomar.sa";
+                  const linkedProject = projectLinks[inq.id];
+                  const isConvertible =
+                    canManageLeads &&
+                    !linkedProject &&
+                    ELIGIBLE_CONVERT_STATUSES.has(inq.status);
+                  const assignedMember = assignOptions.find(
+                    (s) =>
+                      s.email.toLowerCase() ===
+                      (inq.assignedTo || "").toLowerCase()
+                  );
 
                   return (
                     <tr
                       key={inq.id}
-                      className="h-12 border-b border-[#E2ECF5] transition-colors last:border-b-0 hover:bg-[#F8FAFC]"
+                      className="min-h-12 border-b border-[#E2ECF5] transition-colors last:border-b-0 hover:bg-[#F8FAFC]"
                     >
                       <td className="px-4 py-3.5">
                         <button
@@ -402,11 +609,7 @@ export default function LeadsCrmPage() {
                       <td className="px-4 py-3.5">
                         <select
                           value={inq.status}
-                          disabled={
-                            isUpdating ||
-                            (currentUser.role !== "super_admin" &&
-                              currentUser.role !== "sector_manager")
-                          }
+                          disabled={isUpdating || !canManageLeads}
                           onChange={(e) =>
                             handleStatusChange(inq.id, e.target.value)
                           }
@@ -433,24 +636,40 @@ export default function LeadsCrmPage() {
                             className="h-8 rounded-lg border border-[#E2ECF5] bg-[#F8FAFC] px-2 text-xs text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none"
                           >
                             <option value="">غير مسند</option>
-                            <option value="f.harbi@rawasialomar.sa">
-                              أ. فيصل الحربي (المقاولات)
-                            </option>
-                            <option value="ceo@rawasialomar.sa">
-                              م. عبد العزيز (المدير العام)
-                            </option>
+                            {assignOptions.map((m) => (
+                              <option key={m.email} value={m.email}>
+                                {m.name}
+                              </option>
+                            ))}
                           </select>
                         ) : (
                           <span className="text-xs text-[#475569]">
-                            {isAssignedToHarbi
-                              ? "أ. فيصل الحربي"
-                              : "الإدارة العامة"}
+                            {assignedMember?.name || "الإدارة التنفيذية"}
                           </span>
                         )}
                       </td>
 
                       <td className="px-4 py-3.5 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex flex-wrap items-center justify-center gap-1.5">
+                          {linkedProject ? (
+                            <Link
+                              href={`/dashboard/projects?project=${linkedProject.projectId}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#2360A5]/25 bg-[#2360A5]/10 px-2.5 py-1.5 text-xs font-semibold text-[#2360A5] transition-colors hover:bg-[#163063] hover:text-white"
+                            >
+                              <FolderKanban className="size-3.5" />
+                              <span>عرض المشروع</span>
+                            </Link>
+                          ) : isConvertible ? (
+                            <button
+                              type="button"
+                              onClick={() => openConvertModal(inq)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#163063]/20 bg-[#163063] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]"
+                            >
+                              <FolderPlus className="size-3.5" />
+                              <span>تحويل إلى مشروع</span>
+                            </button>
+                          ) : null}
+
                           <a
                             href={inq.whatsappUrl}
                             target="_blank"
@@ -538,7 +757,7 @@ export default function LeadsCrmPage() {
             <div className="space-y-3 text-xs">
               <div className="rounded-xl border border-[#E2ECF5] bg-white p-3.5">
                 <span className="mb-1 block text-[#475569]">
-                  المسارات المطلوبة
+                  الركائز المطلوبة
                 </span>
                 <span className="font-semibold text-[#163063]">
                   {selectedInquiry.serviceNames.join("، ")}
@@ -589,21 +808,51 @@ export default function LeadsCrmPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#E2ECF5] pt-4">
-              <Button
-                asChild
-                size="default"
-                className="bg-emerald-600 text-white hover:bg-emerald-700"
-              >
-                <a
-                  href={selectedInquiry.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2ECF5] pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {projectLinks[selectedInquiry.id] ? (
+                  <Button
+                    asChild
+                    size="default"
+                    className="bg-[#163063] text-white hover:bg-[#2360A5]"
+                  >
+                    <Link
+                      href={`/dashboard/projects?project=${projectLinks[selectedInquiry.id].projectId}`}
+                    >
+                      <FolderKanban className="size-4" />
+                      <span>عرض المشروع المرتبط</span>
+                    </Link>
+                  </Button>
+                ) : (
+                  canManageLeads &&
+                  ELIGIBLE_CONVERT_STATUSES.has(selectedInquiry.status) && (
+                    <Button
+                      type="button"
+                      size="default"
+                      onClick={() => openConvertModal(selectedInquiry)}
+                      className="bg-[#163063] text-white hover:bg-[#2360A5]"
+                    >
+                      <FolderPlus className="size-4" />
+                      <span>تحويل إلى مشروع</span>
+                    </Button>
+                  )
+                )}
+
+                <Button
+                  asChild
+                  size="default"
+                  className="bg-emerald-600 text-white hover:bg-emerald-700"
                 >
-                  <MessageCircle className="size-4" />
-                  <span>المتابعة عبر واتساب</span>
-                </a>
-              </Button>
+                  <a
+                    href={selectedInquiry.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className="size-4" />
+                    <span>المتابعة عبر واتساب</span>
+                  </a>
+                </Button>
+              </div>
 
               <Button
                 type="button"
@@ -615,6 +864,181 @@ export default function LeadsCrmPage() {
                 إغلاق
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Convert to Project Modal */}
+      {convertTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1D2B]/40 p-4 backdrop-blur-[1px]">
+          <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white shadow-xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#E2ECF5] bg-[#163063] px-6 py-4 text-white">
+              <div className="flex items-center gap-2">
+                <FolderPlus className="size-4 text-[#47A3B8]" />
+                <h2 className="text-sm font-semibold">
+                  تحويل الطلب إلى مشروع تنفيذي (
+                  <span dir="ltr" className="inline-block font-mono">
+                    {convertTarget.refId}
+                  </span>
+                  )
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConvertTarget(null)}
+                aria-label="إغلاق"
+                className="rounded-lg p-1 text-white/80 hover:bg-white/10 hover:text-white"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleConvertSubmit}
+              className="space-y-4 overflow-y-auto p-6 text-xs"
+            >
+              {convertError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-red-800"
+                >
+                  <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-600" />
+                  <span>{convertError}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1.5 block font-semibold text-[#163063]">
+                  عنوان المشروع التنفيذي *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={convertTitle}
+                  onChange={(e) => setConvertTitle(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block font-semibold text-[#163063]">
+                    الجهة الشريكة *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={convertOrgName}
+                    onChange={(e) => setConvertOrgName(e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-semibold text-[#163063]">
+                    الركيزة التنفيذية *
+                  </label>
+                  <select
+                    value={convertPillar}
+                    onChange={(e) =>
+                      setConvertPillar(e.target.value as PillarSlug)
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    {ECOSYSTEM_PILLAR_OPTIONS.map((p) => (
+                      <option key={p.slug} value={p.slug}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1.5 block font-semibold text-[#163063]">
+                    مالك المشروع
+                  </label>
+                  <select
+                    value={convertOwnerId}
+                    disabled={currentUser.role !== "super_admin"}
+                    onChange={(e) => setConvertOwnerId(e.target.value)}
+                    className={cn(INPUT_CLASS, "disabled:opacity-70")}
+                  >
+                    {assignOptions.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-semibold text-[#163063]">
+                    تاريخ البدء
+                  </label>
+                  <input
+                    type="date"
+                    dir="ltr"
+                    value={convertStartDate}
+                    onChange={(e) => setConvertStartDate(e.target.value)}
+                    className={cn(INPUT_CLASS, "font-mono text-right")}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-semibold text-[#163063]">
+                    التاريخ المستهدف
+                  </label>
+                  <input
+                    type="date"
+                    dir="ltr"
+                    value={convertEndDate}
+                    onChange={(e) => setConvertEndDate(e.target.value)}
+                    className={cn(INPUT_CLASS, "font-mono text-right")}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-semibold text-[#163063]">
+                  ملخص نطاق المشروع
+                </label>
+                <textarea
+                  rows={3}
+                  value={convertSummary}
+                  onChange={(e) => setConvertSummary(e.target.value)}
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40"
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3 text-xs text-[#163063]">
+                <input
+                  type="checkbox"
+                  checked={convertIsPublic}
+                  onChange={(e) => setConvertIsPublic(e.target.checked)}
+                  className="size-4 rounded border-[#CBD5E1] text-[#163063]"
+                />
+                <span>
+                  نشر المشروع في قسم «نماذج التنفيذ والممكنات» بالموقع العام
+                  مباشرةً
+                </span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2 border-t border-[#E2ECF5] pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setConvertTarget(null)}
+                >
+                  إلغاء
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isConverting}
+                  className="bg-[#163063] text-white hover:bg-[#2360A5]"
+                >
+                  {isConverting ? "جاري التحويل..." : "تأكيد التحويل إلى مشروع"}
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}

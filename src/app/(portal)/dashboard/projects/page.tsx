@@ -1,20 +1,39 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  Briefcase,
-  Plus,
+  AlertTriangle,
+  Building2,
+  CheckCircle2,
+  ClipboardList,
   Eye,
   EyeOff,
-  CheckCircle2,
-  Building2,
-  MapPin,
+  FolderKanban,
+  Plus,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
+import { DEMO_USERS, getCurrentUser, UserProfile } from "@/data/portalAuth";
+import { PillarSlug } from "@/data/siteContent";
 import {
-  PortfolioProject,
-  SEEDED_PORTFOLIO_PROJECTS,
-} from "@/data/portalEnterpriseSeed";
+  ECOSYSTEM_PILLAR_OPTIONS,
+  ENTITY_TYPE_LABELS,
+  EcosystemOrganization,
+  EcosystemProject,
+  EcosystemStaffOption,
+  EcosystemTask,
+  PROJECT_STATUS_META,
+  ProjectStatus,
+  TASK_PRIORITY_META,
+  TASK_STATUS_META,
+  TaskPriority,
+  TaskStatus,
+} from "@/lib/ecosystem/schemas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,491 +41,1180 @@ import { cn } from "@/lib/utils";
 const INPUT_CLASS =
   "h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#163063] placeholder:text-[#475569]/60 focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40";
 
-export default function ProjectsShowcaseCMS() {
-  const [projects, setProjects] = useState<PortfolioProject[]>(
-    SEEDED_PORTFOLIO_PROJECTS
+interface MetricRow {
+  key: string;
+  value: string;
+}
+
+function getPillarTitle(slug: PillarSlug): string {
+  return (
+    ECOSYSTEM_PILLAR_OPTIONS.find((p) => p.slug === slug)?.title ||
+    "دعم وتنفيذ المشاريع والمبادرات"
   );
-  const [selectedSector, setSelectedSector] = useState<string>("all");
+}
+
+function getPillarShort(slug: PillarSlug): string {
+  return (
+    ECOSYSTEM_PILLAR_OPTIONS.find((p) => p.slug === slug)?.shortLabel ||
+    "تنفيذ المشاريع"
+  );
+}
+
+function ProjectsWorkspaceInner() {
+  const searchParams = useSearchParams();
+  const initialProjectId = searchParams.get("project");
+
+  const [currentUser, setCurrentUser] = useState<UserProfile>(
+    DEMO_USERS.super_admin
+  );
+  const [projects, setProjects] = useState<EcosystemProject[]>([]);
+  const [organizations, setOrganizations] = useState<EcosystemOrganization[]>(
+    []
+  );
+  const [staffOptions, setStaffOptions] = useState<EcosystemStaffOption[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [migrationPendingMsg, setMigrationPendingMsg] = useState<string | null>(
+    null
+  );
+  const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pillarFilter, setPillarFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  // Selected project drawer & tasks
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    initialProjectId
+  );
+  const [projectTasks, setProjectTasks] = useState<EcosystemTask[]>([]);
+  const [tasksLoading, setTasksLoading] = useState(false);
+  const [isSavingProject, setIsSavingProject] = useState(false);
+
+  // Detail editable fields
+  const [editSummary, setEditSummary] = useState("");
+  const [editStatus, setEditStatus] = useState<ProjectStatus>("planning");
+  const [editPillar, setEditPillar] = useState<PillarSlug>("project-execution");
+  const [editOwnerId, setEditOwnerId] = useState("");
+  const [editStartDate, setEditStartDate] = useState("");
+  const [editTargetEndDate, setEditTargetEndDate] = useState("");
+  const [editMetrics, setEditMetrics] = useState<MetricRow[]>([]);
+
+  // New task inline form
+  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [newTaskPriority, setNewTaskPriority] =
+    useState<TaskPriority>("medium");
+  const [newTaskAssigneeId, setNewTaskAssigneeId] = useState("");
+  const [newTaskDueDate, setNewTaskDueDate] = useState("");
+  const [isAddingTask, setIsAddingTask] = useState(false);
+
+  // Add project modal
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [activePhotoView, setActivePhotoView] = useState<
-    Record<string, "after" | "before">
-  >({});
-  const [successMsg, setSuccessMsg] = useState("");
+  const [newProjectTitle, setNewProjectTitle] = useState("");
+  const [newProjectPillar, setNewProjectPillar] =
+    useState<PillarSlug>("tech-solutions");
+  const [newProjectOrgId, setNewProjectOrgId] = useState("");
+  const [newProjectOrgName, setNewProjectOrgName] = useState("");
+  const [newProjectEntityType, setNewProjectEntityType] = useState("charity");
+  const [newProjectCity, setNewProjectCity] = useState("الطائف");
+  const [newProjectOwnerId, setNewProjectOwnerId] = useState("");
+  const [newProjectSummary, setNewProjectSummary] = useState("");
+  const [newProjectStart, setNewProjectStart] = useState("");
+  const [newProjectEnd, setNewProjectEnd] = useState("");
+  const [newProjectPublic, setNewProjectPublic] = useState(false);
+  const [isCreatingProject, setIsCreatingProject] = useState(false);
 
-  const [newProject, setNewProject] = useState({
-    title: "",
-    sectorSlug: "contracting",
-    clientName: "",
-    city: "الرياض",
-    budgetRange: "1,000,000 ريال",
-    summary: "",
-    scopeText:
-      "الأعمال الإنشائية والهيكلية\nالتشطيبات المعمارية الفاخرة\nاستيفاء أنظمة السلامة والدفاع المدني",
-    beforeImage:
-      "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
-    afterImage:
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-    status: "completed",
-    isPublished: true,
-  });
+  const selectedProject = useMemo(
+    () => projects.find((p) => p.id === selectedProjectId) ?? null,
+    [projects, selectedProjectId]
+  );
 
-  useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const res = await fetch("/api/projects");
-        const data = await res.json();
-        if (active && data.projects) {
-          setProjects(data.projects);
-        }
-      } catch {
-        // Ignored
+  const fetchProjects = useCallback(async () => {
+    setIsLoading(true);
+    setMigrationPendingMsg(null);
+    setAccessDeniedMsg(null);
+    try {
+      const res = await fetch("/api/ecosystem/projects", { cache: "no-store" });
+      const data = await res.json();
+      if (res.status === 401 || res.status === 403) {
+        setProjects([]);
+        setAccessDeniedMsg(
+          data.error || "لا تملك صلاحية الوصول إلى وحدة المشاريع والمهام."
+        );
+        return;
       }
-    })();
-    return () => {
-      active = false;
-    };
+      if (res.status === 503 && data.migrationPending) {
+        setProjects([]);
+        setMigrationPendingMsg(data.error);
+        return;
+      }
+      if (data.success) {
+        setProjects(data.projects || []);
+        setOrganizations(data.organizations || []);
+        setStaffOptions(data.staffOptions || []);
+      } else {
+        toast.error(data.error || "تعذر جلب المشاريع.");
+      }
+    } catch {
+      toast.error("حدث خطأ أثناء الاتصال بالخادم.");
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const handleTogglePublish = async (id: string, currentStatus: boolean) => {
-    const nextStatus = !currentStatus;
-    setProjects((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, isPublished: nextStatus } : p))
-    );
-
+  const fetchProjectTasks = useCallback(async (projectId: string) => {
+    setTasksLoading(true);
     try {
-      await fetch("/api/projects", {
+      const res = await fetch(
+        `/api/ecosystem/tasks?projectId=${encodeURIComponent(projectId)}`,
+        { cache: "no-store" }
+      );
+      const data = await res.json();
+      if (data.success && Array.isArray(data.tasks)) {
+        setProjectTasks(data.tasks);
+      } else {
+        setProjectTasks([]);
+      }
+    } catch {
+      setProjectTasks([]);
+    } finally {
+      setTasksLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const onRoleChange = () => {
+      const u = getCurrentUser();
+      setCurrentUser(u);
+      setNewProjectOwnerId(u.id);
+      setNewTaskAssigneeId(u.id);
+      void fetchProjects();
+    };
+    queueMicrotask(onRoleChange);
+    window.addEventListener("rao-role-changed", onRoleChange);
+    return () => window.removeEventListener("rao-role-changed", onRoleChange);
+  }, [fetchProjects]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    queueMicrotask(() => {
+      setEditSummary(selectedProject.summary || "");
+      setEditStatus(selectedProject.status);
+      setEditPillar(selectedProject.pillarSlug);
+      setEditOwnerId(selectedProject.ownerId || "");
+      setEditStartDate(selectedProject.startDate || "");
+      setEditTargetEndDate(selectedProject.targetEndDate || "");
+      setEditMetrics(
+        Object.entries(selectedProject.outcomesMetrics || {}).map(
+          ([key, value]) => ({ key, value: String(value) })
+        )
+      );
+      void fetchProjectTasks(selectedProject.id);
+    });
+  }, [selectedProject, fetchProjectTasks]);
+
+  const filteredProjects = useMemo(() => {
+    return projects.filter((p) => {
+      if (pillarFilter !== "all" && p.pillarSlug !== pillarFilter) return false;
+      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.organizationName.toLowerCase().includes(q) ||
+          (p.inquiryRefId || "").toLowerCase().includes(q) ||
+          p.ownerName.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [projects, pillarFilter, statusFilter, searchQuery]);
+
+  const handleTogglePublic = async (project: EcosystemProject) => {
+    const nextPublic = !project.isPublic;
+    try {
+      const res = await fetch("/api/ecosystem/projects", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, isPublished: nextStatus }),
+        body: JSON.stringify({ id: project.id, isPublic: nextPublic }),
       });
-      setSuccessMsg(
-        nextStatus
-          ? "تم نشر المشروع في البوابة العامة بنجاح!"
-          : "تم إخفاء المشروع من البوابة العامة بنجاح."
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "تعذر تحديث حالة النشر.");
+        return;
+      }
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === project.id ? { ...p, isPublic: nextPublic } : p
+        )
       );
-      setTimeout(() => setSuccessMsg(""), 3500);
+      toast.success(
+        nextPublic
+          ? "تم نشر المشروع في الواجهة العامة بنجاح."
+          : "تم تحويل المشروع إلى عرض داخلي فقط."
+      );
     } catch {
-      // Offline fallback
+      toast.error("حدث خطأ أثناء الاتصال بالخادم.");
     }
   };
 
-  const handleAddProject = async (e: React.FormEvent) => {
+  const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsCreatingProject(true);
     try {
-      const scopeArray = newProject.scopeText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const res = await fetch("/api/projects", {
+      const res = await fetch("/api/ecosystem/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...newProject,
-          scope: scopeArray,
+          title: newProjectTitle,
+          pillarSlug: newProjectPillar,
+          organizationId: newProjectOrgId || undefined,
+          organizationName: newProjectOrgId ? undefined : newProjectOrgName,
+          entityType: newProjectEntityType,
+          city: newProjectCity,
+          ownerId: newProjectOwnerId || null,
+          summary: newProjectSummary,
+          startDate: newProjectStart || null,
+          targetEndDate: newProjectEnd || null,
+          isPublic: newProjectPublic,
         }),
       });
       const data = await res.json();
-      if (data.success && data.project) {
-        setProjects((prev) => [data.project, ...prev]);
-        setSuccessMsg(`تمت إضافة المشروع (${newProject.title}) بنجاح!`);
-        setTimeout(() => setSuccessMsg(""), 4000);
-        setIsAddModalOpen(false);
-        setNewProject({
-          title: "",
-          sectorSlug: "contracting",
-          clientName: "",
-          city: "الرياض",
-          budgetRange: "1,000,000 ريال",
-          summary: "",
-          scopeText:
-            "الأعمال الإنشائية والهيكلية\nالتشطيبات المعمارية الفاخرة\nاستيفاء أنظمة السلامة والدفاع المدني",
-          beforeImage:
-            "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
-          afterImage:
-            "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-          status: "completed",
-          isPublished: true,
-        });
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "تعذر إنشاء المشروع.");
+        return;
       }
+      setProjects((prev) => [data.project, ...prev]);
+      if (
+        data.organization &&
+        !organizations.some((o) => o.id === data.organization.id)
+      ) {
+        setOrganizations((prev) => [...prev, data.organization]);
+      }
+      setIsAddModalOpen(false);
+      setNewProjectTitle("");
+      setNewProjectOrgId("");
+      setNewProjectOrgName("");
+      setNewProjectSummary("");
+      setNewProjectStart("");
+      setNewProjectEnd("");
+      setNewProjectPublic(false);
+      setSelectedProjectId(data.project.id);
+      toast.success("تم إنشاء المشروع بنجاح.");
     } catch {
-      // Offline
+      toast.error("تعذر الاتصال بالخادم.");
+    } finally {
+      setIsCreatingProject(false);
     }
   };
 
-  const filteredProjects =
-    selectedSector === "all"
-      ? projects
-      : projects.filter((p) => p.sectorSlug === selectedSector);
+  const handleSaveProjectDetails = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProject) return;
+    setIsSavingProject(true);
+
+    const outcomesMetrics: Record<string, string | number> = {};
+    for (const row of editMetrics) {
+      const k = row.key.trim();
+      const v = row.value.trim();
+      if (k && v) {
+        outcomesMetrics[k] = v;
+      }
+    }
+
+    try {
+      const res = await fetch("/api/ecosystem/projects", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: selectedProject.id,
+          status: editStatus,
+          pillarSlug: editPillar,
+          summary: editSummary,
+          startDate: editStartDate || null,
+          targetEndDate: editTargetEndDate || null,
+          outcomesMetrics,
+          ...(currentUser.role === "super_admin"
+            ? { ownerId: editOwnerId || null }
+            : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "تعذر حفظ تعديلات المشروع.");
+        return;
+      }
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === selectedProject.id
+            ? {
+                ...p,
+                ...data.project,
+                inquiryRefId: p.inquiryRefId,
+                taskCounts: p.taskCounts,
+              }
+            : p
+        )
+      );
+      toast.success("تم حفظ تفاصيل ومؤشرات المشروع.");
+    } catch {
+      toast.error("حدث خطأ أثناء الحفظ.");
+    } finally {
+      setIsSavingProject(false);
+    }
+  };
+
+  const handleAddTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProject || !newTaskTitle.trim()) return;
+    setIsAddingTask(true);
+    try {
+      const res = await fetch("/api/ecosystem/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: selectedProject.id,
+          title: newTaskTitle,
+          priority: newTaskPriority,
+          assigneeId: newTaskAssigneeId || null,
+          dueDate: newTaskDueDate || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "تعذر إضافة المهمة.");
+        return;
+      }
+      setProjectTasks((prev) => [data.task, ...prev]);
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === selectedProject.id
+            ? {
+                ...p,
+                taskCounts: {
+                  ...p.taskCounts,
+                  total: p.taskCounts.total + 1,
+                },
+              }
+            : p
+        )
+      );
+      setNewTaskTitle("");
+      setNewTaskDueDate("");
+      toast.success("تمت إضافة المهمة للمشروع.");
+    } catch {
+      toast.error("تعذر الاتصال بالخادم.");
+    } finally {
+      setIsAddingTask(false);
+    }
+  };
+
+  const handleTaskStatusChange = async (
+    task: EcosystemTask,
+    nextStatus: TaskStatus
+  ) => {
+    try {
+      const res = await fetch("/api/ecosystem/tasks", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: task.id, status: nextStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "تعذر تحديث حالة المهمة.");
+        return;
+      }
+      const nextTasks = projectTasks.map((t) =>
+        t.id === task.id ? { ...t, status: nextStatus } : t
+      );
+      setProjectTasks(nextTasks);
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === task.projectId
+            ? {
+                ...p,
+                taskCounts: {
+                  total: nextTasks.length,
+                  done: nextTasks.filter((t) => t.status === "done").length,
+                  inProgress: nextTasks.filter(
+                    (t) => t.status === "in_progress"
+                  ).length,
+                  blocked: nextTasks.filter((t) => t.status === "blocked")
+                    .length,
+                },
+              }
+            : p
+        )
+      );
+      toast.success("تم تحديث حالة المهمة.");
+    } catch {
+      toast.error("تعذر الاتصال بالخادم.");
+    }
+  };
+
+  const canManage =
+    currentUser.role === "super_admin" ||
+    currentUser.role === "sector_manager";
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2ECF5] bg-white p-6 md:flex-row md:items-center">
         <div>
-          <Badge
-            variant="secondary"
-            className="mb-2 gap-1.5 border border-[#47A3B8]/30 bg-[#47A3B8]/15 px-2.5 py-0.5 text-xs font-medium text-[#163063]"
-          >
-            <Briefcase className="size-3.5 text-[#2360A5]" />
-            محفظة المشاريع ونماذج تسليم المفتاح
-          </Badge>
-          <h1 className="text-2xl font-bold text-[#163063]">
-            معرض المشاريع المنفذة وإدارة النشر
-          </h1>
-          <p className="mt-1 text-sm text-[#475569]">
-            توثيق المشاريع، مقارنة صور قبل وبعد التسليم، والتحكم بالنشر في
-            البوابة العامة.
+          <div className="mb-1 flex flex-wrap items-center gap-2.5">
+            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#163063]">
+              <FolderKanban className="size-6 text-[#2360A5]" />
+              <span>إدارة المشاريع والمهام التنفيذية</span>
+            </h1>
+            <Badge
+              variant="secondary"
+              className="border border-[#2360A5]/20 bg-[#2360A5]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2360A5]"
+            >
+              <span dir="ltr" className="inline-block font-mono tabular-nums">
+                {projects.length}
+              </span>{" "}
+              مشروع
+            </Badge>
+          </div>
+          <p className="text-sm text-[#475569]">
+            متابعة المشاريع المحوّلة والمباشرة، إدارة المهام المرتبطة، والتحكم
+            بالمشاريع المنشورة في الواجهة العامة.
           </p>
         </div>
 
-        <Button
-          type="button"
-          size="lg"
-          onClick={() => setIsAddModalOpen(true)}
-          className="w-fit shrink-0 bg-[#163063] text-white hover:bg-[#2360A5]"
-        >
-          <Plus className="size-4" />
-          <span>إضافة مشروع جديد</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={fetchProjects}
+            disabled={isLoading}
+            className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+          >
+            <RefreshCw className={cn("size-4", isLoading && "animate-spin")} />
+            <span>تحديث</span>
+          </Button>
+          {canManage && !migrationPendingMsg && (
+            <Button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="bg-[#163063] text-white hover:bg-[#2360A5]"
+            >
+              <Plus className="size-4" />
+              <span>مشروع جديد</span>
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Success Toast */}
-      {successMsg && (
+      {/* Migration Pending / Access Denied Banners */}
+      {migrationPendingMsg && (
         <div
-          role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-800"
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-50 p-5 text-sm text-amber-900"
         >
-          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-          <span>{successMsg}</span>
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
+          <div className="space-y-1">
+            <p className="font-bold">ترحيل قاعدة البيانات مطلوب</p>
+            <p className="leading-relaxed">{migrationPendingMsg}</p>
+          </div>
         </div>
       )}
 
-      {/* 4 KPI Cards (gap-6, p-6) */}
+      {accessDeniedMsg && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-[#E2ECF5] bg-white p-8 text-center text-sm text-[#475569]"
+        >
+          {accessDeniedMsg}
+        </div>
+      )}
+
+      {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#E2ECF5] bg-white p-6">
-          <div className="text-xs font-medium text-[#475569]">
-            إجمالي المشاريع الموثقة
-          </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-[#163063] tabular-nums">
-            <span dir="ltr" className="inline-block whitespace-nowrap">
-              {projects.length}
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-[#475569]">عبر كافة القطاعات</p>
-        </div>
-
-        <div className="rounded-2xl border border-[#E2ECF5] bg-white p-6">
-          <div className="text-xs font-medium text-[#475569]">
-            المشاريع المكتملة
-          </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-emerald-700 tabular-nums">
-            <span dir="ltr" className="inline-block whitespace-nowrap">
-              {projects.filter((p) => p.status === "completed").length}
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-emerald-700">مسلّمة ومعتمدة</p>
-        </div>
-
-        <div className="rounded-2xl border border-[#E2ECF5] bg-white p-6">
-          <div className="text-xs font-medium text-[#475569]">
-            قيد التنفيذ الميداني
-          </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-[#2360A5] tabular-nums">
-            <span dir="ltr" className="inline-block whitespace-nowrap">
-              {projects.filter((p) => p.status === "in_progress").length}
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-[#475569]">متابعة أسبوعية</p>
-        </div>
-
-        <div className="rounded-2xl border border-[#E2ECF5] bg-white p-6">
-          <div className="text-xs font-medium text-[#475569]">
-            معروضة بالبوابة العامة
-          </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-[#47A3B8] tabular-nums">
-            <span dir="ltr" className="inline-block whitespace-nowrap">
-              {projects.filter((p) => p.isPublished).length}
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-[#475569]">منشورة للعملاء</p>
-        </div>
-      </div>
-
-      {/* Sector Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#E2ECF5] pb-3">
         {[
-          { id: "all", label: "كافة القطاعات" },
-          { id: "contracting", label: "المقاولات والإنشاء" },
-          { id: "supply", label: "التجهيز والتوريد" },
-          { id: "tech", label: "التقنية والحلول الذكية" },
-          { id: "operations", label: "التشغيل والصيانة" },
-          { id: "community", label: "التنمية غير الربحية" },
-        ].map((sec) => (
-          <button
-            type="button"
-            key={sec.id}
-            onClick={() => setSelectedSector(sec.id)}
-            className={cn(
-              "rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors",
-              selectedSector === sec.id
-                ? "bg-[#163063] text-white"
-                : "border border-[#E2ECF5] bg-white text-[#475569] hover:bg-[#F2F8FC] hover:text-[#163063]"
-            )}
+          {
+            label: "إجمالي المشاريع",
+            value: projects.length,
+            hint: "مشاريع مباشرة ومحوّلة من الـ CRM",
+            color: "text-[#163063]",
+          },
+          {
+            label: "قيد التخطيط والتنفيذ",
+            value: projects.filter(
+              (p) =>
+                p.status === "planning" ||
+                p.status === "active" ||
+                p.status === "review"
+            ).length,
+            hint: "مشاريع تشغيلية نشطة",
+            color: "text-[#2360A5]",
+          },
+          {
+            label: "المشاريع المكتملة",
+            value: projects.filter((p) => p.status === "completed").length,
+            hint: "مغلقة وموثقة الأثر",
+            color: "text-emerald-700",
+          },
+          {
+            label: "معروضة بالموقع العام",
+            value: projects.filter((p) => p.isPublic).length,
+            hint: "تظهر في قسم النماذج والممكنات",
+            color: "text-[#47A3B8]",
+          },
+        ].map((kpi) => (
+          <div
+            key={kpi.label}
+            className="rounded-2xl border border-[#E2ECF5] bg-white p-6"
           >
-            {sec.label}
-          </button>
+            <p className="text-xs font-medium text-[#475569]">{kpi.label}</p>
+            <p
+              className={cn(
+                "mt-2 font-mono text-3xl font-bold tabular-nums",
+                kpi.color
+              )}
+            >
+              <span dir="ltr" className="inline-block whitespace-nowrap">
+                {isLoading ? "—" : kpi.value}
+              </span>
+            </p>
+            <p className="mt-2 text-xs text-[#475569]">{kpi.hint}</p>
+          </div>
         ))}
       </div>
 
-      {/* Projects Visual Cards Grid */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredProjects.map((p) => {
-          const photoMode = activePhotoView[p.id] || "after";
+      {/* Filters */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#E2ECF5] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:w-80">
+          <Search className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#475569]" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="ابحث بعنوان المشروع، الجهة، أو الرقم المرجعي..."
+            className="h-10 w-full rounded-xl border border-[#CBD5E1] bg-white pr-10 pl-3.5 text-xs text-[#163063] placeholder:text-[#475569]/60 focus-visible:border-[#2360A5] focus-visible:outline-none"
+          />
+        </div>
 
-          return (
-            <div
-              key={p.id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white transition-colors hover:border-[#3488C4]"
-            >
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={pillarFilter}
+            onChange={(e) => setPillarFilter(e.target.value)}
+            aria-label="تصفية حسب الركيزة"
+            className="h-9 rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] px-3 text-xs font-medium text-[#163063]"
+          >
+            <option value="all">كل الركائز الأربع</option>
+            {ECOSYSTEM_PILLAR_OPTIONS.map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.shortLabel}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="تصفية حسب الحالة"
+            className="h-9 rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] px-3 text-xs font-medium text-[#163063]"
+          >
+            <option value="all">كل الحالات</option>
+            {Object.entries(PROJECT_STATUS_META).map(([key, meta]) => (
+              <option key={key} value={key}>
+                {meta.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Projects Table */}
+      <div className="overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white">
+        {isLoading ? (
+          <div className="p-12 text-center text-sm text-[#475569]">
+            جاري تحميل المشاريع...
+          </div>
+        ) : filteredProjects.length === 0 ? (
+          <div className="p-12 text-center text-sm text-[#475569]">
+            {migrationPendingMsg
+              ? "بانتظار تطبيق ملف الترحيل في Supabase."
+              : "لا توجد مشاريع مطابقة حالياً. يمكنك إنشاء مشروع جديد أو تحويل طلب معتمد من صفحة طلبات المشاريع."}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-right text-sm">
+              <thead className="border-b border-[#E2ECF5] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <tr className="h-12">
+                  <th className="px-4 py-3.5">المشروع / الجهة</th>
+                  <th className="px-4 py-3.5">الركيزة</th>
+                  <th className="px-4 py-3.5">المالك</th>
+                  <th className="px-4 py-3.5">الحالة</th>
+                  <th className="px-4 py-3.5">المهام</th>
+                  <th className="px-4 py-3.5">النشر العام</th>
+                  <th className="px-4 py-3.5 text-center">التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProjects.map((proj) => {
+                  const statusMeta = PROJECT_STATUS_META[proj.status];
+                  const pct =
+                    proj.taskCounts.total > 0
+                      ? Math.round(
+                          (proj.taskCounts.done / proj.taskCounts.total) * 100
+                        )
+                      : 0;
+
+                  return (
+                    <tr
+                      key={proj.id}
+                      className="min-h-12 border-b border-[#E2ECF5] transition-colors last:border-b-0 hover:bg-[#F8FAFC]"
+                    >
+                      <td className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProjectId(proj.id)}
+                          className="text-right font-semibold text-[#163063] hover:text-[#2360A5] hover:underline"
+                        >
+                          {proj.title}
+                        </button>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#475569]">
+                          <span className="inline-flex items-center gap-1">
+                            <Building2 className="size-3 text-[#47A3B8]" />
+                            {proj.organizationName}
+                          </span>
+                          {proj.inquiryRefId && (
+                            <span
+                              dir="ltr"
+                              className="inline-block whitespace-nowrap rounded border border-[#E2ECF5] bg-[#F2F8FC] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#2360A5]"
+                            >
+                              {proj.inquiryRefId}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-xs text-[#1E293B]">
+                        {getPillarShort(proj.pillarSlug)}
+                      </td>
+
+                      <td className="px-4 py-3.5 text-xs text-[#475569]">
+                        {proj.ownerName}
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            "border px-2.5 py-0.5 text-xs font-medium",
+                            statusMeta.className
+                          )}
+                        >
+                          {statusMeta.label}
+                        </Badge>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            dir="ltr"
+                            className="inline-block whitespace-nowrap font-mono text-xs font-semibold text-[#163063] tabular-nums"
+                          >
+                            {proj.taskCounts.done}/{proj.taskCounts.total}
+                          </span>
+                          <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#E2ECF5]">
+                            <div
+                              className="h-full rounded-full bg-[#47A3B8]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePublic(proj)}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                            proj.isPublic
+                              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
+                              : "border-[#E2ECF5] bg-white text-[#475569] hover:bg-[#F2F8FC]"
+                          )}
+                        >
+                          {proj.isPublic ? (
+                            <>
+                              <Eye className="size-3.5" />
+                              <span>منشور</span>
+                            </>
+                          ) : (
+                            <>
+                              <EyeOff className="size-3.5" />
+                              <span>داخلي</span>
+                            </>
+                          )}
+                        </button>
+                      </td>
+
+                      <td className="px-4 py-3.5 text-center">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedProjectId(proj.id)}
+                          className="border-[#CBD5E1] bg-white text-xs text-[#163063] hover:bg-[#F2F8FC]"
+                        >
+                          <ClipboardList className="size-3.5" />
+                          <span>إدارة</span>
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Project Detail + Tasks Drawer Modal */}
+      {selectedProject && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1D2B]/40 p-4 backdrop-blur-[1px]">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white shadow-xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#E2ECF5] bg-[#163063] px-6 py-4 text-white">
               <div>
-                {/* Before/After Photo Frame */}
-                <div className="relative h-48 overflow-hidden bg-[#F2F8FC]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={photoMode === "after" ? p.afterImage : p.beforeImage}
-                    alt={p.title}
-                    className="h-full w-full object-cover"
-                  />
-
-                  <span className="absolute top-3 right-3 rounded-lg border border-white/20 bg-[#163063]/85 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-                    {p.sectorName}
-                  </span>
-
-                  <div className="absolute bottom-3 left-3 flex items-center gap-1 rounded-lg border border-[#E2ECF5] bg-white/95 p-1 text-[11px] backdrop-blur-sm">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActivePhotoView((prev) => ({
-                          ...prev,
-                          [p.id]: "before",
-                        }))
-                      }
-                      className={cn(
-                        "rounded px-2 py-0.5 font-semibold transition-colors",
-                        photoMode === "before"
-                          ? "bg-[#163063] text-white"
-                          : "text-[#475569] hover:text-[#163063]"
-                      )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-bold">
+                    {selectedProject.title}
+                  </h2>
+                  {selectedProject.inquiryRefId && (
+                    <span
+                      dir="ltr"
+                      className="inline-block whitespace-nowrap rounded bg-white/15 px-2 py-0.5 font-mono text-[11px] font-semibold"
                     >
-                      قبل
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActivePhotoView((prev) => ({
-                          ...prev,
-                          [p.id]: "after",
-                        }))
-                      }
-                      className={cn(
-                        "rounded px-2 py-0.5 font-semibold transition-colors",
-                        photoMode === "after"
-                          ? "bg-[#163063] text-white"
-                          : "text-[#475569] hover:text-[#163063]"
-                      )}
-                    >
-                      بعد التسليم
-                    </button>
-                  </div>
-                </div>
-
-                {/* Body */}
-                <div className="space-y-3 p-6">
-                  <div>
-                    <h3 className="line-clamp-2 text-base font-semibold leading-snug text-[#1E293B]">
-                      {p.title}
-                    </h3>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#475569]">
-                      <span className="inline-flex items-center gap-1">
-                        <Building2 className="size-3.5 text-[#2360A5]" />
-                        <span>{p.clientName}</span>
-                      </span>
-                      <span>•</span>
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="size-3.5 text-[#475569]" />
-                        <span>{p.city}</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="line-clamp-2 text-xs leading-relaxed text-[#475569]">
-                    {p.summary}
-                  </p>
-
-                  <div className="space-y-1 rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5 text-xs">
-                    <div className="mb-1 font-semibold text-[#163063]">
-                      نطاق الأعمال المنفذة:
-                    </div>
-                    {p.scope.slice(0, 3).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-1.5 text-[#475569]"
-                      >
-                        <span className="text-[#47A3B8]">✓</span>
-                        <span className="truncate">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1 text-xs">
-                    <span className="text-[#475569]">القيمة التعاقدية:</span>
-                    <span className="font-mono font-semibold text-[#163063]">
-                      {p.budgetRange}
+                      {selectedProject.inquiryRefId}
                     </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-white/75">
+                  {selectedProject.organizationName} •{" "}
+                  {getPillarTitle(selectedProject.pillarSlug)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProjectId(null)}
+                aria-label="إغلاق"
+                className="rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <div className="grid flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 lg:grid-cols-12">
+              {/* Right column: Project details & outcomes */}
+              <form
+                onSubmit={handleSaveProjectDetails}
+                className="space-y-4 lg:col-span-5"
+              >
+                <h3 className="text-sm font-bold text-[#163063]">
+                  بيانات المشروع والمخرجات
+                </h3>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      الحالة
+                    </label>
+                    <select
+                      value={editStatus}
+                      onChange={(e) =>
+                        setEditStatus(e.target.value as ProjectStatus)
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      {Object.entries(PROJECT_STATUS_META).map(([k, meta]) => (
+                        <option key={k} value={k}>
+                          {meta.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      الركيزة
+                    </label>
+                    <select
+                      value={editPillar}
+                      onChange={(e) =>
+                        setEditPillar(e.target.value as PillarSlug)
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      {ECOSYSTEM_PILLAR_OPTIONS.map((p) => (
+                        <option key={p.slug} value={p.slug}>
+                          {p.shortLabel}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-between border-t border-[#E2ECF5] bg-[#F8FAFC] px-6 py-4">
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    "border px-2.5 py-0.5 text-xs font-medium",
-                    p.status === "completed"
-                      ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
-                      : "border-[#2360A5]/20 bg-[#2360A5]/10 text-[#2360A5]"
-                  )}
-                >
-                  {p.status === "completed" ? "مكتمل ومسلّم" : "قيد التنفيذ"}
-                </Badge>
+                {currentUser.role === "super_admin" && (
+                  <div className="text-xs">
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      مالك المشروع
+                    </label>
+                    <select
+                      value={editOwnerId}
+                      onChange={(e) => setEditOwnerId(e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      <option value="">غير مسند</option>
+                      {staffOptions.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-                <button
-                  type="button"
-                  onClick={() => handleTogglePublish(p.id, p.isPublished)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-                    p.isPublished
-                      ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
-                      : "border-[#E2ECF5] bg-white text-[#475569] hover:bg-[#F2F8FC]"
-                  )}
-                >
-                  {p.isPublished ? (
-                    <>
-                      <Eye className="size-3.5" />
-                      <span>منشور</span>
-                    </>
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      تاريخ البدء
+                    </label>
+                    <input
+                      type="date"
+                      dir="ltr"
+                      value={editStartDate}
+                      onChange={(e) => setEditStartDate(e.target.value)}
+                      className={cn(INPUT_CLASS, "font-mono text-right")}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      التاريخ المستهدف
+                    </label>
+                    <input
+                      type="date"
+                      dir="ltr"
+                      value={editTargetEndDate}
+                      onChange={(e) => setEditTargetEndDate(e.target.value)}
+                      className={cn(INPUT_CLASS, "font-mono text-right")}
+                    />
+                  </div>
+                </div>
+
+                <div className="text-xs">
+                  <label className="mb-1 block font-semibold text-[#163063]">
+                    ملخص المشروع
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={editSummary}
+                    onChange={(e) => setEditSummary(e.target.value)}
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none"
+                  />
+                </div>
+
+                {/* Outcomes Metrics JSONB editor */}
+                <div className="space-y-2 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[#163063]">
+                      مؤشرات الأثر والنتائج (تظهر بالعرض العام)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditMetrics((prev) => [
+                          ...prev,
+                          { key: "", value: "" },
+                        ])
+                      }
+                      className="text-xs font-semibold text-[#2360A5] hover:underline"
+                    >
+                      + إضافة مؤشر
+                    </button>
+                  </div>
+                  {editMetrics.length === 0 ? (
+                    <p className="text-[11px] text-[#475569]">
+                      لا توجد مؤشرات مضافة بعد (مثال: المستفيدون = 120).
+                    </p>
                   ) : (
-                    <>
-                      <EyeOff className="size-3.5" />
-                      <span>مخفي</span>
-                    </>
+                    editMetrics.map((m, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="اسم المؤشر"
+                          value={m.key}
+                          onChange={(e) =>
+                            setEditMetrics((prev) =>
+                              prev.map((row, i) =>
+                                i === idx
+                                  ? { ...row, key: e.target.value }
+                                  : row
+                              )
+                            )
+                          }
+                          className="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#163063]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="القيمة"
+                          value={m.value}
+                          onChange={(e) =>
+                            setEditMetrics((prev) =>
+                              prev.map((row, i) =>
+                                i === idx
+                                  ? { ...row, value: e.target.value }
+                                  : row
+                              )
+                            )
+                          }
+                          className="h-9 w-24 rounded-lg border border-[#CBD5E1] bg-white px-2.5 font-mono text-xs text-[#163063]"
+                        />
+                        <button
+                          type="button"
+                          aria-label="حذف المؤشر"
+                          onClick={() =>
+                            setEditMetrics((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="rounded-lg p-1.5 text-[#475569] hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    ))
                   )}
-                </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePublic(selectedProject)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold",
+                      selectedProject.isPublic
+                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700"
+                        : "border-[#CBD5E1] bg-white text-[#475569]"
+                    )}
+                  >
+                    {selectedProject.isPublic ? (
+                      <>
+                        <Eye className="size-3.5" />
+                        <span>منشور بالموقع</span>
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="size-3.5" />
+                        <span>داخلي فقط</span>
+                      </>
+                    )}
+                  </button>
+
+                  <Button
+                    type="submit"
+                    disabled={isSavingProject}
+                    className="bg-[#163063] text-white hover:bg-[#2360A5]"
+                  >
+                    {isSavingProject ? "جاري الحفظ..." : "حفظ التعديلات"}
+                  </Button>
+                </div>
+              </form>
+
+              {/* Left column: Linked Tasks */}
+              <div className="space-y-4 border-t border-[#E2ECF5] pt-6 lg:col-span-7 lg:border-t-0 lg:border-r lg:pt-0 lg:pr-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-sm font-bold text-[#163063]">
+                    <CheckCircle2 className="size-4 text-[#47A3B8]" />
+                    <span>المهام المرتبطة بالمشروع</span>
+                  </h3>
+                  <span
+                    dir="ltr"
+                    className="inline-block whitespace-nowrap rounded-full border border-[#E2ECF5] bg-[#F2F8FC] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#163063]"
+                  >
+                    {projectTasks.filter((t) => t.status === "done").length}/
+                    {projectTasks.length}
+                  </span>
+                </div>
+
+                {/* Add task inline */}
+                <form
+                  onSubmit={handleAddTask}
+                  className="space-y-2.5 rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5 text-xs"
+                >
+                  <input
+                    type="text"
+                    required
+                    value={newTaskTitle}
+                    onChange={(e) => setNewTaskTitle(e.target.value)}
+                    placeholder="عنوان مهمة جديدة..."
+                    className={INPUT_CLASS}
+                  />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <select
+                      value={newTaskPriority}
+                      onChange={(e) =>
+                        setNewTaskPriority(e.target.value as TaskPriority)
+                      }
+                      className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#163063]"
+                    >
+                      {Object.entries(TASK_PRIORITY_META).map(([k, meta]) => (
+                        <option key={k} value={k}>
+                          أولوية: {meta.label}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={newTaskAssigneeId}
+                      onChange={(e) => setNewTaskAssigneeId(e.target.value)}
+                      className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#163063]"
+                    >
+                      <option value="">غير مسندة</option>
+                      {staffOptions.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="date"
+                      dir="ltr"
+                      value={newTaskDueDate}
+                      onChange={(e) => setNewTaskDueDate(e.target.value)}
+                      className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-2.5 font-mono text-xs text-[#163063]"
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isAddingTask || !newTaskTitle.trim()}
+                      className="bg-[#163063] text-white hover:bg-[#2360A5]"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>{isAddingTask ? "جاري الإضافة..." : "إضافة مهمة"}</span>
+                    </Button>
+                  </div>
+                </form>
+
+                {/* Tasks list */}
+                {tasksLoading ? (
+                  <p className="py-6 text-center text-xs text-[#475569]">
+                    جاري تحميل المهام...
+                  </p>
+                ) : projectTasks.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-[#CBD5E1] py-8 text-center text-xs text-[#475569]">
+                    لا توجد مهام مسجلة لهذا المشروع بعد.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {projectTasks.map((task) => {
+                      const pMeta = TASK_PRIORITY_META[task.priority];
+                      return (
+                        <div
+                          key={task.id}
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2ECF5] bg-white p-3.5 sm:flex-row sm:items-center"
+                        >
+                          <div className="space-y-1">
+                            <p
+                              className={cn(
+                                "text-sm font-semibold text-[#163063]",
+                                task.status === "done" &&
+                                  "line-through opacity-65"
+                              )}
+                            >
+                              {task.title}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569]">
+                              <span
+                                className={cn(
+                                  "rounded-full border px-2 py-0.5 font-medium",
+                                  pMeta.className
+                                )}
+                              >
+                                {pMeta.label}
+                              </span>
+                              <span>المسند إليه: {task.assigneeName}</span>
+                              {task.dueDate && (
+                                <span
+                                  dir="ltr"
+                                  className="inline-block whitespace-nowrap font-mono"
+                                >
+                                  {task.dueDate}
+                                </span>
+                              )}
+                              {task.meetingDecisionId && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-[#47A3B8]/30 bg-[#47A3B8]/10 px-2 py-0.5 font-semibold text-[#163063]">
+                                  <Sparkles className="size-3 text-[#47A3B8]" />
+                                  <span>من قرار اجتماع</span>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <select
+                            value={task.status}
+                            onChange={(e) =>
+                              handleTaskStatusChange(
+                                task,
+                                e.target.value as TaskStatus
+                              )
+                            }
+                            className={cn(
+                              "h-8 shrink-0 rounded-lg border px-2.5 text-xs font-medium",
+                              TASK_STATUS_META[task.status].className
+                            )}
+                          >
+                            {Object.entries(TASK_STATUS_META).map(
+                              ([k, meta]) => (
+                                <option key={k} value={k}>
+                                  {meta.label}
+                                </option>
+                              )
+                            )}
+                          </select>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Portfolio Summary Ledger Table (h-12 rows) */}
-      <div className="overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white">
-        <div className="border-b border-[#E2ECF5] bg-[#F8FAFC] px-6 py-4">
-          <h2 className="text-sm font-semibold text-[#163063]">
-            سجل محفظة المشاريع المختصر
-          </h2>
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-right text-sm">
-            <thead className="border-b border-[#E2ECF5] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
-              <tr className="h-12">
-                <th className="px-4 py-3.5">المشروع</th>
-                <th className="px-4 py-3.5">العميل</th>
-                <th className="px-4 py-3.5">القطاع</th>
-                <th className="px-4 py-3.5">المدينة</th>
-                <th className="px-4 py-3.5">القيمة</th>
-                <th className="px-4 py-3.5">حالة النشر</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredProjects.map((p) => (
-                <tr
-                  key={`row-${p.id}`}
-                  className="h-12 border-b border-[#E2ECF5] transition-colors last:border-b-0 hover:bg-[#F8FAFC]"
-                >
-                  <td className="px-4 py-3.5 text-xs font-semibold text-[#1E293B]">
-                    {p.title}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs text-[#475569]">
-                    {p.clientName}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs text-[#475569]">
-                    {p.sectorName}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs text-[#475569]">
-                    {p.city}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-xs font-semibold text-[#163063]">
-                    {p.budgetRange}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        "border px-2.5 py-0.5 text-xs font-medium",
-                        p.isPublished
-                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
-                          : "border-slate-500/20 bg-slate-500/10 text-[#475569]"
-                      )}
-                    >
-                      {p.isPublished ? "منشور" : "مخفي"}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      )}
 
-      {/* Add Project Modal */}
+      {/* Create Project Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1D2B]/40 p-4 backdrop-blur-[1px]">
           <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#E2ECF5] bg-white shadow-xl">
             <div className="flex shrink-0 items-center justify-between border-b border-[#E2ECF5] bg-[#163063] px-6 py-4 text-white">
-              <div className="flex items-center gap-2">
-                <Briefcase className="size-4 text-[#47A3B8]" />
-                <h3 className="text-sm font-semibold">
-                  إضافة مشروع جديد لمحفظة رواسي العمر
-                </h3>
-              </div>
+              <h2 className="text-sm font-semibold">إنشاء مشروع تنفيذي جديد</h2>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
                 aria-label="إغلاق"
-                className="text-white/80 hover:text-white"
+                className="rounded-lg p-1 text-white/80 hover:bg-white/10 hover:text-white"
               >
                 <X className="size-5" />
               </button>
             </div>
 
             <form
-              onSubmit={handleAddProject}
+              onSubmit={handleCreateProject}
               className="space-y-4 overflow-y-auto p-6 text-xs"
             >
               <div>
                 <label className="mb-1.5 block font-semibold text-[#163063]">
-                  عنوان المشروع
+                  عنوان المشروع *
                 </label>
                 <input
                   type="text"
                   required
-                  value={newProject.title}
-                  onChange={(e) =>
-                    setNewProject({ ...newProject, title: e.target.value })
-                  }
-                  placeholder="مثال: تأهيل وترميم المقر الوقفي المركزي"
+                  value={newProjectTitle}
+                  onChange={(e) => setNewProjectTitle(e.target.value)}
+                  placeholder="مثال: بناء المنصة الرقمية لجمعية..."
                   className={INPUT_CLASS}
                 />
               </div>
@@ -514,152 +1222,156 @@ export default function ProjectsShowcaseCMS() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block font-semibold text-[#163063]">
-                    القطاع التنفيذي
+                    الركيزة التنفيذية *
                   </label>
                   <select
-                    value={newProject.sectorSlug}
+                    value={newProjectPillar}
                     onChange={(e) =>
-                      setNewProject({
-                        ...newProject,
-                        sectorSlug: e.target.value,
-                      })
+                      setNewProjectPillar(e.target.value as PillarSlug)
                     }
                     className={INPUT_CLASS}
                   >
-                    <option value="contracting">
-                      المقاولات والتطوير الإنشائي
-                    </option>
-                    <option value="supply">التجهيز والتوريد المتكامل</option>
-                    <option value="tech">التقنية والحلول الذكية</option>
-                    <option value="operations">التشغيل والصيانة</option>
-                    <option value="community">التنمية غير الربحية</option>
+                    {ECOSYSTEM_PILLAR_OPTIONS.map((p) => (
+                      <option key={p.slug} value={p.slug}>
+                        {p.title}
+                      </option>
+                    ))}
                   </select>
                 </div>
+
                 <div>
                   <label className="mb-1.5 block font-semibold text-[#163063]">
-                    اسم العميل / الجهة
+                    مالك المشروع
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={newProject.clientName}
-                    onChange={(e) =>
-                      setNewProject({
-                        ...newProject,
-                        clientName: e.target.value,
-                      })
-                    }
-                    placeholder="وقف الشيخ ... أو جمعية ..."
-                    className={INPUT_CLASS}
-                  />
+                  <select
+                    value={newProjectOwnerId}
+                    disabled={currentUser.role !== "super_admin"}
+                    onChange={(e) => setNewProjectOwnerId(e.target.value)}
+                    className={cn(INPUT_CLASS, "disabled:opacity-70")}
+                  >
+                    {staffOptions.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {organizations.length > 0 && (
                 <div>
                   <label className="mb-1.5 block font-semibold text-[#163063]">
-                    المدينة
+                    جهة شريكة قائمة (اختياري)
+                  </label>
+                  <select
+                    value={newProjectOrgId}
+                    onChange={(e) => setNewProjectOrgId(e.target.value)}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="">+ تسجيل جهة شريكة جديدة</option>
+                    {organizations.map((org) => (
+                      <option key={org.id} value={org.id}>
+                        {org.name} ({org.city})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {!newProjectOrgId && (
+                <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] p-3.5 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      اسم الجهة الجديدة *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newProjectOrgName}
+                      onChange={(e) => setNewProjectOrgName(e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      المدينة
+                    </label>
+                    <input
+                      type="text"
+                      value={newProjectCity}
+                      onChange={(e) => setNewProjectCity(e.target.value)}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block font-semibold text-[#163063]">
+                      نوع الجهة
+                    </label>
+                    <select
+                      value={newProjectEntityType}
+                      onChange={(e) => setNewProjectEntityType(e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      {Object.entries(ENTITY_TYPE_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1.5 block font-semibold text-[#163063]">
+                    تاريخ البدء
                   </label>
                   <input
-                    type="text"
-                    required
-                    value={newProject.city}
-                    onChange={(e) =>
-                      setNewProject({ ...newProject, city: e.target.value })
-                    }
-                    className={INPUT_CLASS}
+                    type="date"
+                    dir="ltr"
+                    value={newProjectStart}
+                    onChange={(e) => setNewProjectStart(e.target.value)}
+                    className={cn(INPUT_CLASS, "font-mono text-right")}
                   />
                 </div>
                 <div>
                   <label className="mb-1.5 block font-semibold text-[#163063]">
-                    القيمة التقديرية
+                    التاريخ المستهدف
                   </label>
                   <input
-                    type="text"
-                    required
-                    value={newProject.budgetRange}
-                    onChange={(e) =>
-                      setNewProject({
-                        ...newProject,
-                        budgetRange: e.target.value,
-                      })
-                    }
-                    className={INPUT_CLASS}
+                    type="date"
+                    dir="ltr"
+                    value={newProjectEnd}
+                    onChange={(e) => setNewProjectEnd(e.target.value)}
+                    className={cn(INPUT_CLASS, "font-mono text-right")}
                   />
                 </div>
               </div>
 
               <div>
                 <label className="mb-1.5 block font-semibold text-[#163063]">
-                  نبذة عن المشروع
-                </label>
-                <textarea
-                  rows={2}
-                  required
-                  value={newProject.summary}
-                  onChange={(e) =>
-                    setNewProject({ ...newProject, summary: e.target.value })
-                  }
-                  placeholder="وصف موجز للمشروع والأثر بعد التسليم..."
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block font-semibold text-[#163063]">
-                  نطاق العمل (بند في كل سطر)
+                  ملخص نطاق العمل
                 </label>
                 <textarea
                   rows={3}
-                  required
-                  value={newProject.scopeText}
-                  onChange={(e) =>
-                    setNewProject({ ...newProject, scopeText: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3488C4]/40"
+                  value={newProjectSummary}
+                  onChange={(e) => setNewProjectSummary(e.target.value)}
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm text-[#163063] focus-visible:border-[#2360A5] focus-visible:outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block font-semibold text-[#163063]">
-                    رابط صورة (قبل)
-                  </label>
-                  <input
-                    type="url"
-                    dir="ltr"
-                    required
-                    value={newProject.beforeImage}
-                    onChange={(e) =>
-                      setNewProject({
-                        ...newProject,
-                        beforeImage: e.target.value,
-                      })
-                    }
-                    className={cn(INPUT_CLASS, "font-mono text-left")}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block font-semibold text-[#163063]">
-                    رابط صورة (بعد التسليم)
-                  </label>
-                  <input
-                    type="url"
-                    dir="ltr"
-                    required
-                    value={newProject.afterImage}
-                    onChange={(e) =>
-                      setNewProject({
-                        ...newProject,
-                        afterImage: e.target.value,
-                      })
-                    }
-                    className={cn(INPUT_CLASS, "font-mono text-left")}
-                  />
-                </div>
-              </div>
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3 text-xs text-[#163063]">
+                <input
+                  type="checkbox"
+                  checked={newProjectPublic}
+                  onChange={(e) => setNewProjectPublic(e.target.checked)}
+                  className="size-4 rounded border-[#CBD5E1]"
+                />
+                <span>إظهار المشروع في عرض المشاريع والممكنات بالموقع العام</span>
+              </label>
 
-              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E2ECF5] pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#E2ECF5] pt-4">
                 <Button
                   type="button"
                   variant="outline"
@@ -669,9 +1381,10 @@ export default function ProjectsShowcaseCMS() {
                 </Button>
                 <Button
                   type="submit"
+                  disabled={isCreatingProject}
                   className="bg-[#163063] text-white hover:bg-[#2360A5]"
                 >
-                  حفظ ونشر المشروع
+                  {isCreatingProject ? "جاري الحفظ..." : "إنشاء المشروع"}
                 </Button>
               </div>
             </form>
@@ -679,5 +1392,19 @@ export default function ProjectsShowcaseCMS() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function DashboardProjectsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-2xl border border-[#E2ECF5] bg-white p-12 text-center text-sm text-[#475569]">
+          جاري تحميل مساحة المشاريع والمهام...
+        </div>
+      }
+    >
+      <ProjectsWorkspaceInner />
+    </Suspense>
   );
 }

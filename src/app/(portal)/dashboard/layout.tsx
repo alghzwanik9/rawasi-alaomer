@@ -20,6 +20,7 @@ import {
   Target,
   ShieldCheck,
   LayoutTemplate,
+  CalendarClock,
 } from "lucide-react";
 import {
   DEMO_USERS,
@@ -51,9 +52,14 @@ const NAV_LINKS = [
     icon: Clock,
   },
   {
-    label: "معرض المشاريع",
+    label: "المشاريع والمهام",
     href: "/dashboard/projects",
     icon: Briefcase,
+  },
+  {
+    label: "الاجتماعات والقرارات",
+    href: "/dashboard/meetings",
+    icon: CalendarClock,
   },
   {
     label: "المبادرات والأثر",

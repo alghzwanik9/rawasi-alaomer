@@ -12,8 +12,8 @@ import {
   ExternalLink,
   Users,
   Briefcase,
-  Target,
   ShieldCheck,
+  CalendarClock,
 } from "lucide-react";
 import { InquiryRecord } from "@/app/api/inquiries/route";
 import { PROCEDURES_DATA } from "@/data/marjeaSeed";
@@ -141,7 +141,7 @@ export default function DashboardOverviewPage() {
     {
       label: "طلبات القطاع الخاص والتنموي",
       value: isLoading ? "—" : String(corporateInquiries),
-      hint: "المقاولات والتطوير والجهات المانحة",
+      hint: "الحلول التقنية وتنفيذ المشاريع والجهات المانحة",
       icon: Building,
     },
     {
@@ -161,15 +161,15 @@ export default function DashboardOverviewPage() {
     },
     {
       href: "/dashboard/projects",
-      title: "معرض المشاريع",
-      desc: "محفظة مشاريع تسليم المفتاح، صور قبل/بعد، والنشر بالبوابة العامة.",
+      title: "المشاريع والمهام",
+      desc: "متابعة المشاريع التنفيذية، المهام المرتبطة، والتحكم بالنشر العام.",
       icon: Briefcase,
     },
     {
-      href: "/dashboard/initiatives",
-      title: "المبادرات والأثر",
-      desc: "تتبع المبادرات التنموية، المستفيدين، ومؤشر العائد الاجتماعي.",
-      icon: Target,
+      href: "/dashboard/meetings",
+      title: "الاجتماعات والقرارات",
+      desc: "جدولة الاجتماعات، تدوين المحاضر، وتحويل القرارات لمهام بنقرة واحدة.",
+      icon: CalendarClock,
     },
     {
       href: "/dashboard/governance",

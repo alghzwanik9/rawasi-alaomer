@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 export const metadata: Metadata = {
   title: "من نحن | فلسفة الرواسي والعمر - رواسي العمر",
   description:
-    "تعرّف على قصة وفلسفة رواسي العمر: الشريك الاستراتيجي والتنفيذي لتنفيذ الحلول التقنية، ودعم وتنفيذ المشاريع، وبناء المعززات المستقبلية.",
+    "تعرّف على قصة وفلسفة رواسي العمر: الشريك الاستراتيجي والتنفيذي والتقني لتنفيذ الحلول التقنية، ودعم وتنفيذ المشاريع، وبناء المعززات المستقبلية.",
 };
 
 const PHILOSOPHY = [
@@ -47,15 +47,15 @@ export default function AboutPage() {
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold text-[#47A3B8] sm:text-sm">
-            من نحن — الشريك الاستراتيجي والتنفيذي
+            من نحن — الشريك الاستراتيجي والتنفيذي والتقني
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
             ما نبنيه يُفترض أن <span className="text-[#47A3B8]">يبقى.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-[1.65] text-[#475569]">
-            تعمل رواسي العمر كشريك استراتيجي وتنفيذي متخصص في تنفيذ الحلول
+            تعمل رواسي العمر كشريك استراتيجي وتنفيذي وتقني متخصص في تنفيذ الحلول
             التقنية، ودعم وتنفيذ المشاريع والمبادرات، والتطوير وبناء المعززات
-            المستقبلية، بالتكامل مع حاضنة الجمعيات.
+            المستقبلية، والتمكين التقني والتشغيلي بالتكامل مع حاضنة الجمعيات.
           </p>
         </div>
       </section>
@@ -82,7 +82,7 @@ export default function AboutPage() {
                 <h3 className="mt-2 text-xl font-bold text-[#163063]">
                   {item.title}
                 </h3>
-                <p className="mt-3 text-base leading-relaxed text-[#526071]">
+                <p className="mt-3 text-base leading-relaxed text-[#475569]">
                   {item.desc}
                 </p>
               </div>
@@ -92,7 +92,7 @@ export default function AboutPage() {
           <div className="mt-12 inline-flex items-center gap-2 rounded-full border border-[#E2ECF5] bg-white px-4 py-1.5 text-sm text-[#163063]">
             <span className="size-1.5 shrink-0 rounded-full bg-[#47A3B8]" />
             <span>
-              الشريك الاستراتيجي والتنفيذي بالتكامل مع حاضنة الجمعيات
+              الشريك الاستراتيجي والتنفيذي والتقني بالتكامل مع حاضنة الجمعيات
             </span>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function AboutPage() {
                 <h3 className="mt-2 text-lg font-bold text-[#163063]">
                   {pillar.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#526071]">
+                <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                   {pillar.desc}
                 </p>
               </div>

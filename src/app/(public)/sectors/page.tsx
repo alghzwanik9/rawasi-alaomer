@@ -20,13 +20,13 @@ export const metadata: Metadata = {
 function getPillarIcon(slug: string) {
   const iconClass = "size-5 text-[#2360A5]";
   switch (slug) {
-    case "digital-transformation":
+    case "tech-solutions":
       return <Cpu className={iconClass} />;
     case "project-execution":
       return <Layers className={iconClass} />;
     case "future-enablers":
       return <Sparkles className={iconClass} />;
-    case "association-enablement":
+    case "technical-enablement":
       return <HeartHandshake className={iconClass} />;
     default:
       return <Layers className={iconClass} />;
@@ -40,7 +40,7 @@ export default function SectorsOverviewPage() {
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold text-[#47A3B8] sm:text-sm">
-            الشريك الاستراتيجي والتنفيذي
+            الشريك الاستراتيجي والتنفيذي والتقني
           </p>
           <h1 className="mt-4 text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
             أربع ركائز. أثر <span className="text-[#47A3B8]">مستدام.</span>
@@ -84,7 +84,7 @@ export default function SectorsOverviewPage() {
                     {pillar.title}
                   </h2>
 
-                  <p className="mt-3 text-base leading-relaxed text-[#526071]">
+                  <p className="mt-3 text-base leading-relaxed text-[#475569]">
                     {pillar.summary}
                   </p>
 
@@ -161,7 +161,7 @@ export default function SectorsOverviewPage() {
                     <h3 className="text-base font-bold leading-snug text-[#163063]">
                       {step.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#526071] sm:text-sm">
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
                       {step.subtitle}
                     </p>
                   </div>

@@ -64,13 +64,13 @@ export async function generateMetadata({
 function getPillarIcon(slug: string) {
   const iconClass = "size-6 text-[#2360A5]";
   switch (slug) {
-    case "digital-transformation":
+    case "tech-solutions":
       return <Cpu className={iconClass} />;
     case "project-execution":
       return <Layers className={iconClass} />;
     case "future-enablers":
       return <Sparkles className={iconClass} />;
-    case "association-enablement":
+    case "technical-enablement":
       return <HeartHandshake className={iconClass} />;
     default:
       return <Layers className={iconClass} />;
@@ -333,7 +333,7 @@ export default async function SectorDetailPage({ params }: SectorPageProps) {
                   <h3 className="mt-2 text-base font-semibold leading-snug text-[#1E293B] transition-colors group-hover:text-[#163063]">
                     {other.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#526071]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                     {other.summary}
                   </p>
                 </div>

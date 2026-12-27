@@ -43,10 +43,10 @@ interface ServiceOption {
 }
 
 const PILLAR_IDS = {
-  DIGITAL: "تنفيذ الحلول التقنية والتحول الرقمي",
-  EXECUTION: "دعم وتنفيذ المشاريع والمبادرات",
-  ENABLERS: "التطوير وبناء المعززات المستقبلية",
-  ASSOCIATIONS: "التمكين التقني والتشغيلي للجمعيات",
+  DIGITAL: "tech-solutions",
+  EXECUTION: "project-execution",
+  ENABLERS: "future-enablers",
+  ASSOCIATIONS: "technical-enablement",
 } as const;
 
 const SERVICES_LIST: ServiceOption[] = [
@@ -54,7 +54,7 @@ const SERVICES_LIST: ServiceOption[] = [
     id: PILLAR_IDS.DIGITAL,
     number: "01",
     badge: "الحلول التقنية والتحول الرقمي",
-    title: PILLAR_IDS.DIGITAL,
+    title: "تنفيذ الحلول التقنية والتحول الرقمي",
     enTitle: "Technical Solutions & Digital Transformation",
     description:
       "بناء المنصات والأنظمة الرقمية الذكية التي ترفع كفاءة العمل وتسرّع الإنجاز.",
@@ -64,7 +64,7 @@ const SERVICES_LIST: ServiceOption[] = [
     id: PILLAR_IDS.EXECUTION,
     number: "02",
     badge: "دعم وتنفيذ المشاريع",
-    title: PILLAR_IDS.EXECUTION,
+    title: "دعم وتنفيذ المشاريع والمبادرات",
     enTitle: "Projects & Initiatives Support & Execution",
     description:
       "قيادة التنفيذ الفني والتشغيلي للمبادرات والمشاريع وتحويلها من خطط إلى واقع ملموس.",
@@ -74,7 +74,7 @@ const SERVICES_LIST: ServiceOption[] = [
     id: PILLAR_IDS.ENABLERS,
     number: "03",
     badge: "التطوير والمعززات المستقبلية",
-    title: PILLAR_IDS.ENABLERS,
+    title: "التطوير وبناء المعززات المستقبلية",
     enTitle: "Development & Future Enablers",
     description:
       "ابتكار حلول وممكنات رقمية ومعرفية تعزز استدامة الجهات وتواكب المستقبل.",
@@ -84,7 +84,7 @@ const SERVICES_LIST: ServiceOption[] = [
     id: PILLAR_IDS.ASSOCIATIONS,
     number: "04",
     badge: "تمكين الجمعيات",
-    title: PILLAR_IDS.ASSOCIATIONS,
+    title: "التمكين التقني والتشغيلي للجمعيات",
     enTitle: "Technical & Operational Enablement for Associations",
     description:
       "مساندة الجمعيات والمؤسسات والأوقاف بالبنية التقنية والتنفيذية بالتكامل مع حاضنة الجمعيات.",
@@ -133,9 +133,11 @@ const ENTITY_OPTIONS: EntityOption[] = [
 ];
 
 const SERVICE_QUERY_MAP: Record<string, string> = {
-  "digital-transformation": PILLAR_IDS.DIGITAL,
+  "tech-solutions": PILLAR_IDS.DIGITAL,
   "project-execution": PILLAR_IDS.EXECUTION,
   "future-enablers": PILLAR_IDS.ENABLERS,
+  "technical-enablement": PILLAR_IDS.ASSOCIATIONS,
+  "digital-transformation": PILLAR_IDS.DIGITAL,
   "association-enablement": PILLAR_IDS.ASSOCIATIONS,
   "project-design": PILLAR_IDS.EXECUTION,
   "studies-budgets": PILLAR_IDS.EXECUTION,
@@ -146,7 +148,6 @@ const SERVICE_QUERY_MAP: Record<string, string> = {
   governance: PILLAR_IDS.ASSOCIATIONS,
   "non-profit": PILLAR_IDS.ASSOCIATIONS,
   tech: PILLAR_IDS.DIGITAL,
-  "tech-solutions": PILLAR_IDS.DIGITAL,
   operations: PILLAR_IDS.EXECUTION,
   community: PILLAR_IDS.ASSOCIATIONS,
   "social-initiatives": PILLAR_IDS.EXECUTION,
@@ -449,8 +450,9 @@ export function ProjectWizard() {
               لنصنع معاً مشروعاً مستداماً
             </h1>
             <p className="mt-3 text-[15px] font-normal leading-[1.65] text-white/80">
-              الشريك الاستراتيجي والتنفيذي لقيادة الحلول التقنية، ودعم وتنفيذ
-              المشاريع، وبناء المعززات المستقبلية من الاحتياج المؤهل حتى قياس الأثر.
+              الشريك الاستراتيجي والتنفيذي والتقني لقيادة الحلول التقنية، ودعم
+              وتنفيذ المشاريع، وبناء المعززات المستقبلية، والتمكين التقني
+              والتشغيلي للجمعيات من الاحتياج المؤهل حتى قياس الأثر.
             </p>
 
             <Separator className="my-6 bg-white/15" />

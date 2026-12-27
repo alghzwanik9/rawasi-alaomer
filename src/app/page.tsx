@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PublicHeader } from "@/components/public/PublicHeader";
+import { ProjectsEnablersShowcase } from "@/components/public/ProjectsEnablersShowcase";
 import { AIAssistantWidget } from "@/components/public/AIAssistantWidget";
 import { LegalModals } from "@/components/public/LegalModals";
 import {
@@ -21,24 +22,27 @@ import {
   ROLE_COMPARISON,
 } from "@/data/siteContent";
 import { OFFICIAL_CONTACT } from "@/lib/constants";
+import { getPublicShowcaseProjects } from "@/lib/publicProjects";
 
 function getPillarIcon(slug: string) {
   const iconClass = "size-5 text-[#2360A5]";
   switch (slug) {
-    case "digital-transformation":
+    case "tech-solutions":
       return <Cpu className={iconClass} />;
     case "project-execution":
       return <Layers className={iconClass} />;
     case "future-enablers":
       return <Sparkles className={iconClass} />;
-    case "association-enablement":
+    case "technical-enablement":
       return <HeartHandshake className={iconClass} />;
     default:
       return <Layers className={iconClass} />;
   }
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const showcaseProjects = await getPublicShowcaseProjects(6);
+
   return (
     <div dir="rtl" className="flex min-h-screen flex-col bg-white text-[#163063]">
       {/* 1. Unified Public Header */}
@@ -50,7 +54,7 @@ export default function HomePage() {
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pt-10 pb-6 sm:px-6 md:gap-12 md:pt-20 md:pb-14 lg:grid-cols-12 lg:gap-14 lg:px-8">
             <div className="text-right lg:col-span-6">
               <p className="text-xs font-semibold text-[#47A3B8] sm:text-sm">
-                الشريك الاستراتيجي والتنفيذي
+                الشريك الاستراتيجي والتنفيذي والتقني
               </p>
 
               <h1 className="mt-4 text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
@@ -336,7 +340,7 @@ export default function HomePage() {
                       {pillar.title}
                     </h3>
 
-                    <p className="mt-3 text-base leading-relaxed text-[#526071]">
+                    <p className="mt-3 text-base leading-relaxed text-[#475569]">
                       {pillar.summary}
                     </p>
                   </div>
@@ -360,7 +364,7 @@ export default function HomePage() {
                 تكامل واضح مع{" "}
                 <span className="text-[#47A3B8]">حاضنة الجمعيات.</span>
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-[#526071]">
+              <p className="mt-3 text-base leading-relaxed text-[#475569]">
                 منظومة متكاملة يبدأ فيها التأسيس وبناء الأساس في حاضنة الجمعيات،
                 ويمتد التنفيذ التقني والمشاريع والمعززات المستقبلية عبر رواسي العمر.
               </p>
@@ -385,11 +389,11 @@ export default function HomePage() {
                   <h3 className="mt-5 text-2xl font-bold text-[#163063]">
                     {ROLE_COMPARISON.incubator.party}
                   </h3>
-                  <p className="mt-2 text-sm font-medium text-[#526071]">
+                  <p className="mt-2 text-sm font-medium text-[#475569]">
                     {ROLE_COMPARISON.incubator.summary}
                   </p>
 
-                  <ul className="mt-6 space-y-3 border-t border-[#E2ECF5] pt-6 text-sm leading-relaxed text-[#526071] md:text-base">
+                  <ul className="mt-6 space-y-3 border-t border-[#E2ECF5] pt-6 text-sm leading-relaxed text-[#475569] md:text-base">
                     {ROLE_COMPARISON.incubator.points.map((point) => (
                       <li key={point} className="flex items-start gap-2.5">
                         <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#CBD5E1]" />
@@ -424,7 +428,7 @@ export default function HomePage() {
                   <h3 className="mt-5 text-2xl font-bold text-[#163063]">
                     {ROLE_COMPARISON.rawasi.party}
                   </h3>
-                  <p className="mt-2 text-sm font-medium text-[#526071]">
+                  <p className="mt-2 text-sm font-medium text-[#475569]">
                     {ROLE_COMPARISON.rawasi.summary}
                   </p>
 
@@ -442,8 +446,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Section 4 — 5-Step Connected Timeline */}
-        <section className="bg-white py-20">
+        {/* Section 4 — Projects & Enablers Showcase */}
+        <ProjectsEnablersShowcase projects={showcaseProjects} />
+
+        {/* Section 5 — 5-Step Connected Timeline */}
+        <section className="border-t border-[#E2ECF5] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div>
               <p className="text-xs font-semibold text-[#47A3B8]">
@@ -482,7 +489,7 @@ export default function HomePage() {
                       <h3 className="text-base font-bold leading-snug text-[#163063]">
                         {step.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#526071] sm:text-sm">
+                      <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
                         {step.subtitle}
                       </p>
                     </div>
@@ -588,6 +595,14 @@ export default function HomePage() {
                     className="transition-colors hover:text-[#163063]"
                   >
                     قياس الأثر
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/marjea"
+                    className="transition-colors hover:text-[#163063]"
+                  >
+                    مرجع الجمعيات (منتج معرفي رقمي)
                   </Link>
                 </li>
               </ul>

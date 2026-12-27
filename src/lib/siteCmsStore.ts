@@ -86,8 +86,8 @@ export async function getPublishedPortfolioProjects(
         return data.map((row: Record<string, unknown>) => ({
           id: String(row.id ?? ""),
           title: String(row.title ?? ""),
-          sectorSlug: (row.sector_slug as PortfolioProject["sectorSlug"]) || "contracting",
-          sectorName: String(row.sector_name ?? "المقاولات والتطوير الإنشائي"),
+          sectorSlug: (row.sector_slug as PortfolioProject["sectorSlug"]) || "tech",
+          sectorName: String(row.sector_name ?? "تنفيذ الحلول التقنية والتحول الرقمي"),
           clientName: String(row.client_name ?? ""),
           city: String(row.city ?? "الرياض"),
           budgetRange: String(row.budget_range ?? ""),

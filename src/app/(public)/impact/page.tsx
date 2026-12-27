@@ -92,7 +92,7 @@ export default function ImpactPage() {
                 <h3 className="mt-3 text-lg font-bold text-[#163063]">
                   {phase.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#526071]">
+                <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                   {phase.desc}
                 </p>
               </div>
@@ -135,7 +135,7 @@ export default function ImpactPage() {
                     <h3 className="text-base font-bold leading-snug text-[#163063]">
                       {step.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#526071] sm:text-sm">
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
                       {step.subtitle}
                     </p>
                   </div>

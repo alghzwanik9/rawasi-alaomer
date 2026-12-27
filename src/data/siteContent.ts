@@ -1,5 +1,22 @@
+export type PillarSlug =
+  | "tech-solutions"
+  | "project-execution"
+  | "future-enablers"
+  | "technical-enablement";
+
+export interface TurnkeyBlueprint {
+  code: string;
+  pillarSlug: PillarSlug;
+  title: string;
+  duration: string;
+  sectors: string[];
+  summary: string;
+  deliverables: string[];
+  accentColor: string;
+}
+
 export interface SectorDetail {
-  slug: string;
+  slug: PillarSlug;
   number: string;
   title: string;
   enTitle?: string;
@@ -69,13 +86,13 @@ export const ROLE_COMPARISON: {
   },
   rawasi: {
     party: "رواسي العمر",
-    badge: "الشريك الاستراتيجي والتنفيذي",
+    badge: "الشريك الاستراتيجي والتنفيذي والتقني",
     summary:
-      "تنفيذ الحلول التقنية، دعم وتنفيذ المشاريع، التطوير، وبناء المعززات المستقبلية.",
+      "تنفيذ الحلول التقنية، دعم وتنفيذ المشاريع، التطوير وبناء المعززات المستقبلية، والتمكين التقني والتشغيلي.",
     points: [
       "تنفيذ الحلول التقنية والتحول الرقمي وبناء المنصات الذكية",
       "دعم وتنفيذ المشاريع والمبادرات وتحويلها من خطط إلى واقع ملموس",
-      "التطوير المستمر وبناء المعززات والممكنات المستقبلية المستدامة",
+      "التطوير المستمر وبناء المعززات المستقبلية والتمكين التقني والتشغيلي للجمعيات",
     ],
   },
 };
@@ -84,13 +101,13 @@ export const ROLE_COMPARISON: {
  * Official Strategic Partnership Positioning
  */
 export const STRATEGIC_PARTNERSHIP: StrategicPartnerInfo = {
-  title: "التكامل الاستراتيجي والتنفيذي",
+  title: "التكامل الاستراتيجي والتنفيذي والتقني",
   organization: "حاضنة الجمعيات",
   tagline: "تكامل الأدوار | وضوح المسار | استدامة الأثر",
   fullBadge:
-    "رواسي العمر — الشريك الاستراتيجي والتنفيذي بالتكامل مع حاضنة الجمعيات",
+    "رواسي العمر — الشريك الاستراتيجي والتنفيذي والتقني بالتكامل مع حاضنة الجمعيات",
   summary:
-    "تكامل واضح يفصل بين مرحلة التأسيس والتأهيل وبناء الأساس في حاضنة الجمعيات، ومرحلة تنفيذ الحلول التقنية ودعم وتنفيذ المشاريع وبناء المعززات المستقبلية في رواسي العمر.",
+    "تكامل واضح يفصل بين مرحلة التأسيس والتأهيل وبناء الأساس وصياغة الاحتياج في حاضنة الجمعيات، ومرحلة تنفيذ الحلول التقنية ودعم وتنفيذ المشاريع والتطوير وبناء المعززات المستقبلية والتمكين التقني والتشغيلي في رواسي العمر.",
   pillars: [
     {
       title: "حلول تقنية ذكية",
@@ -125,7 +142,7 @@ export const STRUCTURAL_METRICS: StructuralMetric[] = [
   {
     num: "02",
     label: "دوران متكاملان بوضوح",
-    desc: "حاضنة الجمعيات للتأسيس والتأهيل وبناء الأساس، ورواسي العمر كشريك استراتيجي وتنفيذي للمشاريع والحلول.",
+    desc: "حاضنة الجمعيات للتأسيس والتأهيل وبناء الأساس وصياغة الاحتياج، ورواسي العمر كشريك استراتيجي وتنفيذي وتقني للمشاريع والحلول.",
     accent: "#3488C4",
     colorClass: "text-[#3488C4]",
   },
@@ -184,7 +201,7 @@ export const EXECUTION_STEPS: ExecutionStep[] = [
  */
 export const CORE_PILLARS: SectorDetail[] = [
   {
-    slug: "digital-transformation",
+    slug: "tech-solutions",
     number: "01",
     title: "تنفيذ الحلول التقنية والتحول الرقمي",
     enTitle: "Technical Solutions & Digital Transformation",
@@ -325,7 +342,7 @@ export const CORE_PILLARS: SectorDetail[] = [
       "ممكنات رقمية ومعرفية مصممة لتعزيز جاهزية الجهة للمستقبل واستدامة قيمتها المضافة",
   },
   {
-    slug: "association-enablement",
+    slug: "technical-enablement",
     number: "04",
     title: "التمكين التقني والتشغيلي للجمعيات",
     enTitle: "Technical & Operational Enablement for Associations",
@@ -334,7 +351,7 @@ export const CORE_PILLARS: SectorDetail[] = [
     summary:
       "مساندة الجمعيات والمؤسسات والأوقاف بالبنية التقنية والتنفيذية بالتكامل مع حاضنة الجمعيات.",
     fullDescription:
-      "بالتكامل المباشر مع حاضنة الجمعيات — التي تتولى التأسيس والتأهيل وبناء الأساس — نعمل في رواسي العمر كشريك استراتيجي وتنفيذي يمكّن الجمعيات والمؤسسات والأوقاف بالبنية التقنية والأدوات التشغيلية اللازمة لتنفيذ مشاريعها وتوسيع أثرها.",
+      "بالتكامل المباشر مع حاضنة الجمعيات — التي تتولى التأسيس والتأهيل وبناء الأساس وصياغة الاحتياج — نعمل في رواسي العمر كشريك استراتيجي وتنفيذي وتقني يمكّن الجمعيات والمؤسسات والأوقاف بالبنية التقنية والأدوات التشغيلية اللازمة لتنفيذ مشاريعها وتوسيع أثرها.",
     accentColor: "#47A3B8",
     stripeClass: "bg-[#47A3B8]",
     badgeText: "تمكين تقني وتشغيلي للجمعيات",
@@ -383,6 +400,8 @@ export const SECTORS_DATA: SectorDetail[] = CORE_PILLARS;
  * Legacy route aliases mapped safely to the 4 Core Pillars to prevent broken links
  */
 export const LEGACY_SECTORS_MAP: Record<string, SectorDetail> = {
+  "digital-transformation": CORE_PILLARS[0],
+  "association-enablement": CORE_PILLARS[3],
   "project-design": CORE_PILLARS[1],
   "studies-budgets": CORE_PILLARS[1],
   "documentation-opportunities": CORE_PILLARS[0],
@@ -427,9 +446,17 @@ export const NON_PROFIT_TRACKS = [
   },
 ];
 
-export const TURNKEY_BLUEPRINTS = [
+export const PILLAR_LABEL_MAP: Record<PillarSlug, string> = {
+  "tech-solutions": CORE_PILLARS[0].title,
+  "project-execution": CORE_PILLARS[1].title,
+  "future-enablers": CORE_PILLARS[2].title,
+  "technical-enablement": CORE_PILLARS[3].title,
+};
+
+export const TURNKEY_BLUEPRINTS: TurnkeyBlueprint[] = [
   {
     code: "BP-NPO-01",
+    pillarSlug: "tech-solutions",
     title: "نموذج التحول الرقمي والتمكين التقني للجمعيات",
     duration: "60 يوماً",
     sectors: [
@@ -447,6 +474,7 @@ export const TURNKEY_BLUEPRINTS = [
   },
   {
     code: "BP-WQF-02",
+    pillarSlug: "future-enablers",
     title: "نموذج بناء المعززات الرقمية وقياس أثر البرامج الوقفية",
     duration: "90 يوماً",
     sectors: [
@@ -464,6 +492,7 @@ export const TURNKEY_BLUEPRINTS = [
   },
   {
     code: "BP-CSR-03",
+    pillarSlug: "project-execution",
     title: "نموذج تنفيذ مبادرة تنموية متكاملة وقياس أثرها",
     duration: "60 يوماً",
     sectors: [

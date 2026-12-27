@@ -18,19 +18,19 @@ import {
 export const metadata: Metadata = {
   title: "القطاع غير الربحي | التكامل مع حاضنة الجمعيات - رواسي العمر",
   description:
-    "رواسي العمر — الشريك الاستراتيجي والتنفيذي بالتكامل مع حاضنة الجمعيات: تنفيذ الحلول التقنية، دعم وتنفيذ المشاريع، التطوير، وبناء المعززات المستقبلية.",
+    "رواسي العمر — الشريك الاستراتيجي والتنفيذي والتقني بالتكامل مع حاضنة الجمعيات: تنفيذ الحلول التقنية، دعم وتنفيذ المشاريع، التطوير وبناء المعززات المستقبلية، والتمكين التقني والتشغيلي.",
 };
 
 function getPillarIcon(slug: string) {
   const iconClass = "size-5 text-[#2360A5]";
   switch (slug) {
-    case "digital-transformation":
+    case "tech-solutions":
       return <Cpu className={iconClass} />;
     case "project-execution":
       return <Layers className={iconClass} />;
     case "future-enablers":
       return <Sparkles className={iconClass} />;
-    case "association-enablement":
+    case "technical-enablement":
       return <HeartHandshake className={iconClass} />;
     default:
       return <Layers className={iconClass} />;
@@ -44,21 +44,22 @@ export default function NonProfitPortalPage() {
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold text-[#47A3B8] sm:text-sm">
-            الشريك الاستراتيجي والتنفيذي — القطاع غير الربحي
+            الشريك الاستراتيجي والتنفيذي والتقني — القطاع غير الربحي
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight text-[#163063] md:text-5xl">
             تكامل استراتيجي وتنفيذي مع{" "}
             <span className="text-[#47A3B8]">حاضنة الجمعيات.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-[1.65] text-[#475569]">
-            تختص حاضنة الجمعيات بالتأسيس والتأهيل وبناء الأساس، بينما نعمل في
-            رواسي العمر كشريك استراتيجي وتنفيذي يقود تنفيذ الحلول التقنية، ودعم
-            وتنفيذ المشاريع، والتطوير، وبناء المعززات المستقبلية.
+            تختص حاضنة الجمعيات بالتأسيس والتأهيل وبناء الأساس وصياغة الاحتياج،
+            بينما نعمل في رواسي العمر كشريك استراتيجي وتنفيذي وتقني يقود تنفيذ
+            الحلول التقنية، ودعم وتنفيذ المشاريع، والتطوير وبناء المعززات
+            المستقبلية، والتمكين التقني والتشغيلي.
           </p>
 
           <div className="mt-8">
             <Link
-              href="/start-project?entity=charity&service=association-enablement"
+              href="/start-project?entity=charity&service=technical-enablement"
               className="inline-flex items-center gap-2.5 rounded-xl bg-[#163063] px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#2360A5]"
             >
               <span>حدثنا عن مشروعك</span>
@@ -102,11 +103,11 @@ export default function NonProfitPortalPage() {
                 <h3 className="mt-5 text-2xl font-bold text-[#163063]">
                   {ROLE_COMPARISON.incubator.party}
                 </h3>
-                <p className="mt-2 text-sm font-medium text-[#526071]">
+                <p className="mt-2 text-sm font-medium text-[#475569]">
                   {ROLE_COMPARISON.incubator.summary}
                 </p>
 
-                <ul className="mt-6 space-y-3 border-t border-[#E2ECF5] pt-6 text-sm leading-relaxed text-[#526071] md:text-base">
+                <ul className="mt-6 space-y-3 border-t border-[#E2ECF5] pt-6 text-sm leading-relaxed text-[#475569] md:text-base">
                   {ROLE_COMPARISON.incubator.points.map((point) => (
                     <li key={point} className="flex items-start gap-2.5">
                       <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#CBD5E1]" />
@@ -141,7 +142,7 @@ export default function NonProfitPortalPage() {
                 <h3 className="mt-5 text-2xl font-bold text-[#163063]">
                   {ROLE_COMPARISON.rawasi.party}
                 </h3>
-                <p className="mt-2 text-sm font-medium text-[#526071]">
+                <p className="mt-2 text-sm font-medium text-[#475569]">
                   {ROLE_COMPARISON.rawasi.summary}
                 </p>
 
@@ -200,7 +201,7 @@ export default function NonProfitPortalPage() {
                   <h3 className="mt-5 text-xl font-bold text-[#163063] transition-colors group-hover:text-[#2360A5]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-base leading-relaxed text-[#526071]">
+                  <p className="mt-3 text-base leading-relaxed text-[#475569]">
                     {pillar.summary}
                   </p>
                 </div>
@@ -244,7 +245,7 @@ export default function NonProfitPortalPage() {
                     <h3 className="text-base font-bold leading-snug text-[#163063]">
                       {step.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#526071] sm:text-sm">
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
                       {step.subtitle}
                     </p>
                   </div>
@@ -263,7 +264,7 @@ export default function NonProfitPortalPage() {
           </h2>
           <div className="mt-8">
             <Link
-              href="/start-project?entity=charity&service=association-enablement"
+              href="/start-project?entity=charity&service=technical-enablement"
               className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3 font-bold text-[#163063] transition-colors hover:bg-[#F2F8FC]"
             >
               تواصل معنا

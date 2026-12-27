@@ -20,7 +20,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-8 border-t border-[#E2ECF5] pt-10 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <h3 className="font-bold text-[#163063]">رواسي العمر</h3>
-            <ul className="space-y-2.5 text-[#526071]">
+            <ul className="space-y-2.5 text-[#475569]">
               <li>
                 <Link href="/" className="transition-colors hover:text-[#163063]">
                   الرئيسية
@@ -41,7 +41,7 @@ export function Footer() {
 
           <div className="space-y-3">
             <h3 className="font-bold text-[#163063]">ركائز التنفيذ</h3>
-            <ul className="space-y-2.5 text-[#526071]">
+            <ul className="space-y-2.5 text-[#475569]">
               {CORE_PILLARS.map((pillar) => (
                 <li key={pillar.slug}>
                   <Link
@@ -57,7 +57,7 @@ export function Footer() {
 
           <div className="space-y-3">
             <h3 className="font-bold text-[#163063]">القطاع غير الربحي</h3>
-            <ul className="space-y-2.5 text-[#526071]">
+            <ul className="space-y-2.5 text-[#475569]">
               <li>
                 <Link href="/non-profit" className="transition-colors hover:text-[#163063]">
                   التكامل مع حاضنة الجمعيات
@@ -68,12 +68,17 @@ export function Footer() {
                   قياس الأثر
                 </Link>
               </li>
+              <li>
+                <Link href="/marjea" className="transition-colors hover:text-[#163063]">
+                  مرجع الجمعيات (منتج معرفي رقمي)
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div className="space-y-3">
             <h3 className="font-bold text-[#163063]">بيانات التواصل</h3>
-            <ul className="space-y-2.5 text-[#526071]">
+            <ul className="space-y-2.5 text-[#475569]">
               <li>
                 <a
                   href={OFFICIAL_CONTACT.telUrl}
@@ -110,7 +115,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E2ECF5] pt-6 text-center text-xs text-[#526071] sm:flex-row sm:text-right">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#E2ECF5] pt-6 text-center text-xs text-[#475569] sm:flex-row sm:text-right">
           <p>
             ©{" "}
             <span dir="ltr" className="inline-block whitespace-nowrap font-mono">

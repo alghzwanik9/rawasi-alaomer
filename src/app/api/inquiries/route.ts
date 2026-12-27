@@ -93,24 +93,29 @@ function writeStoredInquiries(inquiries: InquiryRecord[]) {
   }
 }
 
-// Map service IDs to Arabic labels
+// Map canonical pillar slugs (and legacy aliases) to Arabic labels
 const SERVICE_LABELS: Record<string, string> = {
-  "project-design": "إعداد وتصميم المشاريع (Project Preparation & Design)",
-  "studies-budgets": "إعداد الدراسات والميزانيات (Studies & Budgets Preparation)",
-  "documentation-opportunities": "إدارة فرص التوثيق (Documentation Opportunities Management)",
-  "monitoring-evaluation": "المتابعة والتقييم (Monitoring & Evaluation - M&E)",
-  "project-closure": "إغلاق المشاريع والتوثيق (Project Closure & Final Documentation)",
-  "association-services": "خدمات متخصصة للجمعيات (Specialized Services for Associations)",
-  // Backward-compatible aliases
-  governance: "خدمات متخصصة للجمعيات",
-  contracting: "إعداد وتصميم المشاريع",
-  procurement: "إعداد الدراسات والميزانيات",
-  supply: "إعداد الدراسات والميزانيات",
-  "tech-solutions": "إدارة فرص التوثيق",
-  tech: "إدارة فرص التوثيق",
-  operations: "المتابعة والتقييم (M&E)",
-  "social-initiatives": "إغلاق المشاريع والتوثيق",
-  community: "خدمات متخصصة للجمعيات",
+  "tech-solutions": "تنفيذ الحلول التقنية والتحول الرقمي",
+  "project-execution": "دعم وتنفيذ المشاريع والمبادرات",
+  "future-enablers": "التطوير وبناء المعززات المستقبلية",
+  "technical-enablement": "التمكين التقني والتشغيلي للجمعيات",
+  // Backward-compatible aliases for old links or historical records
+  "digital-transformation": "تنفيذ الحلول التقنية والتحول الرقمي",
+  "association-enablement": "التمكين التقني والتشغيلي للجمعيات",
+  "project-design": "دعم وتنفيذ المشاريع والمبادرات",
+  "studies-budgets": "دعم وتنفيذ المشاريع والمبادرات",
+  "documentation-opportunities": "تنفيذ الحلول التقنية والتحول الرقمي",
+  "monitoring-evaluation": "التطوير وبناء المعززات المستقبلية",
+  "project-closure": "دعم وتنفيذ المشاريع والمبادرات",
+  "association-services": "التمكين التقني والتشغيلي للجمعيات",
+  governance: "التمكين التقني والتشغيلي للجمعيات",
+  contracting: "دعم وتنفيذ المشاريع والمبادرات",
+  procurement: "دعم وتنفيذ المشاريع والمبادرات",
+  supply: "التطوير وبناء المعززات المستقبلية",
+  tech: "تنفيذ الحلول التقنية والتحول الرقمي",
+  operations: "دعم وتنفيذ المشاريع والمبادرات",
+  "social-initiatives": "دعم وتنفيذ المشاريع والمبادرات",
+  community: "التمكين التقني والتشغيلي للجمعيات",
 };
 
 // Map entity IDs to Arabic labels
@@ -140,10 +145,10 @@ function mapSupabaseRowToInquiry(row: Record<string, unknown>): InquiryRecord {
       : [],
     notes: String(row.notes || ""),
     projectName: String(row.project_name || ""),
-    city: String(row.city || "الرياض"),
+    city: String(row.city || OFFICIAL_CONTACT.hqCity),
     budgetRange: String(row.budget_range || "لم تحدد بعد"),
     timeline: String(row.timeline || "فوري"),
-    needType: String(row.need_type || "تنفيذ تسليم مفتاح متكامل"),
+    needType: String(row.need_type || "تنفيذ تقني وتشغيلي متكامل"),
     contactName: String(row.contact_name || ""),
     contactRole: String(row.contact_role || ""),
     contactPhone: String(row.contact_phone || ""),
@@ -317,10 +322,10 @@ export async function POST(req: NextRequest) {
       services = [],
       notes = "",
       projectName = "",
-      city = "الرياض",
+      city = OFFICIAL_CONTACT.hqCity,
       budgetRange = "لم تحدد بعد",
       timeline = "فوري",
-      needType = "تنفيذ تسليم مفتاح متكامل",
+      needType = "تنفيذ تقني وتشغيلي متكامل",
       contactName = "",
       contactRole = "",
       contactPhone = "",
@@ -364,8 +369,12 @@ export async function POST(req: NextRequest) {
     let record: InquiryRecord = { ...base, whatsappUrl: buildWhatsappUrl(base) };
 
     // Supabase is the source of truth when configured.
+    // Only fall back to local JSON when Supabase environment variables are absent.
     let source: "supabase" | "local_fallback" = "local_fallback";
     if (supabase) {
+      let persisted = false;
+      let lastErrorMessage = "";
+
       for (let attempt = 0; attempt < 3; attempt++) {
         const { data, error } = await supabase
           .from("inquiries")
@@ -376,6 +385,7 @@ export async function POST(req: NextRequest) {
         if (!error) {
           record = { ...record, id: String(data.id) };
           source = "supabase";
+          persisted = true;
           await supabase.from("lead_timeline_events").insert({
             inquiry_id: data.id,
             from_status: null,
@@ -403,8 +413,21 @@ export async function POST(req: NextRequest) {
           record = { ...next, whatsappUrl: buildWhatsappUrl(next) };
           continue;
         }
-        console.error("Supabase insert failed, saving locally:", error.message);
+        lastErrorMessage = error.message;
+        console.error("Supabase insert failed:", error.message);
         break;
+      }
+
+      if (!persisted) {
+        return NextResponse.json(
+          {
+            error: "تعذر حفظ الطلب في قاعدة البيانات حالياً. يرجى المحاولة مرة أخرى.",
+            ...(process.env.NODE_ENV !== "production" && lastErrorMessage
+              ? { details: lastErrorMessage }
+              : {}),
+          },
+          { status: 502 }
+        );
       }
     }
 

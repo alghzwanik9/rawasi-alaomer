@@ -29,7 +29,7 @@ interface Message {
 const INITIAL_WELCOME_MESSAGE: Message = {
   id: "msg_welcome",
   role: "assistant",
-  content: `مرحباً بك في **رواسي العمر — الشريك الاستراتيجي والتنفيذي**
+  content: `مرحباً بك في **رواسي العمر — الشريك الاستراتيجي والتنفيذي والتقني**
 نقود تنفيذ الحلول التقنية والتحول الرقمي، ودعم وتنفيذ المشاريع والمبادرات، وبناء المعززات المستقبلية، والتمكين التقني والتشغيلي للجمعيات بالتكامل مع **حاضنة الجمعيات**.
 
 كيف يمكنني خدمتك اليوم؟`,
@@ -342,7 +342,7 @@ export function AIAssistantWidget() {
                 <span className="w-2 h-2 rounded-full bg-[#163063] animate-bounce" />
                 <span className="w-2 h-2 rounded-full bg-[#2360A5] animate-bounce [animation-delay:0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-[#47A3B8] animate-bounce [animation-delay:0.4s]" />
-                <span className="text-[11px] text-slate-400 mr-2 font-medium">جاري إعداد الرد...</span>
+                <span className="text-[11px] text-[#475569] mr-2 font-medium">جاري إعداد الرد...</span>
               </div>
             )}
 
@@ -365,7 +365,7 @@ export function AIAssistantWidget() {
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="اكتب استفسارك أو طلبك هنا..."
                 disabled={isLoading}
-                className="flex-1 bg-[#F2F8FC] border border-[#E2ECF5] rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2360A5] focus:bg-white transition-colors"
+                className="flex-1 bg-[#F2F8FC] border border-[#E2ECF5] rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-[#475569]/60 focus:outline-hidden focus:border-[#2360A5] focus:bg-white transition-colors"
               />
               <button
                 type="submit"
@@ -376,7 +376,7 @@ export function AIAssistantWidget() {
                 <Send className="w-4 h-4 -scale-x-100" />
               </button>
             </form>
-            <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
+            <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#475569] px-1">
               <span>رواسي العمر — جهة واحدة، مسار واضح</span>
               <span dir="ltr" className="inline-block whitespace-nowrap font-mono">
                 {OFFICIAL_CONTACT.display}

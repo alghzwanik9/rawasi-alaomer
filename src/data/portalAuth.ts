@@ -51,10 +51,10 @@ export const DEMO_USERS: Record<RoleId, UserProfile> = {
     name: "أ. فيصل بن خالد الحربي",
     email: "f.harbi@rawasialomar.sa",
     role: "sector_manager",
-    roleTitle: "مدير قطاع المقاولات والتطوير",
+    roleTitle: "مدير قطاع المشاريع والتنفيذ",
     avatarInitials: "ف.ح",
-    department: "إدارة المشاريع والتطوير الإنشائي",
-    sector: "contracting",
+    department: "إدارة تنفيذ المشاريع والحلول التقنية",
+    sector: "project-execution",
     badgeColor: "bg-[#2360A5] text-white",
   },
   marjea_editor: {

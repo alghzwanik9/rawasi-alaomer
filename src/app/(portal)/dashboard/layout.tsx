@@ -7,7 +7,6 @@ import { BrandLogo } from "@/components/BrandLogo";
 import {
   LayoutDashboard,
   Inbox,
-  BookOpenCheck,
   Users2,
   ExternalLink,
   LogOut,
@@ -67,12 +66,7 @@ const NAV_LINKS = [
     icon: Target,
   },
   {
-    label: "إدارة مرجع الجمعيات (CMS)",
-    href: "/dashboard/marjea-cms",
-    icon: BookOpenCheck,
-  },
-  {
-    label: "تزيين وإدارة الواجهة",
+    label: "الإعلانات والواجهة العامة",
     href: "/dashboard/site-cms",
     icon: LayoutTemplate,
   },
@@ -212,11 +206,11 @@ export default function DashboardLayout({
             <ExternalLink className="size-3.5" />
           </Link>
           <Link
-            href="/marjea"
+            href="/projects"
             target="_blank"
             className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium text-[#7DD3E8] transition-colors hover:bg-white/5 hover:text-white"
           >
-            <span>فتح مرجع الجمعيات</span>
+            <span>عرض صفحة مشاريعنا</span>
             <ExternalLink className="size-3.5" />
           </Link>
         </div>

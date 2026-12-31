@@ -22,13 +22,8 @@ const ROUTE_PERMISSIONS: { prefix: string; roles: RoleId[] }[] = [
     ],
   },
   {
-    prefix: "/dashboard/marjea-cms",
-    roles: [
-      "super_admin",
-      "marjea_editor",
-      "governance_reviewer",
-      "sector_manager",
-    ],
+    prefix: "/dashboard/site-cms",
+    roles: ["super_admin"],
   },
   {
     prefix: "/dashboard/team",

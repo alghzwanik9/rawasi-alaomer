@@ -415,37 +415,6 @@ export const LEGACY_SECTORS_MAP: Record<string, SectorDetail> = {
   supply: CORE_PILLARS[2],
 };
 
-export const NON_PROFIT_TRACKS = [
-  {
-    num: "01",
-    title: CORE_PILLARS[0].title,
-    desc: CORE_PILLARS[0].summary,
-    color: "#163063",
-    linkToMarjea: "/marjea/guide/ehsan-platform",
-  },
-  {
-    num: "02",
-    title: CORE_PILLARS[1].title,
-    desc: CORE_PILLARS[1].summary,
-    color: "#2360A5",
-    linkToMarjea: "/marjea",
-  },
-  {
-    num: "03",
-    title: CORE_PILLARS[2].title,
-    desc: CORE_PILLARS[2].summary,
-    color: "#3488C4",
-    linkToMarjea: "/marjea",
-  },
-  {
-    num: "04",
-    title: CORE_PILLARS[3].title,
-    desc: CORE_PILLARS[3].summary,
-    color: "#47A3B8",
-    linkToMarjea: "/marjea",
-  },
-];
-
 export const PILLAR_LABEL_MAP: Record<PillarSlug, string> = {
   "tech-solutions": CORE_PILLARS[0].title,
   "project-execution": CORE_PILLARS[1].title,

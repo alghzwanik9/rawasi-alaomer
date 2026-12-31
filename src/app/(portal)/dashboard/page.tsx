@@ -6,7 +6,8 @@ import {
   Inbox,
   Landmark,
   Building,
-  BookOpenCheck,
+  FolderKanban,
+  LayoutTemplate,
   ArrowLeft,
   MessageCircle,
   ExternalLink,
@@ -16,31 +17,44 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { InquiryRecord } from "@/app/api/inquiries/route";
-import { PROCEDURES_DATA } from "@/data/marjeaSeed";
 import { DEMO_USERS, getCurrentUser, UserProfile } from "@/data/portalAuth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export default function DashboardOverviewPage() {
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [publicProjectsCount, setPublicProjectsCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<UserProfile>(
     DEMO_USERS.super_admin
   );
 
-  const fetchInquiries = async () => {
+  const fetchOverviewData = async () => {
     try {
-      const res = await fetch("/api/inquiries", { cache: "no-store" });
-      if (!res.ok) {
+      const [inqRes, projRes] = await Promise.all([
+        fetch("/api/inquiries", { cache: "no-store" }),
+        fetch("/api/ecosystem/projects", { cache: "no-store" }).catch(() => null),
+      ]);
+      if (inqRes.ok) {
+        const data = await inqRes.json();
+        if (data.success && Array.isArray(data.inquiries)) {
+          setInquiries(data.inquiries);
+        } else {
+          setInquiries([]);
+        }
+      } else {
         setInquiries([]);
-        return;
       }
-      const data = await res.json();
-      if (data.success && Array.isArray(data.inquiries)) {
-        setInquiries(data.inquiries);
+      if (projRes && projRes.ok) {
+        const projData = await projRes.json();
+        if (projData.success && Array.isArray(projData.projects)) {
+          setPublicProjectsCount(
+            projData.projects.filter((p: { isPublic?: boolean }) => p.isPublic).length
+          );
+        }
       }
     } catch (e) {
-      console.error("Failed to load inquiries", e);
+      console.error("Failed to load overview data", e);
     } finally {
       setIsLoading(false);
     }
@@ -49,7 +63,7 @@ export default function DashboardOverviewPage() {
   useEffect(() => {
     const onRoleChange = () => {
       setCurrentUser(getCurrentUser());
-      void fetchInquiries();
+      void fetchOverviewData();
     };
     queueMicrotask(onRoleChange);
     window.addEventListener("rao-role-changed", onRoleChange);
@@ -63,7 +77,6 @@ export default function DashboardOverviewPage() {
   const corporateInquiries = inquiries.filter(
     (i) => i.entityType === "private" || i.entityType === "donor"
   ).length;
-  const publishedGuidesCount = PROCEDURES_DATA.length;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -145,10 +158,10 @@ export default function DashboardOverviewPage() {
       icon: Building,
     },
     {
-      label: "أدلة المرجع المنشورة",
-      value: String(publishedGuidesCount),
-      hint: "معتمدة بنظام الصانع والمراجع",
-      icon: BookOpenCheck,
+      label: "المشاريع المنشورة",
+      value: isLoading ? "—" : String(publicProjectsCount),
+      hint: "معروضة في قسم مشاريعنا بالموقع العام",
+      icon: FolderKanban,
     },
   ];
 
@@ -194,8 +207,8 @@ export default function DashboardOverviewPage() {
             مؤشرات الأداء وتأهيل المشاريع
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-            متابعة فورية لطلبات المشاريع الواردة، خطوط الإسناد، ومؤشرات مرجع
-            الجمعيات.
+            متابعة فورية لطلبات المشاريع الواردة، خطوط الإسناد، ومشاريعنا
+            المنشورة في الواجهة العامة.
           </p>
         </div>
 
@@ -426,11 +439,11 @@ export default function DashboardOverviewPage() {
             icon: Inbox,
           },
           {
-            href: "/dashboard/marjea-cms",
-            title: "حوكمة مرجع الجمعيات (CMS)",
-            desc: "إدارة مسار الصانع والمراجع للأدلة الإجرائية والنماذج.",
-            cta: "إدارة المحتوى المعرفي",
-            icon: BookOpenCheck,
+            href: "/dashboard/site-cms",
+            title: "الإعلانات والواجهة العامة",
+            desc: "إضافة وتعديل ونشر الإعلانات وشريط الأخبار بالواجهة العامة.",
+            cta: "إدارة الإعلانات والواجهة",
+            icon: LayoutTemplate,
           },
           {
             href: "/dashboard/team",

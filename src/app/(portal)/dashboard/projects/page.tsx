@@ -2,19 +2,23 @@
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   AlertTriangle,
   Building2,
   CheckCircle2,
   ClipboardList,
+  ExternalLink,
   Eye,
   EyeOff,
   FolderKanban,
+  ImagePlus,
   Plus,
   RefreshCw,
   Search,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -91,7 +95,12 @@ function ProjectsWorkspaceInner() {
   const [isSavingProject, setIsSavingProject] = useState(false);
 
   // Detail editable fields
+  const [editTitle, setEditTitle] = useState("");
   const [editSummary, setEditSummary] = useState("");
+  const [editCoverUrl, setEditCoverUrl] = useState("");
+  const [isUploadingEditCover, setIsUploadingEditCover] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [isDeletingProject, setIsDeletingProject] = useState(false);
   const [editStatus, setEditStatus] = useState<ProjectStatus>("planning");
   const [editPillar, setEditPillar] = useState<PillarSlug>("project-execution");
   const [editOwnerId, setEditOwnerId] = useState("");
@@ -118,6 +127,8 @@ function ProjectsWorkspaceInner() {
   const [newProjectCity, setNewProjectCity] = useState("الطائف");
   const [newProjectOwnerId, setNewProjectOwnerId] = useState("");
   const [newProjectSummary, setNewProjectSummary] = useState("");
+  const [newProjectCoverUrl, setNewProjectCoverUrl] = useState("");
+  const [isUploadingNewCover, setIsUploadingNewCover] = useState(false);
   const [newProjectStart, setNewProjectStart] = useState("");
   const [newProjectEnd, setNewProjectEnd] = useState("");
   const [newProjectPublic, setNewProjectPublic] = useState(false);
@@ -197,7 +208,10 @@ function ProjectsWorkspaceInner() {
   useEffect(() => {
     if (!selectedProject) return;
     queueMicrotask(() => {
+      setEditTitle(selectedProject.title || "");
       setEditSummary(selectedProject.summary || "");
+      setEditCoverUrl(selectedProject.coverImageUrl || "");
+      setConfirmDeleteId(null);
       setEditStatus(selectedProject.status);
       setEditPillar(selectedProject.pillarSlug);
       setEditOwnerId(selectedProject.ownerId || "");
@@ -229,7 +243,65 @@ function ProjectsWorkspaceInner() {
     });
   }, [projects, pillarFilter, statusFilter, searchQuery]);
 
+  const uploadCoverImage = async (
+    file: File,
+    target: "new" | "edit"
+  ) => {
+    const setBusy =
+      target === "new" ? setIsUploadingNewCover : setIsUploadingEditCover;
+    const setUrl =
+      target === "new" ? setNewProjectCoverUrl : setEditCoverUrl;
+
+    setBusy(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/ecosystem/projects/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.url) {
+        toast.error(data.error || "تعذر رفع صورة المشروع.");
+        return;
+      }
+      setUrl(String(data.url));
+      toast.success("تم رفع صورة المشروع بنجاح. اضغط حفظ لاعتمادها.");
+    } catch {
+      toast.error("حدث خطأ أثناء رفع الصورة.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteProject = async (projectId: string) => {
+    setIsDeletingProject(true);
+    try {
+      const res = await fetch(
+        `/api/ecosystem/projects?id=${encodeURIComponent(projectId)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(data.error || "تعذر حذف المشروع.");
+        return;
+      }
+      setProjects((prev) => prev.filter((p) => p.id !== projectId));
+      setSelectedProjectId(null);
+      setConfirmDeleteId(null);
+      toast.success("تم حذف المشروع بنجاح وتحديث الواجهة العامة.");
+    } catch {
+      toast.error("حدث خطأ أثناء حذف المشروع.");
+    } finally {
+      setIsDeletingProject(false);
+    }
+  };
+
   const handleTogglePublic = async (project: EcosystemProject) => {
+    if (currentUser.role !== "super_admin") {
+      toast.error("نشر أو إخفاء المشروع في الواجهة العامة محصور بالمدير العام فقط.");
+      return;
+    }
     const nextPublic = !project.isPublic;
     try {
       const res = await fetch("/api/ecosystem/projects", {
@@ -249,7 +321,7 @@ function ProjectsWorkspaceInner() {
       );
       toast.success(
         nextPublic
-          ? "تم نشر المشروع في الواجهة العامة بنجاح."
+          ? "تم نشر المشروع في صفحة مشاريعنا والواجهة الرئيسية بنجاح."
           : "تم تحويل المشروع إلى عرض داخلي فقط."
       );
     } catch {
@@ -273,9 +345,14 @@ function ProjectsWorkspaceInner() {
           city: newProjectCity,
           ownerId: newProjectOwnerId || null,
           summary: newProjectSummary,
+          coverImageUrl:
+            currentUser.role === "super_admin"
+              ? newProjectCoverUrl.trim() || null
+              : null,
           startDate: newProjectStart || null,
           targetEndDate: newProjectEnd || null,
-          isPublic: newProjectPublic,
+          isPublic:
+            currentUser.role === "super_admin" ? newProjectPublic : false,
         }),
       });
       const data = await res.json();
@@ -295,6 +372,7 @@ function ProjectsWorkspaceInner() {
       setNewProjectOrgId("");
       setNewProjectOrgName("");
       setNewProjectSummary("");
+      setNewProjectCoverUrl("");
       setNewProjectStart("");
       setNewProjectEnd("");
       setNewProjectPublic(false);
@@ -327,6 +405,7 @@ function ProjectsWorkspaceInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: selectedProject.id,
+          title: editTitle.trim() || selectedProject.title,
           status: editStatus,
           pillarSlug: editPillar,
           summary: editSummary,
@@ -334,7 +413,10 @@ function ProjectsWorkspaceInner() {
           targetEndDate: editTargetEndDate || null,
           outcomesMetrics,
           ...(currentUser.role === "super_admin"
-            ? { ownerId: editOwnerId || null }
+            ? {
+                ownerId: editOwnerId || null,
+                coverImageUrl: editCoverUrl.trim() || null,
+              }
             : {}),
         }),
       });
@@ -482,6 +564,16 @@ function ProjectsWorkspaceInner() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            asChild
+            variant="outline"
+            className="border-[#CBD5E1] bg-white text-[#163063] hover:bg-[#F2F8FC]"
+          >
+            <Link href="/projects" target="_blank">
+              <span>معاينة صفحة مشاريعنا</span>
+              <ExternalLink className="size-3.5" />
+            </Link>
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -728,28 +820,51 @@ function ProjectsWorkspaceInner() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePublic(proj)}
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
-                            proj.isPublic
-                              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
-                              : "border-[#E2ECF5] bg-white text-[#475569] hover:bg-[#F2F8FC]"
-                          )}
-                        >
-                          {proj.isPublic ? (
-                            <>
-                              <Eye className="size-3.5" />
-                              <span>منشور</span>
-                            </>
-                          ) : (
-                            <>
-                              <EyeOff className="size-3.5" />
-                              <span>داخلي</span>
-                            </>
-                          )}
-                        </button>
+                        {currentUser.role === "super_admin" ? (
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePublic(proj)}
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                              proj.isPublic
+                                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
+                                : "border-[#E2ECF5] bg-white text-[#475569] hover:bg-[#F2F8FC]"
+                            )}
+                          >
+                            {proj.isPublic ? (
+                              <>
+                                <Eye className="size-3.5" />
+                                <span>منشور</span>
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="size-3.5" />
+                                <span>داخلي</span>
+                              </>
+                            )}
+                          </button>
+                        ) : (
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium",
+                              proj.isPublic
+                                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700"
+                                : "border-[#E2ECF5] bg-white text-[#475569]"
+                            )}
+                          >
+                            {proj.isPublic ? (
+                              <>
+                                <Eye className="size-3.5" />
+                                <span>منشور</span>
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="size-3.5" />
+                                <span>داخلي</span>
+                              </>
+                            )}
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-4 py-3.5 text-center">
@@ -816,6 +931,75 @@ function ProjectsWorkspaceInner() {
                 <h3 className="text-sm font-bold text-[#163063]">
                   بيانات المشروع والمخرجات
                 </h3>
+
+                <div className="text-xs">
+                  <label className="mb-1 block font-semibold text-[#163063]">
+                    عنوان المشروع
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                {currentUser.role === "super_admin" && (
+                  <div className="space-y-2 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 font-semibold text-[#163063]">
+                        <ImagePlus className="size-3.5 text-[#2360A5]" />
+                        <span>صورة عرض المشروع (للواجهة العامة)</span>
+                      </span>
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#163063] hover:bg-[#F2F8FC]">
+                        <Upload className="size-3" />
+                        <span>
+                          {isUploadingEditCover ? "جاري الرفع..." : "رفع صورة"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={isUploadingEditCover}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) void uploadCoverImage(f, "edit");
+                            e.target.value = "";
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+
+                    {editCoverUrl ? (
+                      <div className="space-y-2">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#E2ECF5] bg-white">
+                          <img
+                            src={editCoverUrl}
+                            alt={editTitle || "صورة المشروع"}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-[10px] text-[#475569]">
+                            {editCoverUrl}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditCoverUrl("")}
+                            className="shrink-0 text-[11px] font-semibold text-red-600 hover:underline"
+                          >
+                            إزالة الصورة
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#475569]">
+                        JPG / PNG / WebP حتى 5 ميجابايت (أبعاد مفضلة 16:10).
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
@@ -988,29 +1172,72 @@ function ProjectsWorkspaceInner() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleTogglePublic(selectedProject)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold",
-                      selectedProject.isPublic
-                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700"
-                        : "border-[#CBD5E1] bg-white text-[#475569]"
-                    )}
-                  >
-                    {selectedProject.isPublic ? (
-                      <>
-                        <Eye className="size-3.5" />
-                        <span>منشور بالموقع</span>
-                      </>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-2">
+                    {currentUser.role === "super_admin" ? (
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePublic(selectedProject)}
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold",
+                          selectedProject.isPublic
+                            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700"
+                            : "border-[#CBD5E1] bg-white text-[#475569]"
+                        )}
+                      >
+                        {selectedProject.isPublic ? (
+                          <>
+                            <Eye className="size-3.5" />
+                            <span>منشور في مشاريعنا</span>
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="size-3.5" />
+                            <span>داخلي فقط</span>
+                          </>
+                        )}
+                      </button>
                     ) : (
-                      <>
-                        <EyeOff className="size-3.5" />
-                        <span>داخلي فقط</span>
-                      </>
+                      <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2ECF5] bg-[#F8FAFC] px-3 py-2 text-xs text-[#475569]">
+                        {selectedProject.isPublic ? "منشور" : "داخلي فقط"}
+                      </span>
                     )}
-                  </button>
+
+                    {currentUser.role === "super_admin" &&
+                      (confirmDeleteId === selectedProject.id ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isDeletingProject}
+                            onClick={() =>
+                              handleDeleteProject(selectedProject.id)
+                            }
+                            className="inline-flex items-center gap-1 rounded-xl border border-red-600 bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                          >
+                            <Trash2 className="size-3.5" />
+                            <span>
+                              {isDeletingProject ? "جاري الحذف..." : "تأكيد الحذف"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs text-[#475569] hover:bg-[#F8FAFC]"
+                          >
+                            إلغاء
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(selectedProject.id)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                        >
+                          <Trash2 className="size-3.5" />
+                          <span>حذف</span>
+                        </button>
+                      ))}
+                  </div>
 
                   <Button
                     type="submit"
@@ -1361,15 +1588,67 @@ function ProjectsWorkspaceInner() {
                 />
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3 text-xs text-[#163063]">
-                <input
-                  type="checkbox"
-                  checked={newProjectPublic}
-                  onChange={(e) => setNewProjectPublic(e.target.checked)}
-                  className="size-4 rounded border-[#CBD5E1]"
-                />
-                <span>إظهار المشروع في عرض المشاريع والممكنات بالموقع العام</span>
-              </label>
+              {currentUser.role === "super_admin" && (
+                <>
+                  <div className="space-y-2 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 font-semibold text-[#163063]">
+                        <ImagePlus className="size-3.5 text-[#2360A5]" />
+                        <span>صورة عرض المشروع (اختياري)</span>
+                      </span>
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#163063] hover:bg-[#F2F8FC]">
+                        <Upload className="size-3" />
+                        <span>
+                          {isUploadingNewCover ? "جاري الرفع..." : "رفع صورة"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={isUploadingNewCover}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) void uploadCoverImage(f, "new");
+                            e.target.value = "";
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                    {newProjectCoverUrl ? (
+                      <div className="space-y-2">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#E2ECF5] bg-white">
+                          <img
+                            src={newProjectCoverUrl}
+                            alt="معاينة صورة المشروع"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setNewProjectCoverUrl("")}
+                          className="text-[11px] font-semibold text-red-600 hover:underline"
+                        >
+                          إزالة الصورة
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#475569]">
+                        JPG / PNG / WebP حتى 5 ميجابايت.
+                      </p>
+                    )}
+                  </div>
+
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2ECF5] bg-[#F2F8FC]/60 p-3 text-xs text-[#163063]">
+                    <input
+                      type="checkbox"
+                      checked={newProjectPublic}
+                      onChange={(e) => setNewProjectPublic(e.target.checked)}
+                      className="size-4 rounded border-[#CBD5E1]"
+                    />
+                    <span>إظهار المشروع في صفحة مشاريعنا والواجهة الرئيسية</span>
+                  </label>
+                </>
+              )}
 
               <div className="flex items-center justify-end gap-2 border-t border-[#E2ECF5] pt-4">
                 <Button

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PublicHeader } from "@/components/public/PublicHeader";
+import { AnnouncementBar } from "@/components/public/AnnouncementBar";
 import { ProjectsEnablersShowcase } from "@/components/public/ProjectsEnablersShowcase";
 import { AIAssistantWidget } from "@/components/public/AIAssistantWidget";
 import { LegalModals } from "@/components/public/LegalModals";
@@ -45,6 +46,11 @@ export default async function HomePage() {
 
   return (
     <div dir="rtl" className="flex min-h-screen flex-col bg-white text-[#163063]">
+      {/* 0. Active Announcement Bar (managed from Dashboard) */}
+      <Suspense fallback={null}>
+        <AnnouncementBar />
+      </Suspense>
+
       {/* 1. Unified Public Header */}
       <PublicHeader />
 
@@ -552,6 +558,11 @@ export default async function HomePage() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/projects" className="transition-colors hover:text-[#163063]">
+                    مشاريعنا
+                  </Link>
+                </li>
+                <li>
                   <Link
                     href="/start-project"
                     className="transition-colors hover:text-[#163063]"
@@ -595,14 +606,6 @@ export default async function HomePage() {
                     className="transition-colors hover:text-[#163063]"
                   >
                     قياس الأثر
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/marjea"
-                    className="transition-colors hover:text-[#163063]"
-                  >
-                    مرجع الجمعيات (منتج معرفي رقمي)
                   </Link>
                 </li>
               </ul>

@@ -32,6 +32,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/projects" className="transition-colors hover:text-[#163063]">
+                  مشاريعنا
+                </Link>
+              </li>
+              <li>
                 <Link href="/start-project" className="transition-colors hover:text-[#163063]">
                   تواصل معنا
                 </Link>
@@ -66,11 +71,6 @@ export function Footer() {
               <li>
                 <Link href="/impact" className="transition-colors hover:text-[#163063]">
                   قياس الأثر
-                </Link>
-              </li>
-              <li>
-                <Link href="/marjea" className="transition-colors hover:text-[#163063]">
-                  مرجع الجمعيات (منتج معرفي رقمي)
                 </Link>
               </li>
             </ul>

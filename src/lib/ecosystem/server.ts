@@ -298,6 +298,7 @@ export function mapProjectRow(
     ownerName: owner?.name || "غير مسند",
     summary: String(row.summary || ""),
     outcomesMetrics,
+    coverImageUrl: row.cover_image_url ? String(row.cover_image_url) : null,
     isPublic: Boolean(row.is_public),
     startDate: row.start_date ? String(row.start_date) : null,
     targetEndDate: row.target_end_date ? String(row.target_end_date) : null,

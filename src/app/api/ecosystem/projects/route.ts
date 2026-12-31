@@ -241,6 +241,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const isPublic =
+    staffUser.role === "super_admin" ? Boolean(input.isPublic) : false;
+
   const { data: inserted, error: insertErr } = await supabase
     .from("projects")
     .insert({
@@ -251,7 +254,9 @@ export async function POST(req: NextRequest) {
       owner_id: ownerId,
       summary: input.summary || null,
       outcomes_metrics: input.outcomesMetrics ?? {},
-      is_public: input.isPublic,
+      cover_image_url:
+        staffUser.role === "super_admin" ? (input.coverImageUrl ?? null) : null,
+      is_public: isPublic,
       start_date: input.startDate ?? null,
       target_end_date: input.targetEndDate ?? null,
     })
@@ -282,9 +287,10 @@ export async function POST(req: NextRequest) {
     }
   );
 
-  if (input.isPublic) {
+  if (isPublic) {
     revalidateTag("public-showcase", { expire: 0 });
     revalidatePath("/");
+    revalidatePath("/projects");
   }
 
   const staffList = await loadStaffDirectory(supabase);
@@ -361,7 +367,30 @@ export async function PATCH(req: NextRequest) {
   if (input.outcomesMetrics !== undefined) {
     updates.outcomes_metrics = input.outcomesMetrics;
   }
-  if (input.isPublic !== undefined) updates.is_public = input.isPublic;
+  if (input.coverImageUrl !== undefined) {
+    if (staffUser.role !== "super_admin") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "تعديل صورة عرض المشروع في الواجهة العامة محصور بالمدير العام فقط.",
+        },
+        { status: 403 }
+      );
+    }
+    updates.cover_image_url = input.coverImageUrl;
+  }
+  if (input.isPublic !== undefined) {
+    if (staffUser.role !== "super_admin") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "نشر أو إخفاء المشروع في الواجهة العامة محصور بالمدير العام فقط.",
+        },
+        { status: 403 }
+      );
+    }
+    updates.is_public = input.isPublic;
+  }
   if (input.startDate !== undefined) updates.start_date = input.startDate;
   if (input.targetEndDate !== undefined) {
     updates.target_end_date = input.targetEndDate;
@@ -423,6 +452,7 @@ export async function PATCH(req: NextRequest) {
   if (showcaseTouched) {
     revalidateTag("public-showcase", { expire: 0 });
     revalidatePath("/");
+    revalidatePath("/projects");
   }
 
   const [orgRes, staffList] = await Promise.all([
@@ -448,4 +478,82 @@ export async function PATCH(req: NextRequest) {
   });
 
   return NextResponse.json({ success: true, project });
+}
+
+export async function DELETE(req: NextRequest) {
+  const auth = await requireEcosystemStaff();
+  if (!auth.ok) return auth.response;
+  const { staffUser, supabase } = auth;
+
+  if (staffUser.role !== "super_admin") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "حذف المشاريع محصور بصلاحية المدير العام فقط.",
+      },
+      { status: 403 }
+    );
+  }
+
+  const { searchParams } = new URL(req.url);
+  const id = (searchParams.get("id") || "").trim();
+  if (!isValidUuid(id)) {
+    return NextResponse.json(
+      { success: false, error: "معرف المشروع غير صالح." },
+      { status: 400 }
+    );
+  }
+
+  const { data: existing, error: fetchErr } = await supabase
+    .from("projects")
+    .select("id, title, is_public")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (fetchErr) {
+    if (isMissingRelationError(fetchErr)) return migrationPendingResponse();
+    return NextResponse.json(
+      { success: false, error: "تعذر التحقق من سجل المشروع." },
+      { status: 502 }
+    );
+  }
+  if (!existing) {
+    return NextResponse.json(
+      { success: false, error: "لم يتم العثور على المشروع المطلوب." },
+      { status: 404 }
+    );
+  }
+
+  const { error: deleteErr } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", id);
+
+  if (deleteErr) {
+    if (isMissingRelationError(deleteErr)) return migrationPendingResponse();
+    return NextResponse.json(
+      { success: false, error: `تعذر حذف المشروع: ${deleteErr.message}` },
+      { status: 502 }
+    );
+  }
+
+  await writeAuditLog(
+    supabase,
+    staffUser.email,
+    "PROJECT_DELETED",
+    "projects",
+    id,
+    {
+      title: existing.title,
+      actor: staffUser.name,
+    }
+  );
+
+  if (existing.is_public) {
+    revalidateTag("public-showcase", { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/projects");
+  }
+
+  return NextResponse.json({ success: true, deletedId: id });
 }

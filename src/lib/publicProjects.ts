@@ -16,6 +16,7 @@ export interface PublicShowcaseProject {
   status: ShowcaseProjectStatus;
   summary: string;
   outcomesMetrics: Record<string, string | number>;
+  coverImageUrl?: string;
   startDate?: string;
   targetEndDate?: string;
 }
@@ -68,6 +69,12 @@ function mapShowcaseRow(
     ? rawStatus
     : "active";
 
+  const rawCover = String(row.cover_image_url || "").trim();
+  const coverImageUrl =
+    rawCover.startsWith("https://") || rawCover.startsWith("http://")
+      ? rawCover
+      : undefined;
+
   return {
     id,
     title,
@@ -75,6 +82,7 @@ function mapShowcaseRow(
     status,
     summary: String(row.summary || "").trim(),
     outcomesMetrics: sanitizeOutcomes(row.outcomes_metrics),
+    coverImageUrl,
     startDate: row.start_date ? String(row.start_date) : undefined,
     targetEndDate: row.target_end_date
       ? String(row.target_end_date)
@@ -104,9 +112,9 @@ export async function getPublicShowcaseProjects(
     const { data, error } = await supabase
       .from("public_projects_showcase")
       .select(
-        "id, title, pillar_slug, status, summary, outcomes_metrics, start_date, target_end_date"
+        "id, title, pillar_slug, status, summary, outcomes_metrics, cover_image_url, start_date, target_end_date"
       )
-      .in("status", ["active", "review", "completed"])
+      .in("status", ["planning", "active", "review", "completed"])
       .order("created_at", { ascending: false })
       .limit(limit);
 

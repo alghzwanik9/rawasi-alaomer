@@ -219,6 +219,22 @@ const optionalDateSchema = z
   .optional()
   .transform((v) => (v && v.trim().length > 0 ? v.trim() : null));
 
+const optionalImageUrlSchema = z
+  .union([
+    z
+      .string()
+      .trim()
+      .max(1000)
+      .refine(
+        (v) => v.startsWith("https://") || v.startsWith("http://"),
+        "رابط الصورة يجب أن يبدأ بـ https://"
+      ),
+    z.literal(""),
+    z.null(),
+  ])
+  .optional()
+  .transform((v) => (v && v.trim().length > 0 ? v.trim() : null));
+
 const outcomesMetricsSchema = z
   .record(
     z.string().trim().min(1).max(60),
@@ -284,6 +300,7 @@ export const CreateProjectSchema = z
     ownerId: z.string().trim().max(120).nullable().optional(),
     summary: z.string().trim().max(1500).optional().default(""),
     outcomesMetrics: outcomesMetricsSchema.optional(),
+    coverImageUrl: optionalImageUrlSchema,
     isPublic: z.boolean().optional().default(false),
     startDate: optionalDateSchema,
     targetEndDate: optionalDateSchema,
@@ -301,6 +318,7 @@ export const UpdateProjectSchema = z.object({
   ownerId: z.string().trim().max(120).nullable().optional(),
   summary: z.string().trim().max(1500).optional(),
   outcomesMetrics: outcomesMetricsSchema.optional(),
+  coverImageUrl: optionalImageUrlSchema,
   isPublic: z.boolean().optional(),
   startDate: optionalDateSchema,
   targetEndDate: optionalDateSchema,
@@ -431,6 +449,7 @@ export interface EcosystemProject {
   ownerName: string;
   summary: string;
   outcomesMetrics: Record<string, string | number>;
+  coverImageUrl: string | null;
   isPublic: boolean;
   startDate: string | null;
   targetEndDate: string | null;

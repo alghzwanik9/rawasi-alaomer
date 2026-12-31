@@ -1240,7 +1240,7 @@ export function ProjectWizard() {
                             dir="ltr"
                             value={contactPhone}
                             onChange={(e) => setContactPhone(e.target.value)}
-                            placeholder={OFFICIAL_CONTACT.display}
+                            placeholder="+966 5X XXX XXXX"
                             className={cn(INPUT_CLASS, "font-mono text-right")}
                           />
                         </div>

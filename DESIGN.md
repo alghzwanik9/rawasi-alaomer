@@ -92,6 +92,6 @@
 ---
 
 ## 7. Official Contact Channels
-- **Phone / WhatsApp:** `+966 53 888 1885` (`966538881885`)
+- **Phone / WhatsApp:** `920020491` (`966920020491`)
 - **Official Email:** `info@rawasialomar.sa`
 - **Project Reference ID Schema:** `RAO-2026-XXX`
